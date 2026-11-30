@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{site_url}}{{path}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{site_name}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{site_url}}{{path}}">
+<meta name="theme-color" content="#2f6bff">
+<link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/style.css?v={{version}}">
+{{adsense_head}}
+{{jsonld}}
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="{{root}}">딱<span>계산</span></a>
+  <nav class="top"><a href="{{root}}">전체 계산기</a></nav>
+</div></header>
+<main><div class="wrap">
+{{body}}
+<div class="related">
+  <h2>다른 계산기</h2>
+  <div class="grid">{{related}}</div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="{{root}}about/">소개</a><a href="{{root}}privacy/">개인정보처리방침</a></p>
+  <p>계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·기관 기준에 따라 다를 수 있습니다.<br>요율 기준: {{rates_as_of}} · © {{year}} {{site_name}}</p>
+</div></footer>
+<script src="{{root}}assets/ui.js?v={{version}}"></script>
+<script src="{{root}}assets/calc.js?v={{version}}"></script>
+{{script}}
+</body>
+</html>

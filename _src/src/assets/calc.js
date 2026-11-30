@@ -1,0 +1,184 @@
+/* 딱계산 — 계산 로직 (2026년 기준). 페이지와 테스트에서 같이 씀. */
+(function (root) {
+  'use strict';
+
+  var RATES_2026 = {
+    pension: 0.0475,          // 국민연금 근로자 부담 (전체 9.5%)
+    pensionMin: 410000,       // 기준소득월액 하한 (2026.7~2027.6)
+    pensionMax: 6590000,      // 기준소득월액 상한 (2026.7~2027.6)
+    health: 0.03595,          // 건강보험 근로자 부담 (전체 7.19%)
+    care: 0.1314,             // 장기요양 = 건강보험료 × 13.14%
+    employ: 0.009,            // 고용보험 근로자 부담
+    minWage: 10320,           // 2026 최저시급
+    minWage2027: 10700        // 2027 최저시급 (고시 확정)
+  };
+
+  function floor10(n) { return Math.floor(n / 10) * 10; }
+
+  /* 근로소득공제 */
+  function earnedIncomeDeduction(gross) {
+    var d;
+    if (gross <= 5000000) d = gross * 0.7;
+    else if (gross <= 15000000) d = 3500000 + (gross - 5000000) * 0.4;
+    else if (gross <= 45000000) d = 7500000 + (gross - 15000000) * 0.15;
+    else if (gross <= 100000000) d = 12000000 + (gross - 45000000) * 0.05;
+    else d = 14750000 + (gross - 100000000) * 0.02;
+    return Math.min(d, 20000000);
+  }
+
+  /* 종합소득세 기본세율 (누진공제) */
+  function basicTax(base) {
+    if (base <= 0) return 0;
+    var b = [
+      [14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+      [150000000, 0.35, 15440000], [300000000, 0.38, 19940000],
+      [500000000, 0.40, 25940000], [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]
+    ];
+    for (var i = 0; i < b.length; i++) if (base <= b[i][0]) return base * b[i][1] - b[i][2];
+  }
+
+  /* 근로소득세액공제 (한도 포함) */
+  function earnedTaxCredit(calcTax, gross) {
+    var c = calcTax <= 1300000 ? calcTax * 0.55 : 715000 + (calcTax - 1300000) * 0.3;
+    var limit;
+    if (gross <= 33000000) limit = 740000;
+    else if (gross <= 70000000) limit = Math.max(740000 - (gross - 33000000) * 0.008, 660000);
+    else if (gross <= 120000000) limit = Math.max(660000 - (gross - 70000000) * 0.5, 500000);
+    else limit = Math.max(500000 - (gross - 120000000) * 0.5, 200000);
+    return Math.min(c, limit);
+  }
+
+  /* 연봉 실수령액 (연말정산 기준 추정) */
+  function salary(opts) {
+    var R = RATES_2026;
+    var annual = opts.annual;                      // 연봉(세전, 원)
+    var nonTaxMonthly = opts.nonTaxMonthly || 0;   // 월 비과세(식대 등)
+    var family = Math.max(1, opts.family || 1);    // 부양가족(본인 포함)
+    var children = opts.children || 0;             // 8세 이상 20세 이하 자녀 수
+
+    var monthly = annual / 12;
+    var taxableMonthly = Math.max(0, monthly - nonTaxMonthly);
+    var gross = taxableMonthly * 12;               // 총급여(과세)
+
+    var pensionBase = Math.min(Math.max(taxableMonthly, R.pensionMin), R.pensionMax);
+    var pension = floor10(pensionBase * R.pension);
+    var health = floor10(taxableMonthly * R.health);
+    var care = floor10(health * R.care);
+    var employ = floor10(taxableMonthly * R.employ);
+
+    // 연간 소득세 추정
+    var earned = gross - earnedIncomeDeduction(gross);
+    var personal = 1500000 * family;
+    var pensionDed = pension * 12;
+    var insDed = (health + care + employ) * 12;
+
+    function taxWith(useIns) {
+      var base = Math.max(0, earned - personal - pensionDed - (useIns ? insDed : 0));
+      var t = basicTax(base);
+      t -= earnedTaxCredit(t, gross);
+      if (!useIns) t -= 130000;                    // 표준세액공제
+      // 자녀세액공제: 1명 25만, 2명 55만, 3명 이상 55만 + 초과 1명당 40만 (2025 개정)
+      var ch = children <= 0 ? 0 : children === 1 ? 250000 : children === 2 ? 550000 : 550000 + (children - 2) * 400000;
+      t -= ch;
+      return Math.max(0, t);
+    }
+    var annualTax = Math.min(taxWith(true), taxWith(false));
+    var incomeTax = floor10(annualTax / 12);
+    var localTax = floor10(incomeTax * 0.1);
+
+    var deductions = pension + health + care + employ + incomeTax + localTax;
+    return {
+      monthly: Math.round(monthly),
+      pension: pension, health: health, care: care, employ: employ,
+      incomeTax: incomeTax, localTax: localTax,
+      deductions: deductions,
+      net: Math.round(monthly - deductions),
+      netAnnual: Math.round(monthly - deductions) * 12
+    };
+  }
+
+  /* 주휴수당 */
+  function weeklyPay(opts) {
+    var wage = opts.wage, hours = opts.weeklyHours;
+    var eligible = hours >= 15;
+    var holidayHours = eligible ? Math.min(hours, 40) / 40 * 8 : 0;
+    var holidayPay = Math.round(holidayHours * wage);
+    var weekBase = Math.round(hours * wage);
+    var weeksPerMonth = 365 / 7 / 12;               // 약 4.345주
+    return {
+      eligible: eligible,
+      holidayHours: Math.round(holidayHours * 100) / 100,
+      holidayPay: holidayPay,
+      weekBase: weekBase,
+      weekTotal: weekBase + holidayPay,
+      monthTotal: Math.round((hours + holidayHours) * weeksPerMonth * wage),
+      monthHours: Math.round((hours + holidayHours) * weeksPerMonth * 10) / 10
+    };
+  }
+
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function parseDate(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+
+  /* 퇴직금: 평균임금 × 30 × 재직일수 / 365 */
+  function severance(opts) {
+    var start = parseDate(opts.start), end = parseDate(opts.end); // end = 퇴사일(마지막 근무 다음날)
+    var workDays = daysBetween(start, end);
+    var e = new Date(end), threeAgo = Date.UTC(e.getUTCFullYear(), e.getUTCMonth() - 3, e.getUTCDate());
+    var periodDays = daysBetween(threeAgo, end);
+    var wage3 = opts.monthlyWage * 3;
+    var bonus3 = (opts.annualBonus || 0) * 3 / 12;
+    var leave3 = (opts.annualLeavePay || 0) * 3 / 12;
+    var avgDaily = (wage3 + bonus3 + leave3) / periodDays;
+    var pay = avgDaily * 30 * workDays / 365;
+    return {
+      workDays: workDays,
+      eligible: workDays >= 365,
+      periodDays: periodDays,
+      avgDaily: Math.round(avgDaily),
+      pay: workDays >= 365 ? Math.round(pay) : 0,
+      payIfEligible: Math.round(pay)
+    };
+  }
+
+  /* 프리랜서 원천징수 (3.3% 또는 2.2%) */
+  function freelancer(opts) {
+    var rate = opts.rate === 2.2 ? 0.02 : 0.03;
+    var gross;
+    if (opts.mode === 'reverse') {
+      // 실수령액 → 세전 역산 (절사 때문에 근사 후 보정)
+      var net = opts.amount;
+      gross = Math.round(net / (1 - rate * 1.1));
+      for (var k = 0; k < 20; k++) {
+        var r = freelancer({ amount: gross, rate: opts.rate, mode: 'forward' });
+        if (r.net === net) break;
+        gross += (net - r.net) > 0 ? 1 : -1;
+      }
+    } else gross = opts.amount;
+    var it = floor10(gross * rate);
+    var lt = floor10(it * 0.1);
+    return { gross: gross, incomeTax: it, localTax: lt, tax: it + lt, net: gross - it - lt };
+  }
+
+  /* 만 나이 */
+  function age(birth, ref) {
+    var b = parseDate(birth), r = parseDate(ref);
+    var bd = new Date(b), rd = new Date(r);
+    var by = bd.getUTCFullYear(), ry = rd.getUTCFullYear();
+    var man = ry - by;
+    var hadBirthday = (rd.getUTCMonth() > bd.getUTCMonth()) ||
+      (rd.getUTCMonth() === bd.getUTCMonth() && rd.getUTCDate() >= bd.getUTCDate());
+    if (!hadBirthday) man -= 1;
+    var nextYear = hadBirthday ? ry + 1 : ry;
+    var next = Date.UTC(nextYear, bd.getUTCMonth(), bd.getUTCDate());
+    var isToday = rd.getUTCMonth() === bd.getUTCMonth() && rd.getUTCDate() === bd.getUTCDate();
+    return {
+      man: man, yeon: ry - by, korean: ry - by + 1,
+      daysToBirthday: isToday ? 0 : daysBetween(r, next),
+      daysLived: daysBetween(b, r)
+    };
+  }
+
+  var api = { RATES_2026: RATES_2026, salary: salary, weeklyPay: weeklyPay, severance: severance,
+    freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
+})(this);

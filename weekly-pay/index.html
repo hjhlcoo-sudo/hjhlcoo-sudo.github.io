@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 주휴수당 계산기 — 최저시급 10,320원 기준 알바 주급·월급 | 딱계산</title>
+<meta name="description" content="시급과 주당 근무시간만 넣으면 주휴수당, 주급, 월급을 바로 계산합니다. 2026년 최저시급 10,320원, 2027년 10,700원 기준.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/weekly-pay/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="2026 주휴수당 계산기 — 최저시급 10,320원 기준 알바 주급·월급 | 딱계산">
+<meta property="og:description" content="시급과 주당 근무시간만 넣으면 주휴수당, 주급, 월급을 바로 계산합니다. 2026년 최저시급 10,320원, 2027년 10,700원 기준.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/weekly-pay/">
+<meta name="theme-color" content="#2f6bff">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=202611301103">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "월급이 209시간으로 계산되는 이유가 뭔가요?", "acceptedAnswer": {"@type": "Answer", "text": "주 40시간에 주휴 8시간을 더하면 48시간이고, 한 달은 평균 약 4.345주예요. 48 × 4.345 ≈ 209시간이라서 최저임금 월급을 209시간으로 계산해요."}}, {"@type": "Question", "name": "주 14시간 일하면 주휴수당이 없나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 일주일 정해진 근무시간이 15시간 미만이면 주휴수당이 없어요. 다만 계약은 14시간인데 실제로는 매주 15시간 넘게 일했다면 받을 수 있는 경우가 있으니 근무 기록을 남겨 두세요."}}, {"@type": "Question", "name": "주휴수당을 안 주면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "주휴수당은 법으로 정해진 임금이라 안 주면 임금체불이에요. 사장님께 먼저 말해 보고, 해결이 안 되면 고용노동부 고객상담센터(국번 없이 1350)에 상담하거나 진정을 넣을 수 있어요. 받지 못한 임금은 3년 안에 청구할 수 있어요."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">딱<span>계산</span></a>
+  <nav class="top"><a href="../">전체 계산기</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>2026 주휴수당 계산기</h1>
+<p class="lead">시급과 일주일 근무시간을 넣으면 주휴수당, 주급, 월급을 한 번에 보여줘요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>시급</label>
+    <div class="seg" id="preset" data-value="10320">
+      <button data-value="10320" class="on">2026 최저 10,320</button>
+      <button data-value="10700">2027 최저 10,700</button>
+      <button data-value="custom">직접 입력</button>
+    </div>
+  </div>
+  <div class="field hidden" id="wageBox">
+    <input id="wage" data-money value="10,320">
+  </div>
+  <div class="field">
+    <label for="hours">일주일 근무시간</label>
+    <input id="hours" inputmode="decimal" value="20">
+    <div class="hint">예: 하루 4시간 × 주 5일 = 20시간 (휴게시간 제외)</div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label">주휴수당 (1주)</div>
+    <div class="big" id="hp">-</div>
+    <table class="breakdown">
+      <tr><td>주휴시간</td><td id="r-hh"></td></tr>
+      <tr><td>근무 급여 (1주)</td><td id="r-base"></td></tr>
+      <tr class="total"><td>주급 합계</td><td id="r-week"></td></tr>
+      <tr class="total"><td>월급 (약 4.345주)</td><td id="r-month"></td></tr>
+      <tr><td>월 유급 시간</td><td id="r-mh"></td></tr>
+    </table>
+  </div>
+  <div class="note" id="warn"></div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>주휴수당 받는 조건</h2>
+<ul>
+<li>일주일에 정해진 근무시간(소정근로시간)이 <b>15시간 이상</b></li>
+<li>그 주에 출근하기로 한 날을 <b>모두 출근</b> (지각·조퇴는 결근이 아니에요)</li>
+<li>다음 주에도 계속 일하기로 되어 있음</li>
+</ul>
+<p>5인 미만 가게도, 단기 알바도 위 조건만 맞으면 받을 수 있어요.</p>
+
+<h2>계산 공식</h2>
+<p><b>주휴수당 = (일주일 근무시간 ÷ 40) × 8 × 시급</b></p>
+<p>일주일에 40시간 이상 일해도 40시간으로 계산해서 최대 8시간분이에요. 2026년 최저시급이면 주 40시간 근무 시 주휴수당은 82,560원이에요.</p>
+
+<table>
+<tr><th>주 근무시간</th><th>주휴시간</th><th>2026 주휴수당</th></tr>
+<tr><td>15시간</td><td>3시간</td><td>30,960원</td></tr>
+<tr><td>20시간</td><td>4시간</td><td>41,280원</td></tr>
+<tr><td>25시간</td><td>5시간</td><td>51,600원</td></tr>
+<tr><td>30시간</td><td>6시간</td><td>61,920원</td></tr>
+<tr><td>40시간</td><td>8시간</td><td>82,560원</td></tr>
+</table>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>월급이 209시간으로 계산되는 이유가 뭔가요?</summary><p>주 40시간에 주휴 8시간을 더하면 48시간이고, 한 달은 평균 약 4.345주예요. 48 × 4.345 ≈ 209시간이라서 최저임금 월급을 209시간으로 계산해요.</p></details>
+<details><summary>주 14시간 일하면 주휴수당이 없나요?</summary><p>네. 일주일 정해진 근무시간이 15시간 미만이면 주휴수당이 없어요. 다만 계약은 14시간인데 실제로는 매주 15시간 넘게 일했다면 받을 수 있는 경우가 있으니 근무 기록을 남겨 두세요.</p></details>
+<details><summary>주휴수당을 안 주면 어떻게 하나요?</summary><p>주휴수당은 법으로 정해진 임금이라 안 주면 임금체불이에요. 사장님께 먼저 말해 보고, 해결이 안 되면 고용노동부 고객상담센터(국번 없이 1350)에 상담하거나 진정을 넣을 수 있어요. 받지 못한 임금은 3년 안에 청구할 수 있어요.</p></details>
+</div>
+<div class="related">
+  <h2>다른 계산기</h2>
+  <div class="grid"><a class="tile" href="../salary/"><span class="ico">💰</span><b>연봉 실수령액</b><span>4대보험·세금 빼고 통장에 들어오는 돈</span></a><a class="tile" href="../severance/"><span class="ico">📦</span><b>퇴직금</b><span>1년 이상 일했다면 받는 돈</span></a><a class="tile" href="../freelancer-tax/"><span class="ico">🧾</span><b>3.3% 프리랜서 세금</b><span>2.2% 인하안까지 비교</span></a><a class="tile" href="../age/"><span class="ico">🎂</span><b>만 나이</b><span>생년월일로 만 나이·연 나이</span></a></div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../about/">소개</a><a href="../privacy/">개인정보처리방침</a></p>
+  <p>계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·기관 기준에 따라 다를 수 있습니다.<br>요율 기준: 2026년 11월 · © 2026 딱계산</p>
+</div></footer>
+<script src="../assets/ui.js?v=202611301103"></script>
+<script src="../assets/calc.js?v=202611301103"></script>
+<script>
+(function(){
+  var preset=document.getElementById('preset'), box=document.getElementById('wageBox');
+  function wageVal(){ return preset.dataset.value==='custom' ? num(wage) : +preset.dataset.value; }
+  function run(){
+    var h = parseFloat(String(hours.value).replace(/[^0-9.]/g,''))||0;
+    var r = Calc.weeklyPay({wage:wageVal(), weeklyHours:h});
+    var set=function(id,v){document.getElementById(id).textContent=v;};
+    set('hp', won(r.holidayPay)); set('r-hh', r.holidayHours+'시간'); set('r-base', won(r.weekBase));
+    set('r-week', won(r.weekTotal)); set('r-month', won(r.monthTotal)); set('r-mh', r.monthHours+'시간');
+    var w=document.getElementById('warn');
+    if(!r.eligible){w.textContent='주 15시간 미만이라 주휴수당이 없어요. 근무시간 그대로만 계산했어요.';w.classList.remove('hidden');}
+    else if(wageVal()<Calc.RATES_2026.minWage){w.textContent='입력한 시급이 2026년 최저시급(10,320원)보다 낮아요.';w.classList.remove('hidden');}
+    else w.classList.add('hidden');
+  }
+  preset.addEventListener('change',function(){ box.classList.toggle('hidden', preset.dataset.value!=='custom'); run(); });
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
+</body>
+</html>

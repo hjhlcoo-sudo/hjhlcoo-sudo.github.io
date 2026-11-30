@@ -1,0 +1,95 @@
+order: 10
+path: /salary/
+icon: 💰
+tile: 연봉 실수령액
+tagline: 4대보험·세금 빼고 통장에 들어오는 돈
+title: 2026 연봉 실수령액 계산기 — 월급에서 4대보험·소득세 빼면 얼마? | 딱계산
+description: 2026년 국민연금 9.5% 인상 반영. 연봉을 넣으면 국민연금, 건강보험, 장기요양, 고용보험, 소득세를 뺀 월 실수령액을 바로 보여줍니다.
+---
+<h1>2026 연봉 실수령액 계산기</h1>
+<p class="lead">연봉을 넣으면 매달 통장에 들어오는 금액을 계산해요. 2026년 국민연금·건강보험 인상분을 반영했어요.</p>
+
+<div class="card">
+  <div class="field">
+    <label for="annual">연봉 (세전)</label>
+    <input id="annual" data-money placeholder="예: 40,000,000" value="40,000,000">
+    <div class="hint" id="annual-kr">4,000만 원</div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="nontax">월 비과세액</label>
+      <input id="nontax" data-money value="200,000">
+      <div class="hint">식대는 월 20만 원까지 비과세</div>
+    </div>
+    <div class="field">
+      <label for="family">부양가족 수</label>
+      <select id="family"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      <div class="hint">본인 포함</div>
+    </div>
+  </div>
+  <div class="field">
+    <label for="children">8~20세 자녀 수</label>
+    <select id="children"><option value="0">없음</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명 이상</option></select>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result" id="out">
+    <div class="label">월 예상 실수령액</div>
+    <div class="big" id="net">-</div>
+    <table class="breakdown">
+      <tr><td>월 급여 (세전)</td><td id="r-monthly"></td></tr>
+      <tr><td>국민연금 (4.75%)</td><td id="r-pension"></td></tr>
+      <tr><td>건강보험 (3.595%)</td><td id="r-health"></td></tr>
+      <tr><td>장기요양보험</td><td id="r-care"></td></tr>
+      <tr><td>고용보험 (0.9%)</td><td id="r-employ"></td></tr>
+      <tr><td>소득세</td><td id="r-it"></td></tr>
+      <tr><td>지방소득세</td><td id="r-lt"></td></tr>
+      <tr class="total"><td>공제 합계</td><td id="r-ded"></td></tr>
+      <tr class="total"><td>연 실수령액</td><td id="r-year"></td></tr>
+    </table>
+  </div>
+  <div class="note">소득세는 연말정산 기준으로 1년 치를 나눠 계산한 추정치예요. 회사가 매달 떼는 금액(간이세액표)과 몇만 원 정도 다를 수 있어요.</div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>월급에서 빠지는 돈 6가지</h2>
+<p>세전 월급에서 4대보험 네 가지와 세금 두 가지가 빠져요. 4대보험은 회사와 반씩 나눠 내고, 아래 표의 비율이 내 몫이에요.</p>
+<table>
+<tr><th>항목</th><th>근로자 부담</th><th>계산 기준</th></tr>
+<tr><td>국민연금</td><td>4.75%</td><td>월 41만~659만 원 사이에서만 계산</td></tr>
+<tr><td>건강보험</td><td>3.595%</td><td>비과세를 뺀 월 보수</td></tr>
+<tr><td>장기요양보험</td><td>건강보험료의 13.14%</td><td>건강보험료에 붙어서 나옴</td></tr>
+<tr><td>고용보험</td><td>0.9%</td><td>비과세를 뺀 월 보수</td></tr>
+<tr><td>소득세</td><td>소득 구간별 6~45%</td><td>각종 공제 후 남은 금액</td></tr>
+<tr><td>지방소득세</td><td>소득세의 10%</td><td>소득세에 붙어서 나옴</td></tr>
+</table>
+
+<h2>2026년에 실수령액이 줄어든 이유</h2>
+<p>국민연금 보험료율이 9%에서 9.5%로 올랐어요. 1998년 이후 처음 오른 거고, 2033년 13%가 될 때까지 해마다 0.5%포인트씩 더 올라요. 건강보험도 7.09%에서 7.19%로 올랐어요. 그래서 연봉이 그대로면 작년보다 실수령액이 조금 줄어요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>비과세액에는 뭘 넣어야 하나요?</summary><p>회사에서 받는 식대(월 20만 원 한도), 자가운전보조금(월 20만 원 한도), 6세 이하 자녀 보육수당(월 20만 원 한도) 등이 비과세예요. 비과세는 4대보험과 세금을 계산할 때 빠지기 때문에 많을수록 실수령액이 늘어나요. 잘 모르면 식대 20만 원만 넣으세요.</p></details>
+<details><summary>계산 결과가 실제 월급명세서와 달라요.</summary><p>회사는 매달 국세청 간이세액표로 소득세를 떼고, 다음 해 2월 연말정산에서 실제 세금과 맞춰요. 이 계산기는 1년 치 세금을 먼저 계산해서 12로 나눈 값이라 매달 금액이 조금 다를 수 있어요. 또 국민연금은 전년도 소득으로 정한 기준소득월액을 쓰기 때문에, 연봉이 오른 첫해에는 실제보다 적게 떼일 수 있어요.</p></details>
+<details><summary>부양가족에는 누가 들어가나요?</summary><p>본인과 배우자, 그리고 소득이 거의 없는 직계존속(만 60세 이상)이나 자녀(만 20세 이하) 등이 들어가요. 한 명당 150만 원씩 소득에서 빼주기 때문에 많을수록 소득세가 줄어요.</p></details>
+<details><summary>연봉 1억이면 실수령액은 얼마인가요?</summary><p>비과세 20만 원, 부양가족 1명 기준으로 위 계산기에 1억을 넣어 보세요. 국민연금은 월 659만 원이 상한이라 연봉이 아주 높아도 국민연금은 일정 금액 이상 늘지 않아요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  function run(){
+    var r = Calc.salary({annual:num(annual), nonTaxMonthly:num(nontax), family:+family.value, children:+children.value});
+    var set=function(id,v){document.getElementById(id).textContent=v;};
+    set('net', won(r.net));
+    set('r-monthly', won(r.monthly));
+    set('r-pension','-'+won(r.pension)); set('r-health','-'+won(r.health)); set('r-care','-'+won(r.care));
+    set('r-employ','-'+won(r.employ)); set('r-it','-'+won(r.incomeTax)); set('r-lt','-'+won(r.localTax));
+    set('r-ded','-'+won(r.deductions)); set('r-year', won(r.netAnnual));
+  }
+  document.getElementById('go').addEventListener('click', run);
+  ['annual','nontax'].forEach(function(id){document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')run();});});
+  ['family','children'].forEach(function(id){document.getElementById(id).addEventListener('change',run);});
+  run();
+})();
+</script>
