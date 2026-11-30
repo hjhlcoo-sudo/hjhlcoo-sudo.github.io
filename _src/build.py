@@ -44,6 +44,8 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copytree(SRC / "assets", OUT / "assets")
+    for f in (SRC / "static").glob("*"):  # 루트에 그대로 둘 파일 (구글 소유권 확인 등)
+        shutil.copy2(f, OUT / f.name)
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     pages = [parse(p) for p in sorted((SRC / "pages").glob("*.html"))]
     pages.sort(key=lambda m: int(m.get("order", 99)))
