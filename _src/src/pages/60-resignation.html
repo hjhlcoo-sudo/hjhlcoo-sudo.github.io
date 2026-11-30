@@ -1,0 +1,110 @@
+order: 60
+path: /resignation-letter/
+kind: form
+icon: ✉️
+tile: 사직서 양식
+tagline: 칸만 채우면 완성, 바로 인쇄
+title: 사직서 양식 무료 — 칸만 채우면 완성·인쇄·PDF 저장 (작성법 포함) | 딱계산
+description: 무료 사직서 양식. 이름, 부서, 퇴사일, 사유만 넣으면 사직서가 바로 완성되고 인쇄하거나 PDF로 저장할 수 있어요. 사직 사유 쓰는 법과 퇴사 통보 시기까지.
+---
+<style>
+.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:36px 28px;margin-top:16px;font-family:"Batang","Nanum Myeongjo",serif;line-height:1.9}
+.doc h2{text-align:center;font-size:30px;letter-spacing:18px;margin:0 0 28px;font-family:inherit}
+.doc table{width:100%;border-collapse:collapse;font-size:15px}
+.doc td{border:1px solid #333;padding:9px 10px}
+.doc td.k{width:28%;background:#f3f3f3;text-align:center}
+.doc .body{margin:26px 0;font-size:16px}
+.doc .sign{text-align:right;margin-top:34px;font-size:16px}
+.doc .to{margin-top:40px;font-size:19px;font-weight:700}
+@media print{
+  @page{size:A4;margin:22mm}
+  body{background:#fff}
+  header.site,footer.site,.related,main .wrap>*:not(#doc){display:none!important}
+  main{padding:0}
+  #doc{border:0;padding:0;margin:0;font-size:17px}
+}
+</style>
+<h1>사직서 양식</h1>
+<p class="lead">칸을 채우면 아래에 사직서가 바로 만들어져요. 인쇄하거나 PDF로 저장하세요. 입력한 내용은 어디에도 저장되지 않아요.</p>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="f-name">성명</label><input id="f-name" placeholder="홍길동"></div>
+    <div class="field"><label for="f-pos">직위</label><input id="f-pos" placeholder="대리"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="f-dept">소속(부서)</label><input id="f-dept" placeholder="영업팀"></div>
+    <div class="field"><label for="f-company">회사명</label><input id="f-company" placeholder="(주)○○○○"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="f-join">입사일</label><input id="f-join" type="date"></div>
+    <div class="field"><label for="f-leave">퇴사 희망일</label><input id="f-leave" type="date"></div>
+  </div>
+  <div class="field">
+    <label for="f-reason">사직 사유</label>
+    <select id="f-reason">
+      <option>일신상의 사유</option><option>이직</option><option>학업</option><option>건강 문제</option><option>가족 돌봄</option><option>권고사직</option><option>계약기간 만료</option><option value="custom">직접 입력</option>
+    </select>
+    <input id="f-reason-custom" class="hidden" style="margin-top:8px" placeholder="사유를 입력하세요">
+    <div class="hint">권고사직·계약만료처럼 회사 사정이면 그대로 적어야 실업급여에 유리해요</div>
+  </div>
+  <div class="field"><label for="f-ceo">대표이사 성명 (선택)</label><input id="f-ceo" placeholder="비워두면 '대표이사 귀하'"></div>
+  <button class="btn" id="print">인쇄 / PDF로 저장</button>
+  <div class="hint" style="margin-top:6px;text-align:center">폰에서는 인쇄 화면에서 'PDF로 저장'을 고르세요</div>
+</div>
+
+<div class="doc" id="doc">
+  <h2>사직서</h2>
+  <table>
+    <tr><td class="k">소 속</td><td id="d-dept"></td></tr>
+    <tr><td class="k">직 위</td><td id="d-pos"></td></tr>
+    <tr><td class="k">성 명</td><td id="d-name"></td></tr>
+    <tr><td class="k">입 사 일</td><td id="d-join"></td></tr>
+    <tr><td class="k">퇴 사 일</td><td id="d-leave"></td></tr>
+    <tr><td class="k">사 유</td><td id="d-reason"></td></tr>
+  </table>
+  <p class="body">본인은 위와 같은 사유로 <span id="d-leave2"></span>부로 사직하고자 하오니 허락하여 주시기 바랍니다.</p>
+  <p class="sign"><span id="d-today"></span><br><br>위 본인 &nbsp;<span id="d-name2"></span> &nbsp;(인)</p>
+  <p class="to"><span id="d-company"></span> <span id="d-ceo"></span> 귀하</p>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>사직서 작성법</h2>
+<ul>
+<li><b>퇴사일:</b> 마지막으로 출근하는 날을 적어요. 이날까지 근무한 것으로 처리돼요.</li>
+<li><b>사유:</b> 보통은 '일신상의 사유'로 짧게 써요. 다만 권고사직, 계약만료, 임금체불처럼 회사 사정으로 그만두는 거라면 <b>실제 사유를 그대로</b> 적어야 나중에 실업급여를 받을 때 불리하지 않아요.</li>
+<li><b>서명:</b> 이름 옆에 도장을 찍거나 직접 서명해요.</li>
+<li><b>사본 보관:</b> 제출한 사직서는 사진을 찍거나 복사해서 날짜와 함께 보관하세요.</li>
+</ul>
+
+<h2>퇴사는 언제 알려야 하나요?</h2>
+<p>회사 규정이나 근로계약서에 '퇴사 30일 전 통보' 같은 내용이 있으면 그걸 따르는 게 좋아요. 법적으로는 기간을 정하지 않은 근로계약이라면, 사직 의사를 밝히고 1개월이 지나면 회사가 받아주지 않아도 효력이 생기는 게 원칙이에요(민법 제660조). 월급제처럼 기간 단위로 임금을 받으면 더 늦어질 수 있어요.</p>
+<p>인수인계 기간을 고려해서 최소 2~4주 전에 말하고, 사직서는 그때 함께 내는 걸 추천해요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>회사가 사직서를 안 받아주면요?</summary><p>사직서는 받아주는 게 아니라 제출하는 거예요. 직접 제출이 어려우면 이메일, 문자, 내용증명으로 사직 의사를 남겨 두세요. 보낸 날짜가 남는 방법이 좋아요.</p></details>
+<details><summary>사직서를 내고 나서 취소할 수 있나요?</summary><p>회사가 아직 받아들이지 않았다면 철회할 수 있는 경우가 많아요. 하지만 회사가 승인한 뒤에는 회사가 동의해야 철회돼요. 신중하게 내세요.</p></details>
+<details><summary>퇴직금과 남은 연차는 언제 받아요?</summary><p>퇴사 후 14일 안에 받아야 해요. 얼마인지는 <a href="{{root}}severance/">퇴직금 계산기</a>와 <a href="{{root}}annual-leave/">연차 계산기</a>로 미리 확인해 보세요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  function fmt(s){ if(!s) return '        년    월    일'; var p=s.split('-'); return p[0]+'년 '+(+p[1])+'월 '+(+p[2])+'일'; }
+  var $=function(id){return document.getElementById(id);};
+  var reasonSel=$('f-reason'), custom=$('f-reason-custom');
+  function render(){
+    var t=function(id,v){$(id).textContent=v;};
+    t('d-dept',$('f-dept').value); t('d-pos',$('f-pos').value); t('d-name',$('f-name').value); t('d-name2',$('f-name').value||'          ');
+    t('d-join',fmt($('f-join').value)); t('d-leave',fmt($('f-leave').value)); t('d-leave2',fmt($('f-leave').value));
+    t('d-reason', reasonSel.value==='custom' ? custom.value : reasonSel.value);
+    t('d-today', fmt(todayStr())); t('d-company', $('f-company').value);
+    t('d-ceo', $('f-ceo').value ? '대표이사 '+$('f-ceo').value : '대표이사');
+  }
+  reasonSel.addEventListener('change',function(){ custom.classList.toggle('hidden', reasonSel.value!=='custom'); render(); });
+  document.querySelectorAll('.card input').forEach(function(el){ el.addEventListener('input',render); el.addEventListener('change',render); });
+  $('print').addEventListener('click',function(){ render(); window.print(); });
+  render();
+})();
+</script>

@@ -1,0 +1,92 @@
+order: 36
+path: /annual-leave/
+icon: 🏖️
+tile: 연차 계산기
+tagline: 내 연차 며칠, 수당은 얼마
+title: 연차 계산기 2026 — 입사일로 연차 일수·연차수당 계산 | 딱계산
+description: 입사일만 넣으면 1년 미만 월차, 올해 연차 일수, 다음 해 연차를 계산합니다. 못 쓴 연차수당까지 한 번에.
+---
+<h1>연차 계산기</h1>
+<p class="lead">입사일을 넣으면 지금까지 생긴 연차와 다음에 생길 연차, 못 쓴 연차수당을 계산해요.</p>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="start">입사일</label><input id="start" type="date" value="2024-03-04"></div>
+    <div class="field"><label for="ref">기준일</label><input id="ref" type="date"></div>
+  </div>
+  <div class="field">
+    <label>지난 1년 출근율</label>
+    <div class="seg" id="att" data-value="yes">
+      <button data-value="yes" class="on">80% 이상</button>
+      <button data-value="no">80% 미만</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="wage">시급 (통상임금)</label><input id="wage" data-money value="10,320"><div class="hint">월급이면 월급 ÷ 209</div></div>
+    <div class="field"><label for="unused">못 쓴 연차</label><input id="unused" inputmode="numeric" value="0"><div class="hint">일</div></div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="bigLabel">올해 연차</div>
+    <div class="big" id="big">-</div>
+    <table class="breakdown">
+      <tr><td>근속기간</td><td id="r-period"></td></tr>
+      <tr><td>1년 미만 기간 연차 (월 1일)</td><td id="r-first"></td></tr>
+      <tr><td>다음 입사기념일에 생길 연차</td><td id="r-next"></td></tr>
+      <tr class="total"><td>못 쓴 연차수당</td><td id="r-pay"></td></tr>
+    </table>
+  </div>
+  <div class="note">상시 근로자 5인 이상 사업장 기준이에요. 5인 미만 사업장은 연차휴가가 법으로 정해져 있지 않아요.</div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>연차는 이렇게 생겨요</h2>
+<ul>
+<li><b>입사 1년 미만:</b> 한 달 개근할 때마다 1일씩, 최대 11일</li>
+<li><b>1년 근무 후:</b> 출근율 80% 이상이면 15일</li>
+<li><b>3년차부터:</b> 2년마다 1일씩 늘어나서 최대 25일</li>
+</ul>
+<table>
+<tr><th>근속연수</th><th>연차 일수</th></tr>
+<tr><td>1년</td><td>15일</td></tr>
+<tr><td>3년</td><td>16일</td></tr>
+<tr><td>5년</td><td>17일</td></tr>
+<tr><td>10년</td><td>19일</td></tr>
+<tr><td>21년 이상</td><td>25일 (최대)</td></tr>
+</table>
+<p>입사 첫해에 생긴 11일과 1년이 됐을 때 생기는 15일은 따로라서, 입사 후 2년 동안 최대 26일을 쓸 수 있어요.</p>
+
+<h2>연차수당 계산법</h2>
+<p><b>연차수당 = 못 쓴 연차 일수 × 1일 통상임금(시급 × 8시간)</b></p>
+<p>연차는 생긴 날부터 1년 안에 써야 하고, 다 못 쓰면 수당으로 받아요. 다만 회사가 법에 정해진 방법으로 사용을 권했는데도 쓰지 않았다면(연차 사용 촉진) 수당이 없을 수 있어요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>딱 1년 일하고 퇴사하면 15일이 생기나요?</summary><p>대법원 판례는 1년 근무를 마친 다음 날에도 근로관계가 이어져야 15일이 생긴다고 봐요. 그래서 1년 계약이 끝나서 퇴사하면 15일은 생기지 않고, 첫해 11일만 인정돼요. 퇴사일을 하루 늦추면 달라질 수 있으니 미리 확인하세요.</p></details>
+<details><summary>퇴사할 때 남은 연차는요?</summary><p>퇴사할 때 남은 연차는 수당으로 받아요. 퇴직금을 계산할 때도 연차수당이 일부 들어가요. <a href="{{root}}severance/">퇴직금 계산기</a>에서 같이 계산해 보세요.</p></details>
+<details><summary>알바도 연차가 있나요?</summary><p>5인 이상 사업장에서 일주일에 15시간 이상 일하면 알바도 연차가 생겨요. 근무시간이 짧으면 근무시간 비율만큼 시간 단위로 계산해요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  if(!ref.value) ref.value=todayStr();
+  var att=document.getElementById('att');
+  function run(){
+    if(!start.value||!ref.value) return;
+    var r=Calc.annualLeave({start:start.value, ref:ref.value, attendance80:att.dataset.value==='yes', hourlyWage:num(wage), unusedDays:num(unused)});
+    var set=function(id,v){document.getElementById(id).textContent=v;};
+    set('r-period', r.years+'년 '+(r.months%12)+'개월');
+    set('r-first', r.firstYearDays+'일'+(r.years<1?' (지금까지)':''));
+    set('r-next', r.nextYearDays+'일');
+    set('r-pay', won(r.leavePay));
+    if(r.years<1){ set('bigLabel','지금까지 생긴 연차'); set('big', r.firstYearDays+'일'); }
+    else { set('bigLabel','올해 연차 (최근 입사기념일 기준)'); set('big', r.thisYearDays+'일'); }
+  }
+  att.addEventListener('change',run);
+  ['start','ref'].forEach(function(id){document.getElementById(id).addEventListener('change',run);});
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>

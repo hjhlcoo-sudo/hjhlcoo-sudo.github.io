@@ -1,0 +1,90 @@
+order: 15
+path: /wage-convert/
+icon: 🔁
+tile: 시급·월급·연봉 환산
+tagline: 주휴수당 포함 바로 변환
+title: 시급 월급 연봉 환산 계산기 2026 — 주휴수당 포함 209시간 기준 | 딱계산
+description: 시급, 월급, 연봉 중 하나만 넣으면 나머지를 주휴수당 포함해서 바로 계산합니다. 주 40시간 209시간 기준, 단시간 근무도 가능.
+---
+<h1>시급·월급·연봉 환산 계산기</h1>
+<p class="lead">셋 중 하나만 넣으면 나머지를 계산해요. 주휴수당도 포함해서 계산해요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>무엇을 넣을까요?</label>
+    <div class="seg" id="from" data-value="hourly">
+      <button data-value="hourly" class="on">시급</button>
+      <button data-value="monthly">월급</button>
+      <button data-value="annual">연봉</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="amt" id="amtLabel">시급</label>
+    <input id="amt" data-money value="10,320">
+    <div class="hint" id="amt-kr">1만 320 원</div>
+  </div>
+  <div class="field">
+    <label for="hours">일주일 근무시간</label>
+    <input id="hours" inputmode="decimal" value="40">
+    <div class="hint">정규직은 보통 40시간</div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <table class="breakdown" style="margin-top:0">
+      <tr class="total"><td>시급</td><td id="r-h"></td></tr>
+      <tr class="total"><td>월급</td><td id="r-m"></td></tr>
+      <tr class="total"><td>연봉</td><td id="r-a"></td></tr>
+      <tr><td>월 유급시간 (주휴 포함)</td><td id="r-mh"></td></tr>
+    </table>
+  </div>
+  <div class="note" id="warn"></div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>왜 월급은 209시간으로 계산하나요?</h2>
+<p>주 40시간 일하면 주휴수당 8시간이 더해져서 일주일에 48시간분을 받아요. 한 달은 평균 약 4.345주라서 48 × 4.345 ≈ <b>209시간</b>이 돼요.</p>
+<p><b>월급 = 시급 × 209</b>, <b>시급 = 월급 ÷ 209</b> (주 40시간 기준)</p>
+
+<h2>2026년 최저임금 기준 환산표</h2>
+<table>
+<tr><th>주 근무시간</th><th>월 유급시간</th><th>최저 월급</th></tr>
+<tr><td>40시간</td><td>209시간</td><td>2,156,880원</td></tr>
+<tr><td>30시간</td><td>156시간</td><td>1,609,920원</td></tr>
+<tr><td>20시간</td><td>104시간</td><td>1,073,280원</td></tr>
+<tr><td>15시간</td><td>78시간</td><td>804,960원</td></tr>
+</table>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>연봉에 퇴직금이 포함되어 있으면요?</summary><p>'퇴직금 포함 연봉'이면 연봉을 13으로 나눈 금액이 실제 월급이에요. 이 계산기에는 그 월급에 12를 곱한 금액을 연봉으로 넣으세요. 참고로 퇴직금을 월급에 나눠 주는 방식은 원칙적으로 인정되지 않아요.</p></details>
+<details><summary>세금 떼고 받는 돈은 얼마인가요?</summary><p>이 계산기는 세전 금액이에요. 4대보험과 소득세를 뺀 금액은 <a href="{{root}}salary/">연봉 실수령액 계산기</a>에서, 3.3%를 떼는 경우는 <a href="{{root}}freelancer-tax/">3.3% 계산기</a>에서 확인하세요.</p></details>
+<details><summary>내 월급이 최저임금보다 적은지 어떻게 알아요?</summary><p>월급(식대 등 복리후생비 일부와 연장근로수당은 빼고)을 넣어서 나온 시급이 10,320원보다 적으면 최저임금 위반일 수 있어요. 2027년부터는 10,700원이에요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  var fromEl=document.getElementById('from');
+  var labels={hourly:'시급',monthly:'월급 (세전)',annual:'연봉 (세전)'};
+  function run(){
+    var h=parseFloat(String(hours.value).replace(/[^0-9.]/g,''))||0;
+    if(h<=0) return;
+    var r=Calc.wageConvert({from:fromEl.dataset.value, amount:num(amt), weeklyHours:h});
+    var set=function(id,v){document.getElementById(id).textContent=v;};
+    set('r-h', won(r.hourly)); set('r-m', won(r.monthly)); set('r-a', won(r.annual)); set('r-mh', r.monthHours+'시간');
+    var w=document.getElementById('warn');
+    if(h<15){ w.textContent='주 15시간 미만이라 주휴수당 없이 계산했어요.'; w.classList.remove('hidden'); }
+    else if(r.belowMin){ w.textContent='시급이 2026년 최저시급(10,320원)보다 적어요.'; w.classList.remove('hidden'); }
+    else w.classList.add('hidden');
+  }
+  fromEl.addEventListener('change',function(){
+    document.getElementById('amtLabel').textContent=labels[fromEl.dataset.value];
+    var r=Calc.wageConvert({from:'hourly',amount:10320,weeklyHours:40});
+    var v={hourly:10320,monthly:r.monthly,annual:r.annual}[fromEl.dataset.value];
+    amt.value=v.toLocaleString('ko-KR'); document.getElementById('amt-kr').textContent=koreanUnit(v); run();
+  });
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>

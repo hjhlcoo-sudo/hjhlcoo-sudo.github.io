@@ -67,9 +67,10 @@ def main():
             for t in tools if t["path"] != path)
         body = p["body"].replace("{{root}}", root).replace("{{contact}}", CFG["contact_email"])
         if "{{tiles}}" in body:
-            body = body.replace("{{tiles}}", "".join(
-                f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
-                f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>' for t in tools))
+            tile = lambda t: (f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
+                              f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>')
+            body = body.replace("{{tiles}}", "".join(tile(t) for t in tools if t.get("kind", "calc") == "calc"))
+            body = body.replace("{{form_tiles}}", "".join(tile(t) for t in tools if t.get("kind") == "form"))
             related = ""
         out = layout
         rep = {

@@ -178,7 +178,68 @@
     };
   }
 
+  /* 연차 일수 (근로기준법 제60조, 5인 이상 사업장) */
+  function annualLeave(opts) {
+    var s = new Date(parseDate(opts.start)), r = new Date(parseDate(opts.ref));
+    var months = (r.getUTCFullYear() - s.getUTCFullYear()) * 12 + (r.getUTCMonth() - s.getUTCMonth());
+    if (r.getUTCDate() < s.getUTCDate()) months -= 1;   // 만 개월 수
+    if (months < 0) months = 0;
+    var years = Math.floor(months / 12);
+    var firstYear = Math.min(months, 11);               // 1년 미만: 개근한 달마다 1일, 최대 11일
+    var thisYear = 0, next = 15;
+    if (years >= 1) {
+      thisYear = opts.attendance80 === false ? 0 : Math.min(15 + Math.floor((years - 1) / 2), 25);
+    }
+    next = Math.min(15 + Math.floor(years / 2), 25);   // 다음 입사기념일에 생길 연차
+    var unused = Math.max(0, opts.unusedDays || 0);
+    var dailyWage = (opts.hourlyWage || 0) * (opts.dailyHours || 8);
+    return {
+      months: months, years: years,
+      firstYearDays: years >= 1 ? 11 : firstYear,
+      thisYearDays: thisYear,
+      nextYearDays: next,
+      leavePay: Math.round(unused * dailyWage),
+      dailyWage: Math.round(dailyWage)
+    };
+  }
+
+  /* 시급 ↔ 월급 ↔ 연봉 (주휴 포함) */
+  function wageConvert(opts) {
+    var h = opts.weeklyHours, holiday = h >= 15 ? Math.min(h, 40) / 40 * 8 : 0;
+    var monthHours = Math.round((h + holiday) * 365 / 7 / 12); // 주 40시간이면 209시간
+    var hourly;
+    if (opts.from === 'hourly') hourly = opts.amount;
+    else if (opts.from === 'monthly') hourly = opts.amount / monthHours;
+    else hourly = opts.amount / 12 / monthHours;
+    var monthly = hourly * monthHours;
+    return {
+      monthHours: monthHours, holidayHours: Math.round(holiday * 100) / 100,
+      hourly: Math.round(hourly), monthly: Math.round(monthly), annual: Math.round(monthly * 12),
+      belowMin: hourly < RATES_2026.minWage - 0.5
+    };
+  }
+
+  /* 실업급여 (구직급여, 2026.1.1 이후 퇴사자) */
+  var UI_DAYS = { under50: [120, 150, 180, 210, 240], over50: [120, 180, 210, 240, 270] };
+  function unemployment(opts) {
+    var avgDaily = opts.wage3 / opts.days3;               // 퇴사 전 3개월 임금총액 ÷ 그 기간 일수
+    var upper = 68100;
+    var lower = Math.round(RATES_2026.minWage * 0.8 * Math.min(opts.dailyHours || 8, 8));
+    var raw = avgDaily * 0.6;
+    var daily = Math.min(Math.max(raw, lower), upper);
+    var y = opts.insuredYears, col = y < 1 ? 0 : y < 3 ? 1 : y < 5 ? 2 : y < 10 ? 3 : 4;
+    var totalDays = UI_DAYS[opts.over50 ? 'over50' : 'under50'][col];
+    daily = Math.floor(daily);
+    return {
+      avgDaily: Math.round(avgDaily), raw: Math.round(raw), daily: daily,
+      cappedBy: raw > upper ? 'upper' : raw < lower ? 'lower' : '',
+      lower: lower, upper: upper, totalDays: totalDays,
+      monthly: daily * 30, total: daily * totalDays
+    };
+  }
+
   var api = { RATES_2026: RATES_2026, salary: salary, weeklyPay: weeklyPay, severance: severance,
-    freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax };
+    freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
+    annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);
