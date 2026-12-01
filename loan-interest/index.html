@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대출 이자 계산기 — 원리금균등·원금균등·만기일시 월 상환액 비교 | 딱계산</title>
+<meta name="description" content="대출금, 금리, 기간만 넣으면 월 상환액과 총이자를 바로 계산합니다. 원리금균등, 원금균등, 만기일시 상환 방식을 비교하고 회차별 상환 스케줄도 확인하세요.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/loan-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="대출 이자 계산기 — 원리금균등·원금균등·만기일시 월 상환액 비교 | 딱계산">
+<meta property="og:description" content="대출금, 금리, 기간만 넣으면 월 상환액과 총이자를 바로 계산합니다. 원리금균등, 원금균등, 만기일시 상환 방식을 비교하고 회차별 상환 스케줄도 확인하세요.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/loan-interest/">
+<meta name="theme-color" content="#2f6bff">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=202612011353">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "은행 앱 금액과 조금 달라요.", "acceptedAnswer": {"@type": "Answer", "text": "은행은 실제 날짜(일 단위)로 이자를 계산하고 원 단위를 처리하는 방식도 달라서 몇십~몇백 원 차이가 날 수 있어요. 이 계산기는 매달 같은 날 갚는다고 보고 계산한 참고용 금액이에요."}}, {"@type": "Question", "name": "변동금리면 어떻게 계산해요?", "acceptedAnswer": {"@type": "Answer", "text": "지금 금리로 넣으면 현재 기준 상환액이 나와요. 금리가 바뀌면 바뀐 금리와 남은 기간으로 다시 계산해 보세요."}}, {"@type": "Question", "name": "중도상환하면 이자가 얼마나 줄어요?", "acceptedAnswer": {"@type": "Answer", "text": "남은 원금이 줄면 그만큼 이후 이자가 줄어요. 다만 보통 3년 안에 갚으면 중도상환수수료가 붙으니 대출 약정서를 먼저 확인하세요."}}, {"@type": "Question", "name": "거치기간이 있으면요?", "acceptedAnswer": {"@type": "Answer", "text": "거치기간에는 이자만 내요. 거치기간 동안의 이자는 대출금 × 연 금리 ÷ 12로 매달 계산하고, 그 뒤 기간은 남은 기간으로 이 계산기에 넣으면 돼요."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">딱<span>계산</span></a>
+  <nav class="top"><a href="../">전체 계산기</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>대출 이자 계산기</h1>
+<p class="lead">대출금, 금리, 기간만 넣으면 매달 갚을 돈과 총이자가 나와요. 상환 방식 세 가지도 한 번에 비교해요.</p>
+
+<div class="card">
+  <div class="field">
+    <label for="p">대출 금액</label>
+    <input id="p" data-money value="100,000,000">
+    <div class="hint" id="p-kr">1억 원</div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="rate">연 금리 (%)</label>
+      <input id="rate" inputmode="decimal" value="4.0">
+    </div>
+    <div class="field">
+      <label for="yrs">기간 (년)</label>
+      <input id="yrs" inputmode="decimal" value="30">
+    </div>
+  </div>
+  <div class="field">
+    <label>상환 방식</label>
+    <div class="seg" id="method" data-value="equal">
+      <button data-value="equal" class="on">원리금균등</button>
+      <button data-value="principal">원금균등</button>
+      <button data-value="bullet">만기일시</button>
+    </div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="r-label">매달 갚는 돈</div>
+    <div class="big" id="r-big"></div>
+    <table class="breakdown">
+      <tr><td>총이자</td><td id="r-int"></td></tr>
+      <tr><td>총 상환액 (원금 + 이자)</td><td id="r-tot"></td></tr>
+    </table>
+  </div>
+
+  <h3>세 방식 비교</h3>
+  <table class="breakdown" id="cmp"></table>
+  <details style="margin-top:14px"><summary>회차별 상환 스케줄 보기</summary><div style="overflow-x:auto"><table class="breakdown" id="sched"></table></div></details>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>상환 방식 세 가지, 뭐가 다른가요?</h2>
+<table>
+<tr><th>방식</th><th>매달 내는 돈</th><th>총이자</th><th>맞는 사람</th></tr>
+<tr><td>원리금균등</td><td>처음부터 끝까지 같음</td><td>중간</td><td>매달 예산을 일정하게 짜고 싶은 사람</td></tr>
+<tr><td>원금균등</td><td>처음이 가장 많고 점점 줄어듦</td><td>가장 적음</td><td>초반 부담을 견딜 수 있는 사람</td></tr>
+<tr><td>만기일시</td><td>이자만 내다가 마지막에 원금 전부</td><td>가장 많음</td><td>곧 목돈이 들어올 예정인 사람</td></tr>
+</table>
+
+<h2>계산 예시 — 1억 원, 연 4%, 30년</h2>
+<table>
+<tr><th>방식</th><th>첫 달</th><th>총이자</th></tr>
+<tr><td>원리금균등</td><td>477,415원</td><td>약 7,187만 원</td></tr>
+<tr><td>원금균등</td><td>611,111원</td><td>약 6,017만 원</td></tr>
+<tr><td>만기일시</td><td>333,333원 (마지막 달 1억 원 추가)</td><td>1억 2,000만 원</td></tr>
+</table>
+<p>같은 돈을 빌려도 갚는 방식에 따라 총이자가 수천만 원 차이 나요. 원금을 빨리 줄일수록 이자가 덜 붙어요.</p>
+
+<h2>계산 방법</h2>
+<p>월 이자율은 연 금리 ÷ 12로 계산해요. 원리금균등은 <b>대출금 × 월이율 × (1+월이율)<sup>개월</sup> ÷ ((1+월이율)<sup>개월</sup> − 1)</b> 공식으로 매달 같은 금액을 구해요. 원금균등은 원금을 개월 수로 똑같이 나누고, 남은 원금에 대한 이자를 더해요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>은행 앱 금액과 조금 달라요.</summary><p>은행은 실제 날짜(일 단위)로 이자를 계산하고 원 단위를 처리하는 방식도 달라서 몇십~몇백 원 차이가 날 수 있어요. 이 계산기는 매달 같은 날 갚는다고 보고 계산한 참고용 금액이에요.</p></details>
+<details><summary>변동금리면 어떻게 계산해요?</summary><p>지금 금리로 넣으면 현재 기준 상환액이 나와요. 금리가 바뀌면 바뀐 금리와 남은 기간으로 다시 계산해 보세요.</p></details>
+<details><summary>중도상환하면 이자가 얼마나 줄어요?</summary><p>남은 원금이 줄면 그만큼 이후 이자가 줄어요. 다만 보통 3년 안에 갚으면 중도상환수수료가 붙으니 대출 약정서를 먼저 확인하세요.</p></details>
+<details><summary>거치기간이 있으면요?</summary><p>거치기간에는 이자만 내요. 거치기간 동안의 이자는 대출금 × 연 금리 ÷ 12로 매달 계산하고, 그 뒤 기간은 남은 기간으로 이 계산기에 넣으면 돼요.</p></details>
+</div>
+<div class="related">
+  <h2>다른 계산기</h2>
+  <div class="grid"><a class="tile" href="../salary/"><span class="ico">💰</span><b>연봉 실수령액</b><span>4대보험·세금 빼고 통장에 들어오는 돈</span></a><a class="tile" href="../wage-convert/"><span class="ico">🔁</span><b>시급·월급·연봉 환산</b><span>주휴수당 포함 바로 변환</span></a><a class="tile" href="../weekly-pay/"><span class="ico">🕒</span><b>주휴수당</b><span>알바 주 15시간 넘으면 받는 돈</span></a><a class="tile" href="../severance/"><span class="ico">📦</span><b>퇴직금</b><span>1년 이상 일했다면 받는 돈</span></a><a class="tile" href="../unemployment/"><span class="ico">🛟</span><b>실업급여</b><span>하루 얼마, 며칠 받는지</span></a><a class="tile" href="../annual-leave/"><span class="ico">🏖️</span><b>연차 계산기</b><span>내 연차 며칠, 수당은 얼마</span></a><a class="tile" href="../freelancer-tax/"><span class="ico">🧾</span><b>3.3% 프리랜서 세금</b><span>2.2% 인하안까지 비교</span></a><a class="tile" href="../age/"><span class="ico">🎂</span><b>만 나이</b><span>생년월일로 만 나이·연 나이</span></a><a class="tile" href="../resignation-letter/"><span class="ico">✉️</span><b>사직서 양식</b><span>칸만 채우면 완성, 바로 인쇄</span></a><a class="tile" href="../vat/"><span class="ico">🧾</span><b>부가세 계산기</b><span>공급가액 ↔ 합계 10%</span></a><a class="tile" href="../pyeong/"><span class="ico">📐</span><b>평수 계산기</b><span>평 ↔ ㎡ 바로 변환</span></a></div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../about/">소개</a><a href="../privacy/">개인정보처리방침</a></p>
+  <p>계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·기관 기준에 따라 다를 수 있습니다.<br>요율 기준: 2026년 11월 · © 2026 딱계산</p>
+</div></footer>
+<script src="../assets/ui.js?v=202612011353"></script>
+<script src="../assets/calc.js?v=202612011353"></script>
+<script>
+(function(){
+  var m=document.getElementById('method');
+  var names={equal:'원리금균등',principal:'원금균등',bullet:'만기일시'};
+  function f(el){return parseFloat(String(el.value).replace(/[^0-9.]/g,''))||0;}
+  function run(){
+    var P=num(p), months=Math.round(f(yrs)*12), r=f(rate);
+    if(P<=0||months<=0) return;
+    var res={}; ['equal','principal','bullet'].forEach(function(k){res[k]=Calc.loan({principal:P,months:months,rate:r,method:k});});
+    var x=res[m.dataset.value];
+    document.getElementById('r-label').textContent = m.dataset.value==='equal'?'매달 갚는 돈':m.dataset.value==='principal'?'첫 달 갚는 돈 (점점 줄어요)':'매달 내는 이자 (마지막 달 원금 상환)';
+    document.getElementById('r-big').textContent = won(m.dataset.value==='bullet'?x.rows[0].interest:x.firstPay);
+    document.getElementById('r-int').textContent = won(x.totalInterest);
+    document.getElementById('r-tot').textContent = won(x.totalPay);
+    var c='<tr><td><b>방식</b></td><td><b>총이자</b></td></tr>';
+    for(var k in res) c+='<tr'+(k===m.dataset.value?' class="total"':'')+'><td>'+names[k]+'</td><td>'+won(res[k].totalInterest)+'</td></tr>';
+    document.getElementById('cmp').innerHTML=c;
+    var s='<tr><td><b>회차</b></td><td><b>상환액</b></td><td><b>이자</b></td><td><b>잔액</b></td></tr>';
+    x.rows.forEach(function(row){ s+='<tr><td>'+row.no+'</td><td>'+row.pay.toLocaleString('ko-KR')+'</td><td>'+row.interest.toLocaleString('ko-KR')+'</td><td>'+row.balance.toLocaleString('ko-KR')+'</td></tr>'; });
+    document.getElementById('sched').innerHTML=s;
+  }
+  m.addEventListener('change',run);
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
+</body>
+</html>

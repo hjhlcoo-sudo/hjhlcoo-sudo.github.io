@@ -238,8 +238,46 @@
     };
   }
 
+  /* 대출 이자 — 원리금균등 / 원금균등 / 만기일시 (월 단위, 연이율 %) */
+  function loan(opts) {
+    var P = opts.principal, n = Math.max(1, Math.round(opts.months)), r = opts.rate / 100 / 12;
+    var rows = [], bal = P, totalInt = 0, i, pay, int, prin;
+    for (i = 1; i <= n; i++) {
+      int = bal * r;
+      if (opts.method === 'equal') {            // 원리금균등
+        pay = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+        prin = pay - int;
+      } else if (opts.method === 'principal') { // 원금균등
+        prin = P / n; pay = prin + int;
+      } else {                                  // 만기일시
+        prin = i === n ? P : 0; pay = prin + int;
+      }
+      if (i === n) { prin = bal; pay = prin + int; }
+      bal -= prin; totalInt += int;
+      rows.push({ no: i, pay: Math.round(pay), principal: Math.round(prin), interest: Math.round(int), balance: Math.max(0, Math.round(bal)) });
+    }
+    return { rows: rows, firstPay: rows[0].pay, lastPay: rows[n - 1].pay,
+      totalInterest: Math.round(totalInt), totalPay: Math.round(P + totalInt) };
+  }
+
+  /* 부가세 10% — 공급가액 ↔ 합계금액 */
+  function vat(opts) {
+    var supply, tax;
+    if (opts.from === 'supply') { supply = Math.round(opts.amount); tax = Math.floor(supply * 0.1); }
+    else { supply = Math.round(opts.amount / 1.1); tax = Math.round(opts.amount) - supply; }
+    return { supply: supply, tax: tax, total: supply + tax };
+  }
+
+  /* 평 ↔ 제곱미터 (1평 = 400/121 ㎡) */
+  var PYEONG = 400 / 121;
+  function area(opts) {
+    var m2 = opts.from === 'pyeong' ? opts.value * PYEONG : opts.value;
+    return { m2: Math.round(m2 * 100) / 100, pyeong: Math.round(m2 / PYEONG * 100) / 100 };
+  }
+
   var api = { RATES_2026: RATES_2026, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
-    annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate };
+    annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
+    loan: loan, vat: vat, area: area };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);

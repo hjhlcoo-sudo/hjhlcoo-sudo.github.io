@@ -1,0 +1,83 @@
+order: 74
+path: /pyeong/
+icon: 📐
+tile: 평수 계산기
+tagline: 평 ↔ ㎡ 바로 변환
+title: 평수 계산기 — 평 ↔ 제곱미터(㎡) 변환, 아파트 59·84㎡는 몇 평? | 딱계산
+description: 평을 제곱미터로, 제곱미터를 평으로 바로 바꿔 드려요. 아파트 전용 59㎡·84㎡가 몇 평인지, 전용면적과 공급면적 차이까지 쉽게 정리했어요.
+---
+<h1>평수 계산기</h1>
+<p class="lead">평이나 ㎡ 중 하나만 넣으면 바로 바꿔 드려요. 1평은 약 3.3058㎡예요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>무엇을 넣을까요?</label>
+    <div class="seg" id="from" data-value="m2">
+      <button data-value="m2" class="on">제곱미터 (㎡)</button>
+      <button data-value="pyeong">평</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="v" id="vLabel">면적 (㎡)</label>
+    <input id="v" inputmode="decimal" value="84">
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="r-label">평수</div>
+    <div class="big" id="r-big"></div>
+  </div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>공식</h2>
+<p><b>평 = ㎡ × 0.3025</b>, <b>㎡ = 평 × 3.3058</b></p>
+<p>1평은 사방 6자(약 1.818m) 정사각형 넓이로, 정확히는 400/121㎡예요.</p>
+
+<h2>아파트 면적별 평수</h2>
+<table>
+<tr><th>전용면적</th><th>전용 평수</th><th>흔히 부르는 평형 (공급 기준)</th></tr>
+<tr><td>39㎡</td><td>약 11.8평</td><td>15~17평형</td></tr>
+<tr><td>49㎡</td><td>약 14.8평</td><td>19~21평형</td></tr>
+<tr><td>59㎡</td><td>약 17.8평</td><td>24~25평형</td></tr>
+<tr><td>74㎡</td><td>약 22.4평</td><td>29~30평형</td></tr>
+<tr><td>84㎡</td><td>약 25.4평</td><td>32~34평형</td></tr>
+<tr><td>114㎡</td><td>약 34.5평</td><td>43~45평형</td></tr>
+</table>
+<p>공급 기준 평형은 단지마다 달라서 대략적인 범위로 적었어요.</p>
+
+<h2>전용면적, 공급면적, 계약면적</h2>
+<ul>
+<li><b>전용면적:</b> 현관문 안쪽, 우리 집만 쓰는 공간 (발코니 제외)</li>
+<li><b>공급면적:</b> 전용면적 + 계단·복도·엘리베이터 같은 주거 공용면적. "34평"이라고 부를 때 보통 이 기준이에요.</li>
+<li><b>계약면적:</b> 공급면적 + 주차장·관리사무소 같은 기타 공용면적</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>왜 84㎡를 34평이라고 해요?</summary><p>84㎡는 전용면적이라 계산하면 약 25.4평이에요. 여기에 복도·계단 같은 공용면적을 더한 공급면적이 보통 110㎡ 안팎이라 "34평형"이라고 불러요.</p></details>
+<details><summary>평 단위는 공식적으로 써도 되나요?</summary><p>법정 계량 단위는 ㎡라서 계약서나 광고에는 ㎡를 써야 해요. 평은 생활에서 편하게 쓰는 단위예요.</p></details>
+<details><summary>원룸 20㎡는 몇 평이에요?</summary><p>약 6평이에요. 위 계산기에 20을 넣으면 6.05평이 나와요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  var fromEl=document.getElementById('from');
+  function run(){
+    var val=parseFloat(String(v.value).replace(/[^0-9.]/g,''))||0;
+    var r=Calc.area({from:fromEl.dataset.value, value:val});
+    var toP=fromEl.dataset.value==='m2';
+    document.getElementById('r-label').textContent=toP?'평수':'제곱미터';
+    document.getElementById('r-big').innerHTML=toP? r.pyeong.toLocaleString('ko-KR')+' <small>평</small>' : r.m2.toLocaleString('ko-KR')+' <small>㎡</small>';
+  }
+  fromEl.addEventListener('change',function(){
+    var toP=fromEl.dataset.value==='m2';
+    document.getElementById('vLabel').textContent=toP?'면적 (㎡)':'평수';
+    v.value=toP?'84':'32'; run();
+  });
+  v.addEventListener('input',run);
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
