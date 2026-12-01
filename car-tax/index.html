@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자동차세 계산기 2027 — 배기량·연식별 자동차세, 1월 연납 할인 금액 | 딱계산</title>
+<meta name="description" content="배기량과 최초 등록 연월만 넣으면 올해 자동차세와 지방교육세, 6월·12월 고지 금액, 1월 연납하면 아끼는 금액까지 바로 계산합니다. 전기차·차령 경감 포함.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/car-tax/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="자동차세 계산기 2027 — 배기량·연식별 자동차세, 1월 연납 할인 금액 | 딱계산">
+<meta property="og:description" content="배기량과 최초 등록 연월만 넣으면 올해 자동차세와 지방교육세, 6월·12월 고지 금액, 1월 연납하면 아끼는 금액까지 바로 계산합니다. 전기차·차령 경감 포함.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/car-tax/">
+<meta name="theme-color" content="#2f6bff">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=202612011423">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "연납은 어디서 신청해요?", "acceptedAnswer": {"@type": "Answer", "text": "위택스(서울은 서울시 이택스), 차가 등록된 시·군·구청 세무과, 전화(ARS)로 신청할 수 있어요. 신청 기간에 바로 계좌이체나 카드로 내면 신청과 납부가 같이 끝나요. 작년에 연납했다면 올해 1월에 연납 고지서가 자동으로 오는 지역도 있어요."}}, {"@type": "Question", "name": "연납하고 차를 팔면 손해 아닌가요?", "acceptedAnswer": {"@type": "Answer", "text": "아니에요. 차를 팔거나 폐차하면 남은 기간 자동차세를 날짜만큼 계산해서 돌려줘요. 이전 등록이 끝난 뒤 위택스나 구청에서 환급 신청을 하면 돼요. 차를 사는 사람은 그날부터 다시 일할 계산된 세금을 내요."}}, {"@type": "Question", "name": "올해 새 차를 샀는데요?", "acceptedAnswer": {"@type": "Answer", "text": "등록한 해에는 등록한 날부터 그 기분 끝날 때까지 날짜로 나눠 계산해서 고지돼요. 이 계산기는 1년 내내 가지고 있는 경우를 기준으로 하니, 첫해는 고지서 금액을 확인하세요. 다음 해부터는 계산 결과와 거의 같아요."}}, {"@type": "Question", "name": "6월·12월 고지서를 못 냈어요.", "acceptedAnswer": {"@type": "Answer", "text": "납부기한이 지나면 납부지연가산세가 붙어요. 체납이 길어지면 번호판 영치 같은 조치도 생길 수 있으니 고지서가 오면 기한 안에 내는 게 좋아요. 12월분(2기분)은 보통 12월 16~31일에 내요."}}, {"@type": "Question", "name": "계산 결과랑 고지서가 조금 달라요.", "acceptedAnswer": {"@type": "Answer", "text": "10원 미만 끝수 처리, 감면 대상 여부, 연납 기한 연장 같은 이유로 몇십 원~몇백 원 차이가 날 수 있어요. 실제 낼 금액은 고지서가 기준이에요."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">딱<span>계산</span></a>
+  <nav class="top"><a href="../">전체 계산기</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>자동차세 계산기</h1>
+<p class="lead">배기량과 처음 등록한 연월을 넣으면 1년 자동차세와 연납 할인 금액을 계산해요. 자가용 승용차 기준이에요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>연료</label>
+    <div class="seg" id="type" data-value="cc">
+      <button data-value="cc" class="on">휘발유·경유·LPG</button>
+      <button data-value="ev">전기·수소</button>
+    </div>
+  </div>
+  <div class="field" id="cc-box">
+    <label for="cc">배기량 (cc)</label>
+    <input id="cc" inputmode="numeric" value="1,598">
+    <div class="hint">자동차등록증 '배기량' 칸에 있어요. 하이브리드도 여기에 넣어요</div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="ry">최초 등록 연도</label><select id="ry"></select></div>
+    <div class="field"><label for="rm">등록 월</label><select id="rm"></select></div>
+  </div>
+  <div class="field">
+    <label>계산할 연도</label>
+    <div class="seg" id="year" data-value="2027">
+      <button data-value="2026">2026년</button>
+      <button data-value="2027" class="on">2027년</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>연납 (한 번에 미리 내기)</label>
+    <div class="seg" id="pay" data-value="1">
+      <button data-value="1" class="on">1월</button>
+      <button data-value="3">3월</button>
+      <button data-value="6">6월</button>
+      <button data-value="9">9월</button>
+      <button data-value="0">안 함</button>
+    </div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="bigLabel">1월 연납하면</div>
+    <div class="big" id="big">-</div>
+    <div class="sub" id="save"></div>
+    <table class="breakdown">
+      <tr><td>차령 (1기분 / 2기분)</td><td id="r-age"></td></tr>
+      <tr><td>차령 경감</td><td id="r-cut"></td></tr>
+      <tr><td>자동차세</td><td id="r-tax"></td></tr>
+      <tr><td>지방교육세 (30%)</td><td id="r-edu"></td></tr>
+      <tr><td>6월 고지분 (1기분)</td><td id="r-h1"></td></tr>
+      <tr><td>12월 고지분 (2기분)</td><td id="r-h2"></td></tr>
+      <tr class="total"><td>나눠 낼 때 1년 합계</td><td id="r-total"></td></tr>
+    </table>
+  </div>
+  <div class="note" id="note">자가용(비영업용) 승용차 기준이에요. 영업용·승합·화물차, 장애인·국가유공자 감면 차량은 금액이 달라요. 정확한 금액은 위택스(서울은 이택스) 고지서를 확인하세요.</div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>자동차세는 이렇게 계산해요</h2>
+<ul>
+<li><b>기본 세액:</b> 배기량(cc) × cc당 세액</li>
+<li><b>차령 경감:</b> 3년차부터 해마다 5%씩 깎아 주고, 12년차부터는 50%로 고정</li>
+<li><b>지방교육세:</b> 자동차세의 30%를 같이 내요</li>
+<li><b>나눠 내기:</b> 1년치를 반으로 나눠 6월(1기분)과 12월(2기분)에 고지돼요</li>
+</ul>
+<table>
+<tr><th>배기량</th><th>cc당 세액</th><th>예시 (신차, 교육세 포함)</th></tr>
+<tr><td>1,000cc 이하 (경차)</td><td>80원</td><td>998cc → 약 10만 원</td></tr>
+<tr><td>1,600cc 이하</td><td>140원</td><td>1,598cc → 약 29만 원</td></tr>
+<tr><td>1,600cc 초과</td><td>200원</td><td>1,999cc → 약 52만 원</td></tr>
+<tr><td>전기·수소차</td><td>연 10만 원 고정</td><td>13만 원</td></tr>
+</table>
+<p>전기차는 배기량이 없어서 연식과 상관없이 1년에 13만 원(자동차세 10만 원 + 교육세 3만 원)이에요. 하이브리드는 엔진 배기량으로 계산해요.</p>
+
+<h2>차령은 어떻게 세요?</h2>
+<p>차령은 '올해 − 최초 등록 연도 + 1'이에요. 2020년에 등록한 차는 2027년에 8년차라서 30%가 깎여요. 다만 7~12월에 등록한 차는 6월분(1기분)을 계산할 때 1년 적게 쳐요. 그래서 6월분과 12월분 금액이 조금 다를 수 있어요.</p>
+<table>
+<tr><th>차령</th><th>경감률</th><th>차령</th><th>경감률</th></tr>
+<tr><td>1~2년</td><td>없음</td><td>8년</td><td>30%</td></tr>
+<tr><td>3년</td><td>5%</td><td>9년</td><td>35%</td></tr>
+<tr><td>4년</td><td>10%</td><td>10년</td><td>40%</td></tr>
+<tr><td>5년</td><td>15%</td><td>11년</td><td>45%</td></tr>
+<tr><td>6년</td><td>20%</td><td>12년 이상</td><td>50%</td></tr>
+<tr><td>7년</td><td>25%</td><td></td><td></td></tr>
+</table>
+<p>중고차를 샀다면 내가 산 날이 아니라 그 차가 처음 등록된 날을 기준으로 해요. 자동차등록증의 '최초등록일'을 보면 돼요.</p>
+
+<h2>연납하면 얼마나 아껴요?</h2>
+<p>1년치를 미리 한 번에 내면, 남은 기간만큼 세금을 깎아 줘요. 법에 정해진 공제율은 연 5%이고, 실제로는 납부기한 다음 날부터 12월 31일까지 남은 날수만큼만 적용돼요.</p>
+<table>
+<tr><th>연납 시기</th><th>실제 할인율 (자동차세 기준)</th></tr>
+<tr><td>1월 16~31일</td><td>약 4.58%</td></tr>
+<tr><td>3월 16~31일</td><td>약 3.77%</td></tr>
+<tr><td>6월 16~30일</td><td>약 2.52%</td></tr>
+<tr><td>9월 16~30일</td><td>약 1.26%</td></tr>
+</table>
+<p>교육세는 깎인 자동차세의 30%로 다시 계산돼서 같이 줄어들어요. 그래서 1월에 내는 게 가장 많이 아껴요. 2027년은 1월 31일이 일요일이라 2월 1일(월)까지 낼 수 있을 것으로 보여요. 정확한 기간은 위택스 공지를 확인하세요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>연납은 어디서 신청해요?</summary><p>위택스(서울은 서울시 이택스), 차가 등록된 시·군·구청 세무과, 전화(ARS)로 신청할 수 있어요. 신청 기간에 바로 계좌이체나 카드로 내면 신청과 납부가 같이 끝나요. 작년에 연납했다면 올해 1월에 연납 고지서가 자동으로 오는 지역도 있어요.</p></details>
+<details><summary>연납하고 차를 팔면 손해 아닌가요?</summary><p>아니에요. 차를 팔거나 폐차하면 남은 기간 자동차세를 날짜만큼 계산해서 돌려줘요. 이전 등록이 끝난 뒤 위택스나 구청에서 환급 신청을 하면 돼요. 차를 사는 사람은 그날부터 다시 일할 계산된 세금을 내요.</p></details>
+<details><summary>올해 새 차를 샀는데요?</summary><p>등록한 해에는 등록한 날부터 그 기분 끝날 때까지 날짜로 나눠 계산해서 고지돼요. 이 계산기는 1년 내내 가지고 있는 경우를 기준으로 하니, 첫해는 고지서 금액을 확인하세요. 다음 해부터는 계산 결과와 거의 같아요.</p></details>
+<details><summary>6월·12월 고지서를 못 냈어요.</summary><p>납부기한이 지나면 납부지연가산세가 붙어요. 체납이 길어지면 번호판 영치 같은 조치도 생길 수 있으니 고지서가 오면 기한 안에 내는 게 좋아요. 12월분(2기분)은 보통 12월 16~31일에 내요.</p></details>
+<details><summary>계산 결과랑 고지서가 조금 달라요.</summary><p>10원 미만 끝수 처리, 감면 대상 여부, 연납 기한 연장 같은 이유로 몇십 원~몇백 원 차이가 날 수 있어요. 실제 낼 금액은 고지서가 기준이에요.</p></details>
+</div>
+<div class="related">
+  <h2>다른 계산기</h2>
+  <div class="grid"><a class="tile" href="../salary/"><span class="ico">💰</span><b>연봉 실수령액</b><span>4대보험·세금 빼고 통장에 들어오는 돈</span></a><a class="tile" href="../wage-convert/"><span class="ico">🔁</span><b>시급·월급·연봉 환산</b><span>주휴수당 포함 바로 변환</span></a><a class="tile" href="../weekly-pay/"><span class="ico">🕒</span><b>주휴수당</b><span>알바 주 15시간 넘으면 받는 돈</span></a><a class="tile" href="../severance/"><span class="ico">📦</span><b>퇴직금</b><span>1년 이상 일했다면 받는 돈</span></a><a class="tile" href="../unemployment/"><span class="ico">🛟</span><b>실업급여</b><span>하루 얼마, 며칠 받는지</span></a><a class="tile" href="../annual-leave/"><span class="ico">🏖️</span><b>연차 계산기</b><span>내 연차 며칠, 수당은 얼마</span></a><a class="tile" href="../freelancer-tax/"><span class="ico">🧾</span><b>3.3% 프리랜서 세금</b><span>2.2% 인하안까지 비교</span></a><a class="tile" href="../age/"><span class="ico">🎂</span><b>만 나이</b><span>생년월일로 만 나이·연 나이</span></a><a class="tile" href="../resignation-letter/"><span class="ico">✉️</span><b>사직서 양식</b><span>칸만 채우면 완성, 바로 인쇄</span></a><a class="tile" href="../loan-interest/"><span class="ico">🏦</span><b>대출 이자 계산기</b><span>월 상환액·총이자 한눈에</span></a><a class="tile" href="../vat/"><span class="ico">🧾</span><b>부가세 계산기</b><span>공급가액 ↔ 합계 10%</span></a><a class="tile" href="../pyeong/"><span class="ico">📐</span><b>평수 계산기</b><span>평 ↔ ㎡ 바로 변환</span></a></div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../about/">소개</a><a href="../privacy/">개인정보처리방침</a></p>
+  <p>계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·기관 기준에 따라 다를 수 있습니다.<br>요율 기준: 2026년 12월 · © 2026 딱계산</p>
+</div></footer>
+<script src="../assets/ui.js?v=202612011423"></script>
+<script src="../assets/calc.js?v=202612011423"></script>
+<script>
+(function(){
+  var ryEl=document.getElementById('ry'), rmEl=document.getElementById('rm'), ccEl=document.getElementById('cc');
+  var typeEl=document.getElementById('type'), yearEl=document.getElementById('year'), payEl=document.getElementById('pay');
+  for(var y=2027;y>=1995;y--){var o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===2020)o.selected=true;ryEl.appendChild(o);}
+  for(var m=1;m<=12;m++){var o2=document.createElement('option');o2.value=m;o2.textContent=m+'월';if(m===3)o2.selected=true;rmEl.appendChild(o2);}
+  ccEl.addEventListener('input',function(){var v=ccEl.value.replace(/[^0-9]/g,'');ccEl.value=v?Number(v).toLocaleString('ko-KR'):'';});
+  function set(id,t){document.getElementById(id).textContent=t;}
+  function pct(x){return Math.round(x*100)+'%';}
+  function run(){
+    var ev=typeEl.dataset.value==='ev';
+    document.getElementById('cc-box').style.display=ev?'none':'';
+    var pm=+payEl.dataset.value;
+    var r=Calc.carTax({type:typeEl.dataset.value, cc:num(ccEl), taxYear:+yearEl.dataset.value,
+      regYear:+ryEl.value, regMonth:+rmEl.value, payMonth:pm});
+    if(pm){
+      set('bigLabel', pm+'월에 1년치 연납하면');
+      set('big', won(r.paid));
+      set('save', '나눠 낼 때보다 '+won(r.saved)+' 아껴요 (자동차세 약 '+r.discountRate+'% 할인)');
+    } else {
+      set('bigLabel','1년 자동차세 (교육세 포함)');
+      set('big', won(r.total));
+      var r1=Calc.carTax({type:typeEl.dataset.value, cc:num(ccEl), taxYear:+yearEl.dataset.value, regYear:+ryEl.value, regMonth:+rmEl.value, payMonth:1});
+      set('save', '1월에 연납했다면 '+won(r1.saved)+' 아낄 수 있어요');
+    }
+    set('r-age', ev?'해당 없음':(Math.max(r.age1,1)+'년 / '+Math.max(r.age2,1)+'년'));
+    set('r-cut', ev?'해당 없음':(r.cut1===r.cut2?pct(r.cut1):pct(r.cut1)+' / '+pct(r.cut2)));
+    set('r-tax', won(r.carTax)+(ev?'':' ('+num(ccEl).toLocaleString('ko-KR')+'cc × '+r.perCc+'원)'));
+    set('r-edu', won(r.edu));
+    set('r-h1', won(r.half1)); set('r-h2', won(r.half2)); set('r-total', won(r.total));
+    var note=document.getElementById('note');
+    note.dataset.base=note.dataset.base||note.textContent;
+    note.textContent=(r.newCar?'선택한 연도에 처음 등록한 차는 등록일부터 날짜로 나눠 고지돼서 실제 금액은 이보다 적어요. ':'')+note.dataset.base;
+  }
+  [typeEl,yearEl,payEl].forEach(function(el){el.addEventListener('change',run);});
+  [ryEl,rmEl].forEach(function(el){el.addEventListener('change',run);});
+  ccEl.addEventListener('input',run);
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
+</body>
+</html>

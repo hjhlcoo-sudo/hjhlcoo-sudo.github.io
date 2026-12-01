@@ -275,7 +275,41 @@
     return { m2: Math.round(m2 * 100) / 100, pyeong: Math.round(m2 / PYEONG * 100) / 100 };
   }
 
-  var api = { RATES_2026: RATES_2026, salary: salary, weeklyPay: weeklyPay, severance: severance,
+  /* 자동차세 — 비영업용 승용차 (지방세법 제127조, 시행령 제122조·제125조)
+     cc당 세액 1000cc 이하 80원 / 1600cc 이하 140원 / 초과 200원, 전기·수소 연 10만 원
+     차령 3년차부터 기분마다 5%씩 경감(최대 50%), 지방교육세 30%
+     연납 공제 = 연세액 × 5% × (납부기한 다음 날~12월 31일 일수 ÷ 그해 일수) */
+  function carTax(opts) {
+    var year = opts.taxYear, ev = opts.type === 'ev', cc = Math.max(0, Math.round(opts.cc || 0));
+    var perCc = cc <= 1000 ? 80 : cc <= 1600 ? 140 : 200;
+    var base = ev ? 100000 : cc * perCc;               // 경감 전 연세액
+    var ry = opts.regYear, rm = opts.regMonth;
+    var age2 = year - ry + 1;                          // 2기분 차령
+    var age1 = rm >= 7 ? age2 - 1 : age2;              // 7~12월 등록이면 1기분은 1년 적게
+    function cut(age) { return ev || age < 3 ? 0 : Math.min(age - 2, 10) * 0.05; }
+    var r1 = cut(age1), r2 = cut(age2);
+    var h1 = floor10(base / 2 * (1 - r1)), h2 = floor10(base / 2 * (1 - r2));
+    var e1 = floor10(h1 * 0.3), e2 = floor10(h2 * 0.3);
+    var annual = h1 + h2, edu = e1 + e2;
+    var lastDay = { 1: 31, 3: 31, 6: 30, 9: 30 }[opts.payMonth];
+    var discount = 0, paid = annual + edu, rate = 0, days = 0;
+    if (lastDay) {
+      var yearDays = Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000);
+      days = Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, opts.payMonth - 1, lastDay + 1)) / 86400000);
+      rate = (opts.rate == null ? 0.05 : opts.rate) * days / yearDays;
+      discount = annual * rate;
+      var t = floor10(annual - discount);
+      paid = t + floor10(t * 0.3);
+    }
+    return {
+      perCc: ev ? 0 : perCc, base: base, age1: age1, age2: age2, cut1: r1, cut2: r2,
+      half1: h1 + e1, half2: h2 + e2, carTax: annual, edu: edu, total: annual + edu,
+      days: days, discountRate: Math.round(rate * 10000) / 100, discount: Math.round(discount),
+      paid: paid, saved: annual + edu - paid, newCar: ry >= year
+    };
+  }
+
+  var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
     loan: loan, vat: vat, area: area };
