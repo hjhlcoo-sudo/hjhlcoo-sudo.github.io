@@ -309,9 +309,93 @@
     };
   }
 
+  /* 근로계약서: 하루 근로시간 (자정 넘김 허용, 휴게 제외) */
+  function workHours(start, end, breakMin) {
+    var t = function (v) { var p = String(v || '').split(':'); return p.length < 2 ? NaN : (+p[0]) * 60 + (+p[1]); };
+    var s = t(start), e = t(end);
+    if (isNaN(s) || isNaN(e)) return 0;
+    if (e <= s) e += 1440;
+    return Math.max(0, (e - s - (breakMin || 0)) / 60);
+  }
+
+  /* 근로계약서: 주 근로시간·주휴·최저임금 확인 (근로 시작일 기준 연도 최저시급) */
+  function contractCheck(opts) {
+    var days = opts.days || [];                    // [{start,end,brk}]
+    var weekly = 0;
+    var breakShort = false;                        // 4시간에 30분, 8시간에 1시간 이상 휴게
+    days.forEach(function (d) {
+      var h = workHours(d.start, d.end, d.brk), b = d.brk || 0;
+      weekly += h;
+      if ((h >= 8 && b < 60) || (h >= 4 && b < 30)) breakShort = true;
+    });
+    weekly = Math.round(weekly * 100) / 100;
+    var minWage = opts.start && opts.start >= '2027-01-01' ? RATES_2026.minWage2027 : RATES_2026.minWage;
+    var holiday = weekly >= 15 ? Math.min(weekly, 40) / 40 * 8 : 0;
+    var monthHours = Math.round((weekly + holiday) * 365 / 7 / 12);
+    var hourly = opts.payType === 'monthly' ? (monthHours ? opts.amount / monthHours : 0) : opts.amount;
+    return {
+      weeklyHours: weekly, holidayPay: weekly >= 15, monthHours: monthHours, minWage: minWage,
+      hourly: Math.round(hourly), minMonthly: Math.round(minWage * monthHours),
+      over52: weekly > 52, breakShort: breakShort, belowMin: opts.amount > 0 && hourly < minWage - 0.5
+    };
+  }
+
+
+  /* 예금·적금 이자 (단리/월복리, 이자소득세 15.4% 또는 비과세) */
+  function savings(opts) {
+    var amt = opts.amount || 0, n = Math.max(0, Math.round(opts.months || 0)), r = (opts.rate || 0) / 100, m = r / 12;
+    var principal, interest;
+    if (opts.kind === 'deposit') {                 // 예금: 처음에 한 번 넣음
+      principal = amt;
+      interest = opts.compound ? amt * (Math.pow(1 + m, n) - 1) : amt * r * n / 12;
+    } else {                                       // 적금: 매달 같은 금액 납입 (월초)
+      principal = amt * n;
+      if (opts.compound) { interest = 0; for (var k = 1; k <= n; k++) interest += amt * (Math.pow(1 + m, k) - 1); }
+      else interest = amt * m * n * (n + 1) / 2;
+    }
+    interest = Math.floor(interest);
+    var taxRate = opts.taxFree ? 0 : 0.154;
+    var tax = opts.taxFree ? 0 : floor10(interest * 0.14) + floor10(floor10(interest * 0.14) * 0.1);
+    return { principal: principal, interest: interest, tax: tax, taxRate: taxRate,
+      net: interest - tax, total: principal + interest - tax,
+      effRate: principal ? Math.round((interest - tax) / principal * 10000) / 100 : 0 };
+  }
+
+  /* 날짜 계산: 두 날짜 사이 / N일 뒤 (첫날 포함 옵션) */
+  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function dateDiff(a, b, includeFirst) {
+    if (!validDate(a) || !validDate(b)) return null;
+    var days = Math.round((parseDate(b) - parseDate(a)) / 86400000);
+    var shown = includeFirst ? days + (days >= 0 ? 1 : -1) : days;
+    var abs = Math.abs(days);
+    return { days: days, shown: shown, weeks: Math.floor(abs / 7), restDays: abs % 7 };
+  }
+  function dateAdd(a, n, includeFirst) {
+    if (!validDate(a)) return null;
+    var off = includeFirst ? (n > 0 ? n - 1 : n < 0 ? n + 1 : 0) : n;
+    var r = new Date(parseDate(a) + off * 86400000);
+    var z = function (x) { return (x < 10 ? '0' : '') + x; };
+    var w = '일월화수목금토'.charAt(r.getUTCDay());
+    return { date: r.getUTCFullYear() + '-' + z(r.getUTCMonth() + 1) + '-' + z(r.getUTCDate()), weekday: w };
+  }
+
+  /* 퍼센트 계산 */
+  function percent(mode, a, b) {
+    var r2 = function (x) { return Math.round(x * 10000) / 10000; };
+    switch (mode) {
+      case 'of': return r2(a * b / 100);                       // a의 b%
+      case 'ratio': return b ? r2(a / b * 100) : null;          // a는 b의 몇 %
+      case 'change': return a ? r2((b - a) / Math.abs(a) * 100) : null; // a→b 증감률
+      case 'up': return r2(a * (1 + b / 100));                  // a에서 b% 증가
+      case 'down': return r2(a * (1 - b / 100));                // a에서 b% 감소
+    }
+    return null;
+  }
+
   var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
-    loan: loan, vat: vat, area: area };
+    loan: loan, vat: vat, area: area, workHours: workHours, contractCheck: contractCheck,
+    savings: savings, dateDiff: dateDiff, dateAdd: dateAdd, percent: percent };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);
