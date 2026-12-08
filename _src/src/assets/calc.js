@@ -309,9 +309,40 @@
     };
   }
 
+  /* 근로계약서: 하루 근로시간 (자정 넘김 허용, 휴게 제외) */
+  function workHours(start, end, breakMin) {
+    var t = function (v) { var p = String(v || '').split(':'); return p.length < 2 ? NaN : (+p[0]) * 60 + (+p[1]); };
+    var s = t(start), e = t(end);
+    if (isNaN(s) || isNaN(e)) return 0;
+    if (e <= s) e += 1440;
+    return Math.max(0, (e - s - (breakMin || 0)) / 60);
+  }
+
+  /* 근로계약서: 주 근로시간·주휴·최저임금 확인 (근로 시작일 기준 연도 최저시급) */
+  function contractCheck(opts) {
+    var days = opts.days || [];                    // [{start,end,brk}]
+    var weekly = 0;
+    var breakShort = false;                        // 4시간에 30분, 8시간에 1시간 이상 휴게
+    days.forEach(function (d) {
+      var h = workHours(d.start, d.end, d.brk), b = d.brk || 0;
+      weekly += h;
+      if ((h >= 8 && b < 60) || (h >= 4 && b < 30)) breakShort = true;
+    });
+    weekly = Math.round(weekly * 100) / 100;
+    var minWage = opts.start && opts.start >= '2027-01-01' ? RATES_2026.minWage2027 : RATES_2026.minWage;
+    var holiday = weekly >= 15 ? Math.min(weekly, 40) / 40 * 8 : 0;
+    var monthHours = Math.round((weekly + holiday) * 365 / 7 / 12);
+    var hourly = opts.payType === 'monthly' ? (monthHours ? opts.amount / monthHours : 0) : opts.amount;
+    return {
+      weeklyHours: weekly, holidayPay: weekly >= 15, monthHours: monthHours, minWage: minWage,
+      hourly: Math.round(hourly), minMonthly: Math.round(minWage * monthHours),
+      over52: weekly > 52, breakShort: breakShort, belowMin: opts.amount > 0 && hourly < minWage - 0.5
+    };
+  }
+
   var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
-    loan: loan, vat: vat, area: area };
+    loan: loan, vat: vat, area: area, workHours: workHours, contractCheck: contractCheck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);
