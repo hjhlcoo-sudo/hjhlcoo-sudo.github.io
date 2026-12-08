@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예금·적금 이자 계산기 — 세후 이자·만기 수령액 (단리·월복리, 15.4%) | 딱계산</title>
+<meta name="description" content="예금 원금이나 적금 월 납입액, 기간, 금리를 넣으면 이자소득세 15.4%를 뗀 세후 이자와 만기에 실제 받는 금액을 계산합니다. 단리·월복리, 비과세 비교까지.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/savings-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="예금·적금 이자 계산기 — 세후 이자·만기 수령액 (단리·월복리, 15.4%) | 딱계산">
+<meta property="og:description" content="예금 원금이나 적금 월 납입액, 기간, 금리를 넣으면 이자소득세 15.4%를 뗀 세후 이자와 만기에 실제 받는 금액을 계산합니다. 단리·월복리, 비과세 비교까지.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/savings-interest/">
+<meta name="theme-color" content="#2f6bff">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css?v=202612081452">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "적금이랑 예금 중 뭐가 이자를 더 줘요?", "acceptedAnswer": {"@type": "Answer", "text": "금리가 같으면 목돈을 한 번에 넣는 예금이 이자를 훨씬 많이 받아요. 적금은 돈이 들어가 있는 기간이 평균 절반 정도라서요. 목돈이 있으면 예금, 매달 모아야 하면 적금이 맞아요."}}, {"@type": "Question", "name": "비과세는 누가 받을 수 있어요?", "acceptedAnswer": {"@type": "Answer", "text": "비과세종합저축(65세 이상, 장애인 등)이나 일부 정책 상품은 이자에 세금이 붙지 않아요. 상품마다 자격과 한도가 다르니 가입하는 은행에 꼭 확인하세요."}}, {"@type": "Question", "name": "은행 앱 금액이랑 몇 원 차이 나요.", "acceptedAnswer": {"@type": "Answer", "text": "은행마다 이자를 하루 단위로 계산하거나 세금을 끊는 단위가 달라서 몇십 원 정도 차이가 날 수 있어요. 여기서는 소득세와 지방소득세를 각각 10원 미만에서 버렸어요."}}, {"@type": "Question", "name": "대출 이자도 계산할 수 있어요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 대출 이자 계산기에서 상환 방식별 월 납입액을 볼 수 있어요."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="../">딱<span>계산</span></a>
+  <nav class="top"><a href="../">전체 계산기</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>예금·적금 이자 계산기</h1>
+<p class="lead">금리만 보고 넣었다가 만기에 생각보다 적게 받는 경우가 많아요. 세금 떼고 실제로 받는 금액을 확인해 보세요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>상품 종류</label>
+    <div class="seg" id="kind" data-value="saving">
+      <button data-value="saving" class="on">적금 (매달 납입)</button>
+      <button data-value="deposit">예금 (한 번에)</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="amt" id="amt-label">월 납입액</label>
+    <input id="amt" data-money value="500,000">
+    <div class="hint" id="amt-kr">50만 원</div>
+  </div>
+  <div class="field"><label for="months">기간 (개월)</label><input id="months" inputmode="numeric" value="12"></div>
+  <div class="field"><label for="rate">연 금리 (%)</label><input id="rate" inputmode="decimal" value="3.5"></div>
+  <div class="field">
+    <label>이자 계산 방식</label>
+    <div class="seg" id="comp" data-value="simple">
+      <button data-value="simple" class="on">단리</button>
+      <button data-value="compound">월복리</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>세금</label>
+    <div class="seg" id="tax" data-value="normal">
+      <button data-value="normal" class="on">일반과세 15.4%</button>
+      <button data-value="free">비과세</button>
+    </div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label">만기에 받는 금액 (세후)</div>
+    <div class="big" id="r-total">-</div>
+    <div class="sub" id="r-eff"></div>
+    <table class="breakdown">
+      <tr><td>원금 합계</td><td id="r-p"></td></tr>
+      <tr><td>세전 이자</td><td id="r-i"></td></tr>
+      <tr><td>이자소득세</td><td id="r-t"></td></tr>
+      <tr class="total"><td>세후 이자</td><td id="r-n"></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>적금 이자가 생각보다 적은 이유</h2>
+<p>적금은 매달 돈을 나눠 넣어요. 첫 달에 넣은 돈은 12개월 동안 이자가 붙지만, 마지막 달에 넣은 돈은 한 달치 이자만 붙어요. 그래서 연 3.5% 적금에 1년 동안 넣어도 원금 전체로 보면 실제 이자는 약 1.9% 수준이에요. 여기서 세금 15.4%까지 빼면 더 줄어요.</p>
+
+<h2>계산 공식</h2>
+<ul>
+<li><b>예금 단리:</b> 원금 × 연 금리 × 개월 수 ÷ 12</li>
+<li><b>적금 단리:</b> 월 납입액 × (연 금리 ÷ 12) × n(n+1) ÷ 2 (n = 개월 수)</li>
+<li><b>월복리:</b> 매달 붙은 이자에 다음 달 이자가 또 붙는 방식이에요. 기간이 길수록 단리와 차이가 커져요.</li>
+<li><b>이자소득세:</b> 소득세 14% + 지방소득세 1.4% = 15.4%</li>
+</ul>
+
+<h2>예시 (연 3.5%, 1년, 단리, 일반과세)</h2>
+<table>
+<tr><th>상품</th><th>원금</th><th>세후 이자</th></tr>
+<tr><td>적금 월 10만 원</td><td>120만 원</td><td>약 1만 9천 원</td></tr>
+<tr><td>적금 월 50만 원</td><td>600만 원</td><td>약 9만 6천 원</td></tr>
+<tr><td>예금 1,000만 원</td><td>1,000만 원</td><td>약 29만 6천 원</td></tr>
+</table>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>적금이랑 예금 중 뭐가 이자를 더 줘요?</summary><p>금리가 같으면 목돈을 한 번에 넣는 예금이 이자를 훨씬 많이 받아요. 적금은 돈이 들어가 있는 기간이 평균 절반 정도라서요. 목돈이 있으면 예금, 매달 모아야 하면 적금이 맞아요.</p></details>
+<details><summary>비과세는 누가 받을 수 있어요?</summary><p>비과세종합저축(65세 이상, 장애인 등)이나 일부 정책 상품은 이자에 세금이 붙지 않아요. 상품마다 자격과 한도가 다르니 가입하는 은행에 꼭 확인하세요.</p></details>
+<details><summary>은행 앱 금액이랑 몇 원 차이 나요.</summary><p>은행마다 이자를 하루 단위로 계산하거나 세금을 끊는 단위가 달라서 몇십 원 정도 차이가 날 수 있어요. 여기서는 소득세와 지방소득세를 각각 10원 미만에서 버렸어요.</p></details>
+<details><summary>대출 이자도 계산할 수 있어요?</summary><p>네, <a href="../loan-interest/">대출 이자 계산기</a>에서 상환 방식별 월 납입액을 볼 수 있어요.</p></details>
+</div>
+<div class="related">
+  <h2>다른 계산기</h2>
+  <div class="grid"><a class="tile" href="../salary/"><span class="ico">💰</span><b>연봉 실수령액</b><span>4대보험·세금 빼고 통장에 들어오는 돈</span></a><a class="tile" href="../wage-convert/"><span class="ico">🔁</span><b>시급·월급·연봉 환산</b><span>주휴수당 포함 바로 변환</span></a><a class="tile" href="../weekly-pay/"><span class="ico">🕒</span><b>주휴수당</b><span>알바 주 15시간 넘으면 받는 돈</span></a><a class="tile" href="../severance/"><span class="ico">📦</span><b>퇴직금</b><span>1년 이상 일했다면 받는 돈</span></a><a class="tile" href="../unemployment/"><span class="ico">🛟</span><b>실업급여</b><span>하루 얼마, 며칠 받는지</span></a><a class="tile" href="../annual-leave/"><span class="ico">🏖️</span><b>연차 계산기</b><span>내 연차 며칠, 수당은 얼마</span></a><a class="tile" href="../freelancer-tax/"><span class="ico">🧾</span><b>3.3% 프리랜서 세금</b><span>2027년 2.2% 확정, 비교까지</span></a><a class="tile" href="../age/"><span class="ico">🎂</span><b>만 나이</b><span>생년월일로 만 나이·연 나이</span></a><a class="tile" href="../date-calc/"><span class="ico">📅</span><b>날짜·디데이</b><span>D-day, 100일, 며칠 뒤</span></a><a class="tile" href="../resignation-letter/"><span class="ico">✉️</span><b>사직서 양식</b><span>칸만 채우면 완성, 바로 인쇄</span></a><a class="tile" href="../employment-contract/"><span class="ico">📝</span><b>근로계약서 양식</b><span>정규직·계약직·알바(단시간)</span></a><a class="tile" href="../loan-interest/"><span class="ico">🏦</span><b>대출 이자 계산기</b><span>월 상환액·총이자 한눈에</span></a><a class="tile" href="../vat/"><span class="ico">🧾</span><b>부가세 계산기</b><span>공급가액 ↔ 합계 10%</span></a><a class="tile" href="../pyeong/"><span class="ico">📐</span><b>평수 계산기</b><span>평 ↔ ㎡ 바로 변환</span></a><a class="tile" href="../car-tax/"><span class="ico">🚗</span><b>자동차세 계산기</b><span>1월 연납 할인까지</span></a><a class="tile" href="../percent/"><span class="ico">％</span><b>퍼센트 계산기</b><span>할인율·증감률·비율</span></a></div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../about/">소개</a><a href="../privacy/">개인정보처리방침</a></p>
+  <p>계산 결과는 참고용 추정치이며 법적 효력이 없습니다. 실제 금액은 회사·기관 기준에 따라 다를 수 있습니다.<br>요율 기준: 2026년 12월 · © 2026 딱계산</p>
+</div></footer>
+<script src="../assets/ui.js?v=202612081452"></script>
+<script src="../assets/calc.js?v=202612081452"></script>
+<script>
+(function(){
+  var kind=document.getElementById('kind'), comp=document.getElementById('comp'), tax=document.getElementById('tax');
+  var set=function(id,v){document.getElementById(id).textContent=v;};
+  function run(){
+    var dep=kind.dataset.value==='deposit';
+    set('amt-label', dep?'예금 원금':'월 납입액');
+    var r=Calc.savings({kind:kind.dataset.value, amount:num(amt), months:num(months), rate:num(rate),
+      compound:comp.dataset.value==='compound', taxFree:tax.dataset.value==='free'});
+    set('r-total',won(r.total)); set('r-p',won(r.principal)); set('r-i',won(r.interest));
+    set('r-t',r.tax?'- '+won(r.tax):'0원'); set('r-n',won(r.net));
+    set('r-eff', r.principal?'원금 대비 실제 수익률 '+r.effRate+'%':'');
+  }
+  [kind,comp,tax].forEach(function(el){el.addEventListener('change',run);});
+  [amt,months,rate].forEach(function(el){el.addEventListener('input',run);});
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
+</body>
+</html>

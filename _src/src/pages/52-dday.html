@@ -1,0 +1,92 @@
+order: 52
+path: /date-calc/
+icon: 📅
+tile: 날짜·디데이
+tagline: D-day, 100일, 며칠 뒤
+title: 날짜 계산기 — 디데이(D-day), 100일·1000일, 며칠 뒤 날짜 | 딱계산
+description: 두 날짜 사이 며칠인지, 오늘부터 며칠 남았는지(D-day), 어떤 날짜에서 100일·1000일 뒤가 언제인지 요일까지 계산합니다. 기념일처럼 첫날을 1일로 세는 방식도 지원해요.
+---
+<h1>날짜 계산기</h1>
+<p class="lead">디데이, 사귄 지 며칠, 100일이 언제인지 한 번에 계산해요.</p>
+
+<div class="card">
+  <div class="field">
+    <label>계산 종류</label>
+    <div class="seg" id="mode" data-value="diff">
+      <button data-value="diff" class="on">두 날짜 사이</button>
+      <button data-value="add">며칠 뒤 날짜</button>
+    </div>
+  </div>
+  <div class="field"><label for="d1" id="d1-label">시작일</label><input id="d1" type="date"><div class="hint">기본값은 오늘이에요</div></div>
+  <div class="field" id="f-d2"><label for="d2">종료일 (목표일)</label><input id="d2" type="date" value="2027-01-01"></div>
+  <div class="field" id="f-n" hidden><label for="n">며칠 뒤</label><input id="n" inputmode="numeric" value="100"><div class="hint">지난 날짜는 앞에 -를 붙이세요 (예: -30)</div></div>
+  <div class="field">
+    <label>첫날 세는 법</label>
+    <div class="seg" id="first" data-value="no">
+      <button data-value="no" class="on">첫날 빼기 (디데이)</button>
+      <button data-value="yes">첫날 포함 (기념일)</button>
+    </div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="r-label">결과</div>
+    <div class="big" id="r-big">-</div>
+    <div class="sub" id="r-sub"></div>
+  </div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>첫날을 넣을까, 뺄까</h2>
+<p>같은 날짜라도 세는 법에 따라 하루 차이가 나요.</p>
+<ul>
+<li><b>첫날 빼기:</b> 오늘이 0일째예요. 시험, 출국일 같은 디데이를 셀 때 써요. 내일이 D-1이면 오늘은 D-2예요.</li>
+<li><b>첫날 포함:</b> 시작한 날이 1일째예요. 연애·결혼 기념일, 아기 태어난 지 100일을 셀 때 이렇게 세요.</li>
+</ul>
+
+<h2>예시</h2>
+<table>
+<tr><th>상황</th><th>세는 법</th><th>결과</th></tr>
+<tr><td>2026-01-01에 사귐, 100일</td><td>첫날 포함</td><td>2026-04-10 (금)</td></tr>
+<tr><td>2026-12-08 → 2027-01-01</td><td>첫날 빼기</td><td>D-24</td></tr>
+<tr><td>2024-02-28에서 1일 뒤</td><td>첫날 빼기</td><td>2024-02-29 (윤년)</td></tr>
+</table>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>아기 백일은 어떻게 세요?</summary><p>태어난 날을 1일로 세서 100번째 되는 날이 백일이에요. "첫날 포함"을 고르고 생일을 넣은 뒤 100일을 입력하세요.</p></details>
+<details><summary>윤년도 계산돼요?</summary><p>네, 2월 29일까지 달력 그대로 계산해요.</p></details>
+<details><summary>몇 주 며칠로도 볼 수 있어요?</summary><p>두 날짜 사이를 계산하면 결과 아래에 몇 주 며칠인지도 같이 나와요. 임신 주수처럼 주 단위로 셀 때 편해요.</p></details>
+<details><summary>나이를 계산하고 싶어요.</summary><p><a href="{{root}}age/">만 나이 계산기</a>를 쓰세요. 다음 생일까지 남은 날도 나와요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  var mode=document.getElementById('mode'), first=document.getElementById('first');
+  var set=function(id,v){document.getElementById(id).textContent=v;};
+  if(!d1.value) d1.value=todayStr();
+  function run(){
+    var add=mode.dataset.value==='add', inc=first.dataset.value==='yes';
+    document.getElementById('f-d2').hidden=add; document.getElementById('f-n').hidden=!add;
+    set('d1-label', add?'기준일':'시작일');
+    if(add){
+      var raw=String(n.value).replace(/[^0-9-]/g,''), k=parseInt(raw,10);
+      var r=Calc.dateAdd(d1.value, isNaN(k)?0:k, inc);
+      if(!r){ set('r-big','-'); set('r-sub',''); return; }
+      set('r-label', (isNaN(k)?0:k)+'일째 되는 날'); set('r-big', r.date.replace(/-/g,'.')+' ('+r.weekday+')'); set('r-sub', inc?'첫날을 1일로 셌어요':'기준일 다음 날을 1일로 셌어요');
+    } else {
+      var d=Calc.dateDiff(d1.value, d2.value, inc);
+      if(!d){ set('r-big','-'); set('r-sub',''); return; }
+      if(inc){ set('r-label','시작일부터'); set('r-big', Math.abs(d.shown).toLocaleString('ko-KR')+'일째'); }
+      else { set('r-label','디데이'); set('r-big', d.days===0?'D-Day':(d.days>0?'D-'+d.days.toLocaleString('ko-KR'):'D+'+(-d.days).toLocaleString('ko-KR'))); }
+      set('r-sub', '두 날짜 차이 '+Math.abs(d.days).toLocaleString('ko-KR')+'일 = '+d.weeks+'주 '+d.restDays+'일');
+    }
+  }
+  [mode,first].forEach(function(el){el.addEventListener('change',run);});
+  [d1,d2].forEach(function(el){el.addEventListener('change',run);});
+  n.addEventListener('input',run);
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>

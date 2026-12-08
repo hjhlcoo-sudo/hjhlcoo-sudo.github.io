@@ -1,0 +1,78 @@
+order: 79
+path: /percent/
+icon: ％
+tile: 퍼센트 계산기
+tagline: 할인율·증감률·비율
+title: 퍼센트 계산기 — 할인율, 증가율·감소율, 몇 퍼센트인지 | 딱계산
+description: 어떤 금액의 몇 %, A는 B의 몇 %인지, 얼마에서 얼마로 몇 % 올랐는지, 몇 % 할인하면 얼마인지 바로 계산합니다. 공식과 예시까지.
+---
+<h1>퍼센트 계산기</h1>
+<p class="lead">할인가, 인상률, 비율처럼 자주 헷갈리는 퍼센트 계산을 모았어요. 숫자만 넣으면 바로 나와요.</p>
+
+<div class="card">
+  <div class="field">
+    <label for="mode">무엇을 계산할까요?</label>
+    <select id="mode">
+      <option value="of">A의 B%는 얼마?</option>
+      <option value="ratio">A는 B의 몇 %?</option>
+      <option value="change">A에서 B로 몇 % 변했나?</option>
+      <option value="down">A에서 B% 할인(감소)하면?</option>
+      <option value="up">A에서 B% 인상(증가)하면?</option>
+    </select>
+  </div>
+  <div class="field"><label for="a">A</label><input id="a" inputmode="decimal" value="50000"></div>
+  <div class="field"><label for="b" id="b-label">B (%)</label><input id="b" inputmode="decimal" value="15"></div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label" id="r-label">결과</div>
+    <div class="big" id="r-big">-</div>
+    <div class="sub" id="r-sub"></div>
+  </div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>공식 모음</h2>
+<table>
+<tr><th>궁금한 것</th><th>공식</th><th>예시</th></tr>
+<tr><td>A의 B%</td><td>A × B ÷ 100</td><td>5만 원의 15% = 7,500원</td></tr>
+<tr><td>A는 B의 몇 %</td><td>A ÷ B × 100</td><td>120명 중 30명 = 25%</td></tr>
+<tr><td>A→B 증감률</td><td>(B − A) ÷ A × 100</td><td>200 → 250 = 25% 증가</td></tr>
+<tr><td>B% 할인가</td><td>A × (1 − B ÷ 100)</td><td>1만 원 10% 할인 = 9,000원</td></tr>
+<tr><td>B% 인상가</td><td>A × (1 + B ÷ 100)</td><td>1만 원 10% 인상 = 11,000원</td></tr>
+</table>
+
+<h2>자주 하는 실수</h2>
+<p>10% 올랐다가 10% 내리면 원래 값으로 돌아오지 않아요. 1만 원이 10% 올라 11,000원이 되고, 거기서 10% 내리면 9,900원이에요. 내릴 때는 이미 오른 11,000원을 기준으로 10%를 빼기 때문이에요.</p>
+<p>"퍼센트"와 "퍼센트포인트(%p)"도 달라요. 금리가 3%에서 4%로 오르면 1%p 오른 거지만, 증가율로는 33% 오른 거예요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>할인율을 거꾸로 구하려면요?</summary><p>"A에서 B로 몇 % 변했나?"를 고르고 정가를 A, 할인가를 B에 넣으세요. 결과가 -20%면 20% 할인이에요.</p></details>
+<details><summary>할인 쿠폰 두 개를 같이 쓰면 몇 % 할인이에요?</summary><p>20%와 10%를 겹쳐 쓰면 30%가 아니라 28%예요. 먼저 20%를 빼 80%가 남고, 거기서 다시 10%를 빼니 72%만 내기 때문이에요. 이 계산기로 한 단계씩 계산해 보세요.</p></details>
+<details><summary>부가세 10%를 빼려면 그냥 10% 빼면 돼요?</summary><p>아니요. 부가세 포함 금액은 1.1로 나눠야 해요. <a href="{{root}}vat/">부가세 계산기</a>를 쓰면 정확해요.</p></details>
+</div>
+<!--script-->
+<script>
+(function(){
+  var modeEl=document.getElementById('mode'), aEl=document.getElementById('a'), bEl=document.getElementById('b');
+  var set=function(id,v){document.getElementById(id).textContent=v;};
+  var val=function(el){ var v=parseFloat(String(el.value).replace(/[^0-9.\-]/g,'')); return isNaN(v)?0:v; };
+  var fmt=function(x){ return Number(x).toLocaleString('ko-KR',{maximumFractionDigits:2}); };
+  function run(){
+    var m=modeEl.value, a=val(aEl), b=val(bEl), r=Calc.percent(m,a,b);
+    set('b-label', m==='ratio'?'B (전체)':m==='change'?'B (바뀐 값)':'B (%)');
+    if(r===null){ set('r-big','-'); set('r-sub','0으로는 나눌 수 없어요'); return; }
+    var lab={of:fmt(a)+'의 '+fmt(b)+'%', ratio:fmt(a)+'은(는) '+fmt(b)+'의', change:fmt(a)+' → '+fmt(b), down:fmt(b)+'% 할인한 값', up:fmt(b)+'% 인상한 값'}[m];
+    set('r-label',lab);
+    if(m==='ratio') { set('r-big',fmt(r)+'%'); set('r-sub',''); }
+    else if(m==='change'){ set('r-big',(r>0?'+':'')+fmt(r)+'%'); set('r-sub', r>0?fmt(r)+'% 증가 (차이 '+fmt(b-a)+')':r<0?fmt(-r)+'% 감소 (차이 '+fmt(b-a)+')':'변화 없음'); }
+    else { set('r-big',fmt(r)); set('r-sub', m==='of'?'':'차이 '+fmt(Math.abs(r-a))); }
+  }
+  modeEl.addEventListener('change',run);
+  [aEl,bEl].forEach(function(el){el.addEventListener('input',run);});
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>
