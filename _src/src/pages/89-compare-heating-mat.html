@@ -1,0 +1,142 @@
+order: 89
+path: /compare/heating-mat/
+kind: guide
+icon: 🛏️
+tile: 전기요·온수매트 전기요금
+tagline: 한 달에 얼마나 늘까
+title: 전기요·온수매트 전기요금 비교 — 150W 전기요 vs 480W 온수매트, 한 달에 얼마? (2026 겨울) | 딱계산
+description: 한일의료기 전기요, 나비엔·일월 온수매트 등 실제 제품 소비전력으로 한 달 전기요금이 얼마나 늘어나는지 비교했어요. 가동률까지 넣는 2026년 주택용 누진 요금 계산기 포함.
+---
+<style>
+.cmp .disclosure{background:var(--warn);color:var(--warn-ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;margin:8px 0 16px}
+.cmp .meta{color:var(--muted);font-size:14px;margin-bottom:16px}
+.cmp .card{margin:12px 0}
+.cmp .summary li{margin:4px 0}
+.cmp .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.cmp table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+.cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{background:var(--accent);white-space:nowrap}
+.cmp td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp .note{color:var(--muted);font-size:14px}
+.cmp a.btn{display:inline-block;width:auto;font-size:15px;padding:10px 16px;margin-top:8px}
+.cmp .tag{display:inline-block;background:var(--accent);color:var(--brand);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-right:4px}
+.cmp .calc label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.cmp .calc input{width:100%}
+.cmp .calc .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .result strong{font-size:21px;color:var(--brand)}
+</style>
+<div class="cmp">
+<p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<h1>전기요·온수매트 전기요금 비교: 한 달에 얼마? (2026 겨울)</h1>
+<p class="meta">소비전력은 쿠팡 판매 페이지 표기값 · 요금은 2026년 12월 주택용 누진 요금, 평소 사용량 250kWh 기준</p>
+
+<div class="card summary">
+  <strong>먼저 결론</strong>
+  <ul>
+    <li>전기요(150~190W)는 하루 8시간 켜도 한 달 <b>약 5천~1만 2천원</b> 정도 늘어요.</li>
+    <li>온수매트는 물을 데우는 만큼 소비전력이 커서(350~480W) 같은 시간에 <b>약 1만~3만원</b>이 늘 수 있어요.</li>
+    <li>온도조절 때문에 히터가 켜졌다 꺼졌다 해서, 실제 요금은 보통 "최대로 계속 켰을 때"보다 적어요. 아래 계산기에서 가동률을 바꿔 보세요.</li>
+  </ul>
+</div>
+
+<h2>한 달 전기요금 계산기</h2>
+<div class="card calc">
+  <div class="row">
+    <div><label for="w">최대 소비전력 (W)</label><input id="w" type="number" inputmode="numeric" value="150" min="0"></div>
+    <div><label for="h">하루 사용 시간</label><input id="h" type="number" inputmode="decimal" value="8" min="0" max="24"></div>
+  </div>
+  <div class="row">
+    <div><label for="r">가동률 (%)</label><input id="r" type="number" inputmode="numeric" value="50" min="0" max="100"></div>
+    <div><label for="base">평소 한 달 사용량 (kWh)</label><input id="base" type="number" inputmode="numeric" value="250" min="0"></div>
+  </div>
+  <p class="note">가동률은 켜 둔 시간 중 히터가 실제로 도는 비율이에요. 설정 온도와 방 온도에 따라 달라서 50%는 예시로 넣어 둔 값이에요. 100%로 두면 가장 많이 나올 때 요금이에요. 평소 사용량은 전기요금 고지서에서 확인하세요.</p>
+  <div class="result" id="out"></div>
+</div>
+
+<h2>제품별 한 달 전기요금 비교</h2>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>제품</th><th>종류</th><th>사이즈</th><th>최대 소비전력</th><th>8시간·절반 가동</th><th>8시간·계속 가동</th><th>쿠팡</th></tr></thead>
+  <tbody>
+<tr><td>한일의료기 탄소열선 고급 전기요 HL-D205(25)</td><td>전기요</td><td>M (100×180cm)</td><td class="num">150W</td><td class="num">+4,670원</td><td class="num">+9,350원</td><td><a href="https://link.coupang.com/a/js3HEyFMCy" target="_blank" rel="sponsored nofollow noopener">보기</a></td></tr>
+<tr><td>한일의료기 오브휴 이중열선 탄소 전기요 HL-S210(25)</td><td>전기요</td><td>중 (100×180cm)</td><td class="num">150W</td><td class="num">+4,670원</td><td class="num">+9,350원</td><td><a href="https://link.coupang.com/a/js3IVtGTee" target="_blank" rel="sponsored nofollow noopener">보기</a></td></tr>
+<tr><td>릴렉시 전자파 안심 온열매트</td><td>전기요</td><td>M (100×180cm)</td><td class="num">190W</td><td class="num">+5,920원</td><td class="num">+11,840원</td><td><a href="https://link.coupang.com/a/js3IkXUBno" target="_blank" rel="sponsored nofollow noopener">보기</a></td></tr>
+<tr><td>나비엔 숙면매트 온수 EMW500-QD</td><td>온수매트</td><td>퀸 (1500×2000mm)</td><td class="num">350W</td><td class="num">+10,910원</td><td class="num">+21,830원</td><td><a href="https://link.coupang.com/a/js3MxJxzmC" target="_blank" rel="sponsored nofollow noopener">보기</a></td></tr>
+<tr><td>일월 숲속애 온수매트</td><td>온수매트</td><td>더블 (150×200cm)</td><td class="num">480W</td><td class="num">+14,970원</td><td class="num">+29,930원</td><td><a href="https://link.coupang.com/a/js3L39F8bA" target="_blank" rel="sponsored nofollow noopener">보기</a></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">한 달 30일, 평소 사용량 250kWh 집에 더해지는 요금이에요. 사용량이 많은 집일수록 누진 구간 때문에 더 많이 늘어요.</p>
+
+<h2>제품별 특징</h2>
+<div class="card">
+    <span class="tag">전기요</span><span class="tag">최대 150W</span>
+    <h3>한일의료기 탄소열선 고급 전기요 HL-D205(25)</h3>
+    <p>M (100×180cm). 타이머와 과열방지 기능이 있어요. 세탁할 수 있어요. 하루 8시간, 절반쯤 가동하면 한 달에 약 <b>+4,670원</b> 더 나와요.</p>
+    <a class="btn" href="https://link.coupang.com/a/js3HEyFMCy" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 가격 보기</a>
+  </div>
+<div class="card">
+    <span class="tag">전기요</span><span class="tag">최대 150W</span>
+    <h3>한일의료기 오브휴 이중열선 탄소 전기요 HL-S210(25)</h3>
+    <p>중 (100×180cm). 이중열선 제품이에요. 타이머와 과열방지 기능이 있어요. 하루 8시간, 절반쯤 가동하면 한 달에 약 <b>+4,670원</b> 더 나와요.</p>
+    <a class="btn" href="https://link.coupang.com/a/js3IVtGTee" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 가격 보기</a>
+  </div>
+<div class="card">
+    <span class="tag">전기요</span><span class="tag">최대 190W</span>
+    <h3>릴렉시 전자파 안심 온열매트</h3>
+    <p>M (100×180cm). 접어서 보관할 수 있고 온도조절이 돼요. 하루 8시간, 절반쯤 가동하면 한 달에 약 <b>+5,920원</b> 더 나와요.</p>
+    <a class="btn" href="https://link.coupang.com/a/js3IkXUBno" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 가격 보기</a>
+  </div>
+<div class="card">
+    <span class="tag">온수매트</span><span class="tag">최대 350W</span>
+    <h3>나비엔 숙면매트 온수 EMW500-QD</h3>
+    <p>퀸 (1500×2000mm). 모터순환식이고 좌우 온도를 따로 맞출 수 있어요. 하루 8시간, 절반쯤 가동하면 한 달에 약 <b>+10,910원</b> 더 나와요.</p>
+    <a class="btn" href="https://link.coupang.com/a/js3MxJxzmC" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 가격 보기</a>
+  </div>
+<div class="card">
+    <span class="tag">온수매트</span><span class="tag">최대 480W</span>
+    <h3>일월 숲속애 온수매트</h3>
+    <p>더블 (150×200cm). 자연순환식이에요. 판매 페이지 표기로는 타이머 기능이 없어요. 하루 8시간, 절반쯤 가동하면 한 달에 약 <b>+14,970원</b> 더 나와요.</p>
+    <a class="btn" href="https://link.coupang.com/a/js3L39F8bA" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 가격 보기</a>
+  </div>
+
+<h2>전기요금 줄이는 요령</h2>
+<ul>
+  <li><b>자기 전에 미리 데우고 낮추세요.</b> 처음 데울 때 전기를 가장 많이 써요. 잠든 뒤에는 온도를 한두 단계 낮춰도 따뜻해요.</li>
+  <li><b>이불을 덮으세요.</b> 열이 덜 빠져나가서 히터가 덜 돌아요.</li>
+  <li><b>타이머를 쓰세요.</b> 새벽에 자동으로 꺼지면 하루 사용 시간이 줄어요.</li>
+  <li>난방기와 같이 쓰면 둘 다 요금에 더해져요. <a href="{{root}}compare/heater/">난방기 전기요금 비교</a>도 함께 보세요.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>전기요와 온수매트 중 어느 쪽이 전기를 덜 쓰나요?</summary><p>이 페이지의 제품으로 보면 전기요가 150~190W, 온수매트가 350~480W로 전기요가 덜 써요. 다만 실제 요금은 설정 온도와 사용 시간에 따라 달라요.</p></details>
+<details><summary>표시된 소비전력만큼 계속 쓰나요?</summary><p>아니에요. 온도조절 장치가 히터를 켰다 껐다 해서, 원하는 온도에 도달하면 전기를 덜 써요. 그래서 계산기에 가동률을 넣게 했어요.</p></details>
+<details><summary>제품 정보는 어디서 확인했나요?</summary><p>각 제품 쿠팡 판매 페이지의 상품 정보(소비전력, 사이즈)예요. 2026년 12월에 확인했어요.</p></details>
+
+<p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<p class="note">가격과 재고는 쿠팡에서 수시로 바뀌기 때문에 이 페이지에는 가격을 적지 않았어요.</p>
+</div>
+<!--script-->
+<script>
+function bill(k) {
+  var base = k <= 200 ? 910 : (k <= 400 ? 1600 : 7300);
+  var e = Math.min(k, 200) * 120.0 + Math.max(0, Math.min(k, 400) - 200) * 214.6 + Math.max(0, k - 400) * 307.3;
+  var m = new Date().getMonth() + 1;
+  if (k > 1000 && (m === 12 || m <= 2 || m === 7 || m === 8)) e += (k - 1000) * (736.2 - 307.3);
+  e = Math.floor(e);
+  var sub = base + e + Math.floor(k * 9.0) + Math.floor(k * 5.0);
+  var vat = Math.round(sub * 0.1);
+  var fund = Math.floor(sub * 0.037 / 10) * 10;
+  return Math.floor((sub + vat + fund) / 10) * 10;
+}
+function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+function v(id) { return +document.getElementById(id).value || 0; }
+function calc() {
+  var add = v('w') / 1000 * v('h') * 30 * v('r') / 100;
+  var base = v('base');
+  var extra = bill(base + add) - bill(base);
+  document.getElementById('out').innerHTML = '한 달 사용량 <b>' + (Math.round(add * 10) / 10) + 'kWh</b><br>전기요금이 한 달에 <strong>약 ' + won(extra) + '</strong> 더 나와요.';
+}
+['w','h','r','base'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
+calc();
+</script>
