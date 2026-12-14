@@ -64,13 +64,14 @@ def main():
         related = "".join(
             f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
             f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>'
-            for t in tools if t["path"] != path)
+            for t in tools if t["path"] != path and t.get("kind") != "guide")
         body = p["body"].replace("{{root}}", root).replace("{{contact}}", CFG["contact_email"])
         if "{{tiles}}" in body:
             tile = lambda t: (f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
                               f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>')
             body = body.replace("{{tiles}}", "".join(tile(t) for t in tools if t.get("kind", "calc") == "calc"))
             body = body.replace("{{form_tiles}}", "".join(tile(t) for t in tools if t.get("kind") == "form"))
+            body = body.replace("{{guide_tiles}}", "".join(tile(t) for t in tools if t.get("kind") == "guide"))
             related = ""
         out = layout
         rep = {

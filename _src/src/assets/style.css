@@ -56,3 +56,5 @@ footer.site a{color:var(--muted);margin-right:12px}
 .hidden{display:none}
 @media (max-width:420px){.result .big{font-size:27px}.tile{padding:14px}.tile .ico{font-size:22px}}
 @media (max-width:340px){.grid{grid-template-columns:1fr}}
+a.btn{text-align:center;text-decoration:none}
+.src{font-size:13px;color:var(--muted);margin-top:24px}
