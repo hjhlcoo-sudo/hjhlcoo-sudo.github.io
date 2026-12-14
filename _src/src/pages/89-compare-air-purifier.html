@@ -136,7 +136,7 @@ function bill(k) {
   e = Math.floor(e);
   var sub = base + e + Math.floor(k * 9.0) + Math.floor(k * 5.0);
   var vat = Math.round(sub * 0.1);
-  var fund = Math.floor(sub * 0.037 / 10) * 10;
+  var fund = Math.floor(sub * 0.027 / 10) * 10;
   return Math.floor((sub + vat + fund) / 10) * 10;
 }
 function won(n) { return n.toLocaleString('ko-KR') + '원'; }

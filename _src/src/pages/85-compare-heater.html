@@ -48,12 +48,12 @@ description: 600W 팬히터부터 3000W 카본히터, 105W 전기요까지 실�
   <table>
     <thead><tr><th>제품</th><th>종류</th><th>소비전력</th><th>한 달 사용량</th><th>추가 요금<br><span class="note">평소 250kWh 집</span></th><th>추가 요금<br><span class="note">평소 150kWh 집</span></th></tr></thead>
     <tbody>
-      <tr><td>신일 에코 팬 큐브히터 SEH-F600JL</td><td>석영관 팬히터</td><td class="num">600W</td><td class="num">72kWh</td><td class="num">약 18,710원</td><td class="num">약 14,120원</td></tr>
-      <tr><td>신일 전기스토브 SEH-SJ900</td><td>전기스토브</td><td class="num">800W</td><td class="num">96kWh</td><td class="num">약 24,950원</td><td class="num">약 20,350원</td></tr>
-      <tr><td>신일 라디에이터 7핀 SER-K15LT</td><td>오일 라디에이터</td><td class="num">1,500W</td><td class="num">180kWh</td><td class="num">약 56,420원</td><td class="num">약 42,200원</td></tr>
-      <tr><td>인더스 날개없는 PTC 팬히터 온풍기 IN-BFH2000</td><td>PTC 온풍기</td><td class="num">2,000W</td><td class="num">240kWh</td><td class="num">약 78,350원</td><td class="num">약 57,780원</td></tr>
-      <tr><td>신일 원적외선 카본히터 SEH-F3200CBH</td><td>대형 카본히터</td><td class="num">최대 3,000W</td><td class="num">360kWh</td><td class="num">약 122,180원</td><td class="num">약 107,050원</td></tr>
-      <tr><td>국일 탄소 카본 전기요 싱글 KI-C7500S</td><td>전기요 (105×180cm)</td><td class="num">105W</td><td class="num">25.2kWh<br><span class="note">하루 8시간</span></td><td class="num">약 6,540원</td><td class="num">약 3,840원</td></tr>
+      <tr><td>신일 에코 팬 큐브히터 SEH-F600JL</td><td>석영관 팬히터</td><td class="num">600W</td><td class="num">72kWh</td><td class="num">약 18,540원</td><td class="num">약 14,000원</td></tr>
+      <tr><td>신일 전기스토브 SEH-SJ900</td><td>전기스토브</td><td class="num">800W</td><td class="num">96kWh</td><td class="num">약 24,730원</td><td class="num">약 20,180원</td></tr>
+      <tr><td>신일 라디에이터 7핀 SER-K15LT</td><td>오일 라디에이터</td><td class="num">1,500W</td><td class="num">180kWh</td><td class="num">약 55,930원</td><td class="num">약 41,820원</td></tr>
+      <tr><td>인더스 날개없는 PTC 팬히터 온풍기 IN-BFH2000</td><td>PTC 온풍기</td><td class="num">2,000W</td><td class="num">240kWh</td><td class="num">약 77,660원</td><td class="num">약 57,270원</td></tr>
+      <tr><td>신일 원적외선 카본히터 SEH-F3200CBH</td><td>대형 카본히터</td><td class="num">최대 3,000W</td><td class="num">360kWh</td><td class="num">약 121,110원</td><td class="num">약 106,100원</td></tr>
+      <tr><td>국일 탄소 카본 전기요 싱글 KI-C7500S</td><td>전기요 (105×180cm)</td><td class="num">105W</td><td class="num">25.2kWh<br><span class="note">하루 8시간</span></td><td class="num">약 6,490원</td><td class="num">약 3,800원</td></tr>
     </tbody>
   </table>
   </div>
@@ -133,7 +133,7 @@ description: 600W 팬히터부터 3000W 카본히터, 105W 전기요까지 실�
   <ul class="note">
     <li>주택용 저압, 7~8월이 아닌 기간(겨울 포함) 기준이에요. 12~2월에 월 1,000kWh를 넘는 부분은 1kWh당 736.2원이 붙어요.</li>
     <li>기후환경요금 1kWh당 9.0원, 연료비조정요금 1kWh당 +5원(2026년 4분기)을 더했어요. 연료비조정요금은 분기마다 바뀔 수 있어요.</li>
-    <li>부가세 10%, 전력산업기반기금 3.7%를 더하고 청구액은 10원 아래를 버렸어요.</li>
+    <li>부가세 10%, 전력산업기반기금 2.7%(2025년 7월부터)를 더하고 청구액은 10원 아래를 버렸어요.</li>
     <li>정확한 금액은 한전 사이버지점 전기요금 계산기나 국번 없이 123에서 확인할 수 있어요.</li>
   </ul>
 
@@ -166,7 +166,7 @@ function bill(k) {
   e = Math.floor(e);
   var sub = base + e + Math.floor(k * 9.0) + Math.floor(k * 5.0);
   var vat = Math.round(sub * 0.1);
-  var fund = Math.floor(sub * 0.037 / 10) * 10;
+  var fund = Math.floor(sub * 0.027 / 10) * 10;
   return Math.floor((sub + vat + fund) / 10) * 10;
 }
 function won(n) { return n.toLocaleString('ko-KR') + '원'; }
