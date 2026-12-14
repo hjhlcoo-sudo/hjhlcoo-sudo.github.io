@@ -6,11 +6,21 @@
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{site_url}}{{path}}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{og_type}}">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="{{site_name}}">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{site_url}}{{path}}">
+<meta property="og:image" content="{{site_url}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="{{site_url}}/assets/og.png">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="alternate" type="application/rss+xml" title="{{site_name}} 생활 정보 가이드" href="{{site_url}}/rss.xml">
 <meta name="theme-color" content="#2f6bff">
 <meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
 <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
@@ -21,10 +31,14 @@
 <body>
 <header class="site"><div class="wrap">
   <a class="logo" href="{{root}}">딱<span>계산</span></a>
-  <nav class="top"><a href="{{root}}">전체 계산기</a></nav>
+  <nav class="top"><a href="{{root}}#guides">가이드·비교</a><a href="{{root}}">전체 계산기</a></nav>
 </div></header>
 <main><div class="wrap">
 {{body}}
+<div class="related">
+  <h2>생활 정보 가이드·비교</h2>
+  <div class="grid">{{related_guides}}</div>
+</div>
 <div class="related">
   <h2>다른 계산기</h2>
   <div class="grid">{{related}}</div>

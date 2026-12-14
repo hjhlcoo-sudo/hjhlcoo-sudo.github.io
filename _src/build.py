@@ -5,7 +5,7 @@ src/pages/*.html  →  docs/<path>/index.html
 각 페이지 파일 맨 위에 '키: 값' 머리말, '---' 다음에 본문, '<!--script-->' 다음에 페이지 스크립트.
 사용: python3 build.py   (config.json 의 site_url 등을 바꾼 뒤 다시 실행)
 """
-import json, re, shutil, datetime, html, sys
+import json, re, shutil, datetime, html, sys, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -39,6 +39,53 @@ def faq_jsonld(body):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
+def git_date(path):
+    """소스 파일의 마지막 커밋 날짜 (없으면 오늘)."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cI", "--", str(path)], cwd=ROOT,
+                             capture_output=True, text=True, timeout=10).stdout.strip()
+        if out:
+            return datetime.datetime.fromisoformat(out)
+    except Exception:
+        pass
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+
+
+def short_title(p):
+    return p["title"].split(" | ")[0].split(" — ")[0].strip()
+
+
+def page_jsonld(p, base, site_name):
+    """빵부스러기 + 페이지 종류별 구조화 데이터."""
+    url = base + p["path"]
+    items = []
+    if p["path"] == "/":
+        items.append({"@context": "https://schema.org", "@type": "WebSite", "name": site_name,
+                      "url": base + "/", "inLanguage": "ko-KR",
+                      "description": p["description"]})
+    else:
+        items.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": site_name, "item": base + "/"},
+            {"@type": "ListItem", "position": 2, "name": p.get("tile") or short_title(p), "item": url}]})
+        kind = p.get("kind", "calc" if p.get("tile") else "")
+        if kind == "guide":
+            items.append({"@context": "https://schema.org", "@type": "Article",
+                          "headline": short_title(p)[:110], "description": p["description"],
+                          "inLanguage": "ko-KR", "mainEntityOfPage": url,
+                          "datePublished": p["date"].isoformat(), "dateModified": p["date"].isoformat(),
+                          "image": base + "/assets/og.png",
+                          "author": {"@type": "Organization", "name": site_name, "url": base + "/"},
+                          "publisher": {"@type": "Organization", "name": site_name, "url": base + "/"}})
+        elif kind in ("calc", "form"):
+            items.append({"@context": "https://schema.org", "@type": "WebApplication",
+                          "name": short_title(p), "url": url, "description": p["description"],
+                          "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+                          "inLanguage": "ko-KR",
+                          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}})
+    return "".join('<script type="application/ld+json">' + json.dumps(i, ensure_ascii=False) + "</script>"
+                   for i in items)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -47,7 +94,11 @@ def main():
     for f in (SRC / "static").glob("*"):  # 루트에 그대로 둘 파일 (구글 소유권 확인 등)
         shutil.copy2(f, OUT / f.name)
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
-    pages = [parse(p) for p in sorted((SRC / "pages").glob("*.html"))]
+    pages = []
+    for f in sorted((SRC / "pages").glob("*.html")):
+        m = parse(f)
+        m["date"] = git_date(f)
+        pages.append(m)
     pages.sort(key=lambda m: int(m.get("order", 99)))
     tools = [p for p in pages if p.get("tile")]
 
@@ -65,6 +116,10 @@ def main():
             f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
             f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>'
             for t in tools if t["path"] != path and t.get("kind") != "guide")
+        related_guides = "".join(
+            f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
+            f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>'
+            for t in tools if t["path"] != path and t.get("kind") == "guide")
         body = p["body"].replace("{{root}}", root).replace("{{contact}}", CFG["contact_email"])
         if "{{tiles}}" in body:
             tile = lambda t: (f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
@@ -78,7 +133,9 @@ def main():
             "title": p["title"], "description": p["description"], "path": path,
             "site_url": CFG["site_url"].rstrip("/"), "site_name": CFG["site_name"],
             "root": root, "version": version, "adsense_head": ad,
-            "jsonld": faq_jsonld(p["body"]), "body": body, "script": p["script"],
+            "jsonld": page_jsonld(p, CFG["site_url"].rstrip("/"), CFG["site_name"]) + faq_jsonld(p["body"]),
+            "og_type": "article" if p.get("kind") == "guide" else "website",
+            "related_guides": related_guides, "body": body, "script": p["script"],
             "related": related, "rates_as_of": CFG["rates_as_of"],
             "year": str(datetime.date.today().year),
         }
@@ -96,8 +153,20 @@ def main():
     # sitemap / robots / ads.txt / .nojekyll
     base = CFG["site_url"].rstrip("/")
     today = datetime.date.today().isoformat()
-    urls = "".join(f"<url><loc>{base}{p['path']}</loc><lastmod>{today}</lastmod></url>"
+    urls = "".join(f"<url><loc>{base}{p['path']}</loc><lastmod>{p['date'].date().isoformat()}</lastmod></url>"
                    for p in pages)
+    # RSS (네이버 서치어드바이저에 제출용): 가이드·비교 글
+    esc = lambda x: html.escape(x, quote=False)
+    feed = sorted([p for p in pages if p.get("kind") == "guide"], key=lambda p: p["date"], reverse=True)
+    rss_items = "".join(
+        f"<item><title>{esc(short_title(p))}</title><link>{base}{p['path']}</link>"
+        f"<guid>{base}{p['path']}</guid><description>{esc(p['description'])}</description>"
+        f"<pubDate>{p['date'].strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate></item>" for p in feed)
+    (OUT / "rss.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+        f"<title>{esc(CFG['site_name'])} 생활 정보 가이드</title><link>{base}/</link>"
+        f"<description>{esc(CFG['site_name'])}의 생활 정보 가이드와 비교 글</description><language>ko</language>"
+        + rss_items + "</channel></rss>", encoding="utf-8")
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + urls + "</urlset>", encoding="utf-8")
