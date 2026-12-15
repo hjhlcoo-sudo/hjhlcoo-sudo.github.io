@@ -13,7 +13,7 @@
     minWage2027: 10700        // 2027 최저시급 (고시 확정)
   };
 
-  function floor10(n) { return Math.floor(n / 10) * 10; }
+  function floor10(n) { return Math.floor(n / 10 + 1e-9) * 10; }  // 부동소수 오차 보정
 
   /* 근로소득공제 */
   function earnedIncomeDeduction(gross) {
@@ -392,7 +392,82 @@
     return null;
   }
 
-  var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
+  /* 연말정산 환급 예상 (2026년 귀속, 2027년 1~2월 정산)
+     신용카드: 총급여 25% 초과분, 신용 15% / 체크·현금 30% / 전통시장·대중교통 40%
+       기본한도 7천 이하 300만(자녀 1명 350, 2명+ 400), 초과 250만(275, 300) — 조특법 §126의2 (2026.1.1 사용분부터)
+       추가한도(전통시장·대중교통) 7천 이하 300만, 초과 200만
+     자녀세액공제 1명 25만, 2명 55만, 3명+ 1명당 40만 추가 / 출산 첫째 30·둘째 50·셋째+ 70 / 결혼 50만(2024~2026 혼인신고)
+     연금저축+IRP 900만 한도 15%(총급여 5,500만 이하) 또는 12% / 월세 1,000만 한도 17%(5,500만 이하) 또는 15%, 총급여 8천 이하
+     표준세액공제 13만은 보험료 소득공제·특별세액공제·월세 공제를 안 받을 때만 — 둘 중 유리한 쪽 */
+  function yearEndTax(o) {
+    var R = RATES_2026, g = Math.max(0, o.gross || 0), v = function (x) { return Math.max(0, x || 0); };
+    var family = Math.max(1, o.family || 1), kidsCard = v(o.kidsCard), kidsCredit = v(o.kidsCredit);
+    var m = g / 12;
+    var pension = o.pensionPaid != null ? v(o.pensionPaid)
+      : floor10(Math.min(Math.max(m, R.pensionMin), R.pensionMax) * R.pension) * 12;
+    var h = floor10(m * R.health);
+    var ins4 = o.insPaid != null ? v(o.insPaid) : (h + floor10(h * R.care) + floor10(m * R.employ)) * 12;
+    var earned = g - earnedIncomeDeduction(g);
+    var personal = 1500000 * family;
+
+    // 신용카드 등 소득공제
+    var credit = v(o.credit), debit = v(o.debit), market = v(o.market);
+    var spend = credit + debit + market, threshold = g * 0.25, rem = threshold;
+    var cEx = Math.max(0, credit - rem); rem = Math.max(0, rem - credit);
+    var dEx = Math.max(0, debit - rem); rem = Math.max(0, rem - debit);
+    var mEx = Math.max(0, market - rem);
+    var raw = cEx * 0.15 + dEx * 0.30 + mEx * 0.40;
+    var low = g <= 70000000;
+    var kidAdd = kidsCard >= 2 ? 2 : kidsCard;
+    var baseLimit = (low ? 3000000 : 2500000) + kidAdd * (low ? 500000 : 250000);
+    var basic = Math.min(raw, baseLimit);
+    var extra = Math.min(raw - basic, mEx * 0.40, low ? 3000000 : 2000000);
+    var card = Math.floor(basic + extra);
+    // 주택청약종합저축 (총급여 7천 이하 무주택 세대주, 연 300만 한도 40%)
+    var house = low ? Math.floor(Math.min(v(o.housing), 3000000) * 0.4) : 0;
+    var otherDed = Math.min(card + house, 25000000);   // 소득공제 종합한도
+
+    // 세액공제 (특별 여부와 상관없는 것)
+    var n = kidsCredit, childC = n <= 0 ? 0 : n === 1 ? 250000 : n === 2 ? 550000 : 550000 + (n - 2) * 400000;
+    var birthC = [0, 300000, 500000, 700000][Math.min(3, v(o.birth))];
+    var marryC = o.married ? 500000 : 0;
+    var pensionC = Math.floor(Math.min(v(o.pensionSave), 9000000) * (g <= 55000000 ? 0.15 : 0.12));
+    // 특별세액공제 + 월세
+    var insC = Math.floor(Math.min(v(o.insurance), 1000000) * 0.12);
+    var medC = Math.floor(Math.min(Math.max(0, v(o.medical) - g * 0.03), 7000000) * 0.15);
+    var eduC = Math.floor(v(o.education) * 0.15);
+    var don = v(o.donation), donC = Math.floor(Math.min(don, 10000000) * 0.15 + Math.max(0, don - 10000000) * 0.30);
+    var rentC = g <= 80000000 ? Math.floor(Math.min(v(o.rent), 10000000) * (g <= 55000000 ? 0.17 : 0.15)) : 0;
+    var special = insC + medC + eduC + donC + rentC;
+
+    function calc(useSpecial) {
+      var base = Math.max(0, Math.floor(earned - personal - pension - (useSpecial ? ins4 : 0) - otherDed));
+      var t = Math.floor(basicTax(base));
+      var ec = Math.floor(earnedTaxCredit(t, g));
+      var credits = ec + childC + birthC + marryC + pensionC + (useSpecial ? special : 130000);
+      return { base: base, calcTax: t, earnedCredit: ec, credits: credits, tax: Math.max(0, t - credits), useSpecial: useSpecial };
+    }
+    var a = calc(true), b = calc(false), best = b.tax < a.tax ? b : a;
+    var decided = best.tax, local = floor10(decided * 0.1);
+    var est = o.withheld == null;
+    var withheld = est ? salary({ annual: g, family: family, children: kidsCredit }).incomeTax * 12 : v(o.withheld);
+    var withheldLocal = floor10(withheld * 0.1);
+    return {
+      gross: g, earnedIncome: earned, personal: personal, pension: pension, ins4: ins4,
+      spend: spend, threshold: Math.round(threshold), toThreshold: Math.max(0, Math.round(threshold - spend)),
+      card: card, cardLimit: baseLimit, housing: house,
+      taxBase: best.base, calcTax: best.calcTax, earnedCredit: best.earnedCredit,
+      childCredit: childC, birthCredit: birthC, marryCredit: marryC, pensionCredit: pensionC,
+      insCredit: insC, medCredit: medC, eduCredit: eduC, donCredit: donC, rentCredit: rentC,
+      specialTotal: special, standard: !best.useSpecial,
+      decided: decided, local: local, withheld: withheld, withheldLocal: withheldLocal, withheldEstimated: est,
+      refund: withheld - decided, refundLocal: withheldLocal - local,
+      refundTotal: (withheld - decided) + (withheldLocal - local),
+      effRate: g ? Math.round((decided + local) / g * 1000) / 10 : 0
+    };
+  }
+
+  var api = { RATES_2026: RATES_2026, yearEndTax: yearEndTax, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
     loan: loan, vat: vat, area: area, workHours: workHours, contractCheck: contractCheck,
