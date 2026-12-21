@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{site_url}}{{path}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="{{site_name}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{site_url}}{{path}}">
+<meta property="og:image" content="{{site_url}}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#14161c">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/style.css?v={{version}}">
+<link rel="stylesheet" href="{{root}}assets/game.css?v={{version}}">
+{{adsense_head}}
+{{jsonld}}
+</head>
+<body class="game-page">
+<header class="gbar">
+  <a class="gback" href="{{root}}games/" aria-label="게임 목록">‹ 게임</a>
+  <b class="gname">{{icon}} {{name}}</b>
+  <button class="gmute" id="gmute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+</header>
+<div class="stage" id="stage">
+{{body}}
+  <div class="ov" id="ov">
+    <div class="ovbox">
+      <div class="ovt" id="ovt"></div>
+      <div class="ovs" id="ovs"></div>
+      <button class="gbtn" id="ovbtn" type="button">시작</button>
+      <button class="gshare" id="ovshare" type="button" hidden>점수 자랑하기</button>
+    </div>
+  </div>
+</div>
+<main><div class="wrap ginfo">
+<h1>{{h1}}</h1>
+{{info}}
+<h2>다른 미니게임</h2>
+<div class="grid">{{game_tiles}}</div>
+<p class="gmore">일하다 지칠 땐 한 판, 계산이 필요할 땐 <a href="{{root}}">딱계산 생활 계산기</a>로.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="{{root}}about/">소개</a><a href="{{root}}contact/">문의하기</a><a href="{{root}}privacy/">개인정보처리방침</a></p>
+  <p>회원가입 없이 무료로 즐기는 브라우저 미니게임 · 기록은 내 기기에만 저장됩니다 · © {{year}} {{site_name}}</p>
+</div></footer>
+<script src="{{root}}assets/game.js?v={{version}}"></script>
+{{script}}
+</body>
+</html>

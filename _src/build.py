@@ -101,6 +101,22 @@ def main():
         pages.append(m)
     pages.sort(key=lambda m: int(m.get("order", 99)))
     tools = [p for p in pages if p.get("tile")]
+    games = []
+    for f in sorted((SRC / "games").glob("*.html")):
+        m = parse(f)
+        m["date"] = git_date(f)
+        m["path"] = "/games/" + m["slug"] + "/"
+        if "<!--info-->" in m["body"]:
+            m["body"], m["info"] = [x.strip() for x in m["body"].split("<!--info-->", 1)]
+        else:
+            m["info"] = ""
+        games.append(m)
+    games.sort(key=lambda m: int(m.get("order", 99)))
+
+    def game_tiles(root, skip=None):
+        return "".join(
+            f'<a class="tile" href="{root}{g["path"].lstrip("/")}"><span class="ico">{g["icon"]}</span>'
+            f'<b>{g["name"]}</b><span>{g["tagline"]}</span></a>' for g in games if g["path"] != skip)
 
     ad = ""
     if CFG.get("adsense_client"):
@@ -121,6 +137,7 @@ def main():
             f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>'
             for t in tools if t["path"] != path and t.get("kind") == "guide")
         body = p["body"].replace("{{root}}", root).replace("{{contact}}", CFG["contact_email"])
+        body = body.replace("{{game_tiles}}", game_tiles(root))
         if "{{tiles}}" in body:
             tile = lambda t: (f'<a class="tile" href="{root}{t["path"].lstrip("/")}"><span class="ico">{t["icon"]}</span>'
                               f'<b>{t["tile"]}</b><span>{t["tagline"]}</span></a>')
@@ -150,8 +167,42 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(out, encoding="utf-8")
 
-    # sitemap / robots / ads.txt / .nojekyll
+    # 미니게임 페이지
+    glayout = (SRC / "game_layout.html").read_text(encoding="utf-8")
     base = CFG["site_url"].rstrip("/")
+    for g in games:
+        root = "../../"
+        url = base + g["path"]
+        ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                  {"@type": "ListItem", "position": 1, "name": CFG["site_name"], "item": base + "/"},
+                  {"@type": "ListItem", "position": 2, "name": "미니게임", "item": base + "/games/"},
+                  {"@type": "ListItem", "position": 3, "name": g["name"], "item": url}]},
+              {"@context": "https://schema.org", "@type": "WebApplication", "name": g["name"], "url": url,
+               "description": g["description"], "applicationCategory": "GameApplication",
+               "operatingSystem": "Any", "inLanguage": "ko-KR",
+               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]
+        rep = {
+            "title": g["title"], "description": g["description"], "path": g["path"],
+            "site_url": base, "site_name": CFG["site_name"], "root": root, "version": version,
+            "adsense_head": ad, "icon": g["icon"], "name": g["name"], "h1": g.get("h1", g["name"]),
+            "jsonld": "".join('<script type="application/ld+json">' + json.dumps(i, ensure_ascii=False) + "</script>" for i in ld)
+                      + faq_jsonld(g["info"]),
+            "body": g["body"], "info": g["info"].replace("{{root}}", root),
+            "game_tiles": game_tiles(root, g["path"]), "script": g["script"],
+            "year": str(datetime.date.today().year),
+        }
+        out = glayout
+        for k, v in rep.items():
+            out = out.replace("{{" + k + "}}", v)
+        if PREVIEW:
+            out = re.sub(r'href="((?:\.\./|\./)[^"]*/)"', r'href="\1index.html"', out)
+            out = re.sub(r'href="((?:\.\./)+|\./)"', r'href="\1index.html"', out)
+        dest = OUT / g["path"].strip("/") / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(out, encoding="utf-8")
+    pages = pages + games
+
+    # sitemap / robots / ads.txt / .nojekyll
     today = datetime.date.today().isoformat()
     urls = "".join(f"<url><loc>{base}{p['path']}</loc><lastmod>{p['date'].date().isoformat()}</lastmod></url>"
                    for p in pages)
@@ -175,7 +226,7 @@ def main():
         pub = CFG["adsense_client"].replace("ca-", "")
         (OUT / "ads.txt").write_text(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"built {len(pages)} pages → {OUT}")
+    print(f"built {len(pages)} pages ({len(games)} games) → {OUT}")
 
 
 if __name__ == "__main__":

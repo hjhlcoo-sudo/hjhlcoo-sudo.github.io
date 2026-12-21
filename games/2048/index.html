@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2048 게임 — 무료로 바로 하는 숫자 합치기 퍼즐 | 딱계산 미니게임</title>
+<meta name="description" content="같은 숫자 타일을 밀어서 합치는 2048 퍼즐을 설치 없이 바로 즐기세요. 폰은 스와이프, PC는 방향키. 최고 점수는 자동 저장, 되돌리기 1회 지원.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/games/2048/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="2048 게임 — 무료로 바로 하는 숫자 합치기 퍼즐 | 딱계산 미니게임">
+<meta property="og:description" content="같은 숫자 타일을 밀어서 합치는 2048 퍼즐을 설치 없이 바로 즐기세요. 폰은 스와이프, PC는 방향키. 최고 점수는 자동 저장, 되돌리기 1회 지원.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/games/2048/">
+<meta property="og:image" content="https://hjhlcoo-sudo.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#14161c">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css?v=202612211406">
+<link rel="stylesheet" href="../../assets/game.css?v=202612211406">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "딱계산", "item": "https://hjhlcoo-sudo.github.io/"}, {"@type": "ListItem", "position": 2, "name": "미니게임", "item": "https://hjhlcoo-sudo.github.io/games/"}, {"@type": "ListItem", "position": 3, "name": "2048", "item": "https://hjhlcoo-sudo.github.io/games/2048/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2048", "url": "https://hjhlcoo-sudo.github.io/games/2048/", "description": "같은 숫자 타일을 밀어서 합치는 2048 퍼즐을 설치 없이 바로 즐기세요. 폰은 스와이프, PC는 방향키. 최고 점수는 자동 저장, 되돌리기 1회 지원.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "2048 잘하는 법이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "가장 큰 숫자를 한쪽 구석(예: 왼쪽 아래)에 고정하고, 그 줄을 채운 채로 두 방향 위주로만 미는 게 기본 전략이에요. 반대쪽으로 미는 건 꼭 필요할 때만 하세요."}}, {"@type": "Question", "name": "2048을 만들면 끝나나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 축하 화면이 뜬 뒤 계속하기를 누르면 4096, 8192까지 이어서 할 수 있어요."}}]}</script>
+</head>
+<body class="game-page">
+<header class="gbar">
+  <a class="gback" href="../../games/" aria-label="게임 목록">‹ 게임</a>
+  <b class="gname">🔢 2048</b>
+  <button class="gmute" id="gmute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+</header>
+<div class="stage" id="stage">
+<style>
+.g2048{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#faf8ef;color:#776e65;padding:12px}
+.g2048 .top{width:min(92vw,400px);display:flex;gap:8px;margin-bottom:12px}
+.g2048 .box{flex:1;background:#bbada0;color:#fff;border-radius:10px;padding:6px 8px;text-align:center;font-size:12px;font-weight:700;line-height:1.3}
+.g2048 .box b{display:block;font-size:22px}
+.g2048 .tb{flex:0 0 auto;border:0;border-radius:10px;background:#8f7a66;color:#fff;font:inherit;font-weight:800;font-size:14px;padding:0 12px;cursor:pointer}
+.g2048 .tb:disabled{opacity:.4}
+.board{position:relative;width:min(92vw,400px,calc(100svh - 230px));aspect-ratio:1;background:#bbada0;border-radius:12px;--gap:3%;}
+.cell,.t{position:absolute;width:22%;height:22%;border-radius:8px}
+.cell{background:rgba(238,228,218,.35)}
+.t{display:flex;align-items:center;justify-content:center;font-weight:800;transition:transform .1s ease-in-out;z-index:2}
+.t span{display:block}
+.t.new span{animation:appear .18s ease-out}
+.t.merged span{animation:bump .18s ease-out}
+.t.merged{z-index:3}
+@keyframes appear{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes bump{50%{transform:scale(1.2)}}
+.g2048 .hint{margin-top:12px;font-size:13px;color:#a39689}
+</style>
+<div class="g2048" id="g">
+  <div class="top">
+    <div class="box">점수<b id="sc">0</b></div>
+    <div class="box">최고<b id="bs">0</b></div>
+    <button class="tb" id="undo" type="button">↶ 되돌리기</button>
+    <button class="tb" id="newg" type="button">새 게임</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="hint">스와이프하거나 방향키로 타일을 밀어요</div>
+</div>
+  <div class="ov" id="ov">
+    <div class="ovbox">
+      <div class="ovt" id="ovt"></div>
+      <div class="ovs" id="ovs"></div>
+      <button class="gbtn" id="ovbtn" type="button">시작</button>
+      <button class="gshare" id="ovshare" type="button" hidden>점수 자랑하기</button>
+    </div>
+  </div>
+</div>
+<main><div class="wrap ginfo">
+<h1>2048 숫자 퍼즐</h1>
+<p>타일을 상하좌우로 밀면 모든 타일이 그 방향으로 이동하고, 같은 숫자끼리 부딪히면 하나로 합쳐집니다. 2+2=4, 4+4=8… 이렇게 합쳐서 <b>2048</b> 타일을 만들면 성공! 그 뒤로도 계속 이어서 더 큰 숫자에 도전할 수 있어요.</p>
+<h2>조작 방법</h2>
+<ul>
+<li><b>휴대폰</b>: 판 위에서 원하는 방향으로 스와이프</li>
+<li><b>PC</b>: 방향키 또는 W·A·S·D</li>
+<li>실수했다면 <b>되돌리기</b>로 한 번 전으로 돌아갈 수 있어요 (연속으로는 한 번만).</li>
+</ul>
+<details><summary>2048 잘하는 법이 있나요?</summary><p>가장 큰 숫자를 한쪽 구석(예: 왼쪽 아래)에 고정하고, 그 줄을 채운 채로 두 방향 위주로만 미는 게 기본 전략이에요. 반대쪽으로 미는 건 꼭 필요할 때만 하세요.</p></details>
+<details><summary>2048을 만들면 끝나나요?</summary><p>아니요. 축하 화면이 뜬 뒤 계속하기를 누르면 4096, 8192까지 이어서 할 수 있어요.</p></details>
+<h2>다른 미니게임</h2>
+<div class="grid"><a class="tile" href="../../games/poop-dodge/"><span class="ico">💩</span><b>똥 피하기</b><span>하늘에서 떨어지는 똥을 피해라</span></a><a class="tile" href="../../games/1to50/"><span class="ico">🔟</span><b>1 to 50</b><span>1부터 50까지 빨리 누르기</span></a><a class="tile" href="../../games/reaction-test/"><span class="ico">⚡</span><b>반응속도 테스트</b><span>초록색이 되면 바로 터치!</span></a><a class="tile" href="../../games/stack-tower/"><span class="ico">🧱</span><b>블록 쌓기</b><span>타이밍 맞춰 높이 쌓기</span></a><a class="tile" href="../../games/snake/"><span class="ico">🐍</span><b>뱀 게임</b><span>사과 먹고 길어지는 지렁이</span></a></div>
+<p class="gmore">일하다 지칠 땐 한 판, 계산이 필요할 땐 <a href="../../">딱계산 생활 계산기</a>로.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../../about/">소개</a><a href="../../contact/">문의하기</a><a href="../../privacy/">개인정보처리방침</a></p>
+  <p>회원가입 없이 무료로 즐기는 브라우저 미니게임 · 기록은 내 기기에만 저장됩니다 · © 2026 딱계산</p>
+</div></footer>
+<script src="../../assets/game.js?v=202612211406"></script>
+<script>
+(function () {
+  var N = 4, board = document.getElementById('board'), scEl = document.getElementById('sc'), bsEl = document.getElementById('bs');
+  var undoBtn = document.getElementById('undo');
+  var grid, score, won, keepGoing, idc = 0, prev = null, els = {}, busy = false;
+  var colors = { 2: ['#eee4da', '#776e65'], 4: ['#ede0c8', '#776e65'], 8: ['#f2b179', '#fff'], 16: ['#f59563', '#fff'], 32: ['#f67c5f', '#fff'], 64: ['#f65e3b', '#fff'], 128: ['#edcf72', '#fff'], 256: ['#edcc61', '#fff'], 512: ['#edc850', '#fff'], 1024: ['#edc53f', '#fff'], 2048: ['#edc22e', '#fff'] };
+  for (var i = 0; i < N * N; i++) { var d = document.createElement('div'); d.className = 'cell'; place(d, i % N, Math.floor(i / N)); board.appendChild(d); }
+  function place(el, x, y) { el.style.left = (2.4 + x * 24.4) + '%'; el.style.top = (2.4 + y * 24.4) + '%'; }
+  function pos(el, x, y) { el.style.transform = 'translate(' + (x * 110.9) + '%,' + (y * 110.9) + '%)'; }
+  function bestUpd() { bsEl.textContent = G.best('2048') || 0; }
+  function empty() { var a = []; for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (!grid[y][x]) a.push([x, y]); return a; }
+  function add() { var e = empty(); if (!e.length) return; var p = e[Math.floor(Math.random() * e.length)]; grid[p[1]][p[0]] = { id: ++idc, v: Math.random() < 0.9 ? 2 : 4, isNew: true }; }
+  function newGame() { grid = []; for (var y = 0; y < N; y++) grid.push([null, null, null, null]); score = 0; won = false; keepGoing = false; prev = null; add(); add(); render(); }
+  function snapshot() { return { g: grid.map(function (r) { return r.map(function (t) { return t ? { id: t.id, v: t.v } : null; }); }), s: score }; }
+  function render() {
+    var seen = {};
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var t = grid[y][x]; if (!t) continue; seen[t.id] = 1;
+      var el = els[t.id];
+      if (!el) { el = document.createElement('div'); el.className = 't'; el.innerHTML = '<span></span>'; place(el, 0, 0); board.appendChild(el); els[t.id] = el; el.style.transition = 'none'; pos(el, x, y); el.offsetWidth; el.style.transition = ''; }
+      el.className = 't' + (t.isNew ? ' new' : '') + (t.merged ? ' merged' : '');
+      var col = colors[t.v] || ['#3c3a32', '#fff'];
+      el.style.background = col[0]; el.style.color = col[1];
+      var bw = board.clientWidth; el.style.fontSize = (bw * (t.v < 100 ? 0.11 : t.v < 1000 ? 0.09 : t.v < 10000 ? 0.07 : 0.055)) + 'px';
+      el.firstChild.textContent = t.v; pos(el, x, y);
+      t.isNew = false; t.merged = false;
+    }
+    for (var id in els) if (!seen[id]) { board.removeChild(els[id]); delete els[id]; }
+    scEl.textContent = score; undoBtn.disabled = !prev;
+  }
+  function move(dir) { // 0 위 1 오른 2 아래 3 왼
+    if (busy || G.isOpen()) return;
+    var before = snapshot(), moved = false, gained = 0, ghosts = [];
+    var vx = [0, 1, 0, -1][dir], vy = [-1, 0, 1, 0][dir];
+    var xs = [0, 1, 2, 3], ys = [0, 1, 2, 3]; if (vx === 1) xs.reverse(); if (vy === 1) ys.reverse();
+    var mergedAt = {};
+    ys.forEach(function (y) { xs.forEach(function (x) {
+      var t = grid[y][x]; if (!t) return;
+      var cx = x, cy = y;
+      while (true) { var nx = cx + vx, ny = cy + vy; if (nx < 0 || ny < 0 || nx >= N || ny >= N || grid[ny][nx]) break; cx = nx; cy = ny; }
+      var nx2 = cx + vx, ny2 = cy + vy;
+      if (nx2 >= 0 && ny2 >= 0 && nx2 < N && ny2 < N && grid[ny2][nx2] && grid[ny2][nx2].v === t.v && !mergedAt[nx2 + ',' + ny2]) {
+        var target = grid[ny2][nx2]; grid[y][x] = null;
+        ghosts.push({ t: t, x: nx2, y: ny2 });
+        var nt = { id: ++idc, v: t.v * 2, merged: true }; grid[ny2][nx2] = nt; mergedAt[nx2 + ',' + ny2] = 1;
+        ghosts.push({ t: target, x: nx2, y: ny2 });
+        gained += nt.v; moved = true;
+      } else if (cx !== x || cy !== y) { grid[y][x] = null; grid[cy][cx] = t; moved = true; }
+    }); });
+    if (!moved) return;
+    prev = before; score += gained;
+    // 합쳐지는 타일은 먼저 이동 애니메이션
+    ghosts.forEach(function (g) { var el = els[g.t.id]; if (el) { pos(el, g.x, g.y); el.style.zIndex = 1; } });
+    if (gained) G.sfx('pop', Math.log2(gained)); else G.sfx('tap');
+    busy = true;
+    // 이동 애니메이션을 먼저 보여주기 위해 살아있는 타일 위치만 갱신
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var t = grid[y][x]; if (t && els[t.id]) pos(els[t.id], x, y); }
+    setTimeout(function () {
+      add(); render(); busy = false;
+      if (G.saveBest('2048', score, true)) bestUpd();
+      var maxv = 0; grid.forEach(function (r) { r.forEach(function (t) { if (t && t.v > maxv) maxv = t.v; }); });
+      if (maxv >= 2048 && !won) { won = true; G.sfx('win'); G.show({ title: '🎉 2048 달성!', sub: '점수 <b>' + score + '</b>\n계속해서 더 큰 숫자에 도전해 보세요', btn: '계속하기', onStart: function () {}, share: '2048 게임에서 2048 타일 만들었어요! 점수 ' + score + '점 🔢' }); }
+      else if (!canMove()) { G.sfx('over'); G.show({ title: '더 이상 움직일 수 없어요', sub: '점수 <b>' + score + '</b>\n최고 점수 ' + (G.best('2048') || 0) + '\n가장 큰 타일 ' + maxv, btn: '새 게임', onStart: newGame, share: '2048 게임 ' + score + '점! 가장 큰 타일 ' + maxv + ' 🔢 이길 수 있어?' }); }
+    }, 110);
+  }
+  function canMove() {
+    if (empty().length) return true;
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { var v = grid[y][x].v; if ((x < N - 1 && grid[y][x + 1].v === v) || (y < N - 1 && grid[y + 1][x].v === v)) return true; }
+    return false;
+  }
+  undoBtn.addEventListener('click', function () {
+    if (!prev || busy) return;
+    for (var id in els) board.removeChild(els[id]); els = {};
+    grid = prev.g; score = prev.s; prev = null; render(); G.sfx('tap');
+  });
+  document.getElementById('newg').addEventListener('click', function () { for (var id in els) board.removeChild(els[id]); els = {}; newGame(); });
+  var km = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
+  window.addEventListener('keydown', function (e) { if (e.key in km) { e.preventDefault(); move(km[e.key]); } });
+  var sx, sy, st = document.getElementById('g');
+  st.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+  st.addEventListener('pointerup', function (e) {
+    if (sx == null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+  });
+  window.addEventListener('resize', render);
+  bestUpd(); newGame();
+})();
+</script>
+</body>
+</html>

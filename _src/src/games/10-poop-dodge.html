@@ -1,0 +1,130 @@
+order: 10
+slug: poop-dodge
+icon: 💩
+name: 똥 피하기
+tagline: 하늘에서 떨어지는 똥을 피해라
+title: 똥 피하기 게임 — 설치 없이 바로 하는 무료 똥피하기 | 딱계산 미니게임
+description: 추억의 똥 피하기 게임을 폰과 PC에서 바로! 손가락으로 끌거나 방향키로 움직여 떨어지는 똥을 피하세요. 갈수록 빨라지는 똥 비, 몇 개까지 버틸 수 있을까요?
+h1: 똥 피하기 게임
+---
+<canvas id="cv"></canvas>
+<div class="hud"><div class="sc" id="sc">0</div><div class="bs" id="bs"></div></div>
+<!--info-->
+<p>하늘에서 쏟아지는 똥을 끝까지 피하는 추억의 게임이에요. 피한 똥 하나가 1점이고, 시간이 지날수록 똥이 더 많이, 더 빨리 떨어집니다. 가끔 떨어지는 <b>⭐ 별</b>을 먹으면 보너스 5점!</p>
+<h2>조작 방법</h2>
+<ul>
+<li><b>휴대폰</b>: 화면 아무 곳이나 손가락을 대고 좌우로 끌면 캐릭터가 따라와요.</li>
+<li><b>PC</b>: ← → 방향키 또는 A·D 키, 마우스로도 움직일 수 있어요.</li>
+</ul>
+<details><summary>몇 점이면 잘한 건가요?</summary><p>처음엔 50점 넘기기가 목표예요. 100점부터는 똥 간격이 아주 좁아져서 200점을 넘기면 꽤 잘하는 편입니다.</p></details>
+<details><summary>잘 피하는 요령이 있나요?</summary><p>캐릭터를 화면 가운데 근처에 두고 조금씩만 움직이는 게 유리해요. 끝으로 몰리면 도망칠 곳이 사라집니다.</p></details>
+<!--script-->
+<script>
+(function () {
+  var cv = document.getElementById('cv'), sc = document.getElementById('sc'), bs = document.getElementById('bs');
+  var W, H, c, player, drops, parts, score, t0, last, spawnAcc, running = false, shake = 0, keys = {}, targetX = null;
+  function resize() { var f = G.fitCanvas(cv); W = f.w; H = f.h; c = f.c; if (player) player.y = H - 70; draw(); }
+  function showBest() { var b = G.best('poop'); bs.textContent = b ? '최고 ' + b : ''; }
+  function reset() {
+    player = { x: W / 2, y: H - 70, r: 20, vx: 0 }; drops = []; parts = []; score = 0; spawnAcc = 0; targetX = null;
+    sc.textContent = '0';
+  }
+  function start() { reset(); running = true; t0 = last = performance.now(); requestAnimationFrame(loop); }
+  function elapsed() { return (performance.now() - t0) / 1000; }
+  function spawn() {
+    var e = elapsed();
+    var star = Math.random() < 0.035;
+    var size = star ? 16 : 14 + Math.random() * 8 + Math.min(e / 10, 6);
+    drops.push({ x: size + Math.random() * (W - size * 2), y: -20, r: size, vy: 140 + Math.random() * 80 + e * 9, star: star, rot: Math.random() * 6 });
+  }
+  function burst(x, y, col, n) {
+    for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI, s = 60 + Math.random() * 160; parts.push({ x: x, y: y, vx: Math.cos(a) * s * (Math.random() < .5 ? -1 : 1), vy: -Math.sin(a) * s, life: .5 + Math.random() * .3, col: col }); }
+  }
+  function loop(now) {
+    if (!running) return;
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    var e = elapsed();
+    // 이동
+    var speed = 420;
+    if (targetX !== null) { player.x += (targetX - player.x) * Math.min(1, dt * 18); }
+    else { var dir = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); player.x += dir * speed * dt; }
+    player.x = Math.max(player.r, Math.min(W - player.r, player.x));
+    // 생성
+    var interval = Math.max(0.09, 0.55 - e * 0.012);
+    spawnAcc += dt; while (spawnAcc > interval) { spawnAcc -= interval; spawn(); if (e > 25 && Math.random() < 0.3) spawn(); }
+    // 낙하·충돌
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i]; d.y += d.vy * dt; d.rot += dt * 3;
+      var dx = d.x - player.x, dy = d.y - (player.y + 2), rr = d.r * 0.7 + player.r * 0.75;
+      if (dx * dx + dy * dy < rr * rr) {
+        if (d.star) { score += 5; sc.textContent = score; G.sfx('good'); G.toast('+5'); burst(d.x, d.y, '#ffd84a', 14); drops.splice(i, 1); continue; }
+        return over(d);
+      }
+      if (d.y > H - 34) {
+        drops.splice(i, 1);
+        if (!d.star) { score++; sc.textContent = score; burst(d.x, H - 34, '#8a5a2b', 5); if (score % 50 === 0) { G.sfx('win'); G.toast(score + '점!'); } }
+      }
+    }
+    for (var j = parts.length - 1; j >= 0; j--) { var p = parts[j]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.life -= dt; if (p.life <= 0) parts.splice(j, 1); }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function over(d) {
+    running = false; shake = 14; burst(player.x, player.y, '#8a5a2b', 24); G.sfx('hit'); G.vibrate(200);
+    var t = 0; (function fx() { t++; shake *= 0.85; draw(true); if (t < 30) requestAnimationFrame(fx); else end(); })();
+  }
+  function end() {
+    var nb = G.saveBest('poop', score, true); showBest(); G.sfx('over');
+    G.show({ title: nb && score > 0 ? '🎉 최고 기록!' : '똥 맞았다…', sub: '피한 똥 <b>' + score + '</b>개\n최고 기록 ' + G.best('poop') + '개', btn: '다시 하기', onStart: start,
+      share: '똥 피하기에서 ' + score + '개 피했어요 💩 이길 수 있어?' });
+  }
+  function drawPoop(x, y, r, rot) {
+    c.save(); c.translate(x, y); c.rotate(Math.sin(rot) * 0.15);
+    c.fillStyle = '#7a4a22';
+    ell(0, r * 0.35, r, r * 0.42); c.fillStyle = '#8f5a2c'; ell(0, -r * 0.05, r * 0.75, r * 0.36); c.fillStyle = '#a56a36'; ell(0, -r * 0.4, r * 0.48, r * 0.3);
+    c.beginPath(); c.moveTo(-r * 0.15, -r * 0.6); c.quadraticCurveTo(r * 0.1, -r * 1.05, r * 0.25, -r * 0.85); c.quadraticCurveTo(r * 0.1, -r * 0.7, r * 0.15, -r * 0.55); c.fill();
+    c.fillStyle = '#fff'; ell(-r * 0.28, 0, r * 0.16, r * 0.18); ell(r * 0.28, 0, r * 0.16, r * 0.18);
+    c.fillStyle = '#222'; ell(-r * 0.25, r * 0.02, r * 0.08, r * 0.1); ell(r * 0.31, r * 0.02, r * 0.08, r * 0.1);
+    c.restore();
+  }
+  function drawStar(x, y, r, rot) {
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = '#ffd84a'; c.strokeStyle = '#e0a800'; c.lineWidth = 2; c.beginPath();
+    for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fill(); c.stroke(); c.restore();
+  }
+  function ell(x, y, rx, ry) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); }
+  function drawPlayer(hit) {
+    var x = player.x, y = player.y, r = player.r;
+    c.fillStyle = 'rgba(0,0,0,.25)'; ell(x, H - 30, r * 0.9, 5);
+    // 몸
+    c.fillStyle = hit ? '#ff6b6b' : '#5b8cff'; c.beginPath(); c.roundRect ? c.roundRect(x - r * 0.75, y + r * 0.5, r * 1.5, r * 1.3, 8) : c.rect(x - r * 0.75, y + r * 0.5, r * 1.5, r * 1.3); c.fill();
+    // 얼굴
+    c.fillStyle = '#ffd9b3'; ell(x, y, r, r);
+    c.fillStyle = '#3b2a1a'; c.beginPath(); c.arc(x, y - r * 0.15, r * 1.02, Math.PI * 1.05, Math.PI * 1.95); c.fill();
+    c.fillStyle = '#222';
+    if (hit) { c.font = 'bold ' + (r * 0.6) + 'px sans-serif'; c.textAlign = 'center'; c.fillText('x  x', x, y + r * 0.25); }
+    else { ell(x - r * 0.35, y + r * 0.1, r * 0.11, r * 0.15); ell(x + r * 0.35, y + r * 0.1, r * 0.11, r * 0.15); c.beginPath(); c.arc(x, y + r * 0.35, r * 0.22, 0.2, Math.PI - 0.2); c.strokeStyle = '#222'; c.lineWidth = 2; c.stroke(); }
+  }
+  function draw(hit) {
+    if (!c) return;
+    c.save();
+    if (shake > 0.5) c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8ecbff'); g.addColorStop(1, '#d9f0ff'); c.fillStyle = g; c.fillRect(-20, -20, W + 40, H + 40);
+    c.fillStyle = 'rgba(255,255,255,.7)'; ell(W * 0.2, 90, 50, 16); ell(W * 0.75, 150, 64, 18);
+    c.fillStyle = '#6cc36a'; c.fillRect(-20, H - 34, W + 40, 60); c.fillStyle = '#58a956'; c.fillRect(-20, H - 34, W + 40, 6);
+    if (drops) { for (var i = 0; i < drops.length; i++) { var d = drops[i]; d.star ? drawStar(d.x, d.y, d.r, d.rot) : drawPoop(d.x, d.y, d.r, d.rot); } }
+    if (parts) { for (var j = 0; j < parts.length; j++) { var p = parts[j]; c.globalAlpha = Math.max(0, p.life * 1.6); c.fillStyle = p.col; c.fillRect(p.x - 3, p.y - 3, 6, 6); } c.globalAlpha = 1; }
+    if (player) drawPlayer(hit);
+    c.restore();
+  }
+  // 조작
+  function px(e) { var r = cv.getBoundingClientRect(); return (e.touches ? e.touches[0].clientX : e.clientX) - r.left; }
+  cv.addEventListener('pointerdown', function (e) { if (running) targetX = px(e); });
+  cv.addEventListener('pointermove', function (e) { if (running && (e.buttons || e.pointerType !== 'mouse' || targetX !== null)) targetX = px(e); });
+  window.addEventListener('keydown', function (e) { keys[e.key] = true; targetX = null; if (['ArrowLeft', 'ArrowRight'].indexOf(e.key) >= 0) e.preventDefault(); });
+  window.addEventListener('keyup', function (e) { keys[e.key] = false; });
+  window.addEventListener('resize', resize);
+  resize(); reset(); draw(); showBest();
+  G.show({ title: '💩 똥 피하기', sub: '손가락을 좌우로 끌어서\n떨어지는 똥을 피하세요!\n⭐ 별은 먹으면 +5점', btn: '시작', onStart: start });
+})();
+</script>

@@ -1,0 +1,107 @@
+order: 50
+slug: stack-tower
+icon: 🧱
+name: 블록 쌓기
+tagline: 타이밍 맞춰 높이 쌓기
+title: 블록 쌓기 게임 — 타이밍 맞춰 탑 높이 쌓기 | 딱계산 미니게임
+description: 좌우로 움직이는 블록을 타이밍 맞춰 눌러 쌓는 블록 쌓기(스택) 게임. 삐져나온 부분은 잘려 나가고, 딱 맞추면 퍼펙트 보너스! 설치 없이 폰·PC에서 바로.
+h1: 블록 쌓기 (스택 타워)
+---
+<canvas id="cv"></canvas>
+<div class="hud"><div class="sc" id="sc">0</div><div class="bs" id="bs"></div></div>
+<!--info-->
+<p>좌우로 왔다 갔다 하는 블록을 <b>아래 블록과 겹치는 순간</b> 눌러서 쌓아 올리는 게임이에요. 겹치지 않고 삐져나온 부분은 잘려서 떨어지기 때문에 블록이 점점 좁아집니다. 완전히 빗나가면 게임 끝!</p>
+<h2>조작 방법</h2>
+<ul>
+<li><b>휴대폰</b>: 화면 아무 곳이나 터치</li>
+<li><b>PC</b>: 스페이스바 또는 마우스 클릭</li>
+<li><b>퍼펙트</b>: 거의 딱 맞추면 잘리지 않고, 3번 연속 퍼펙트면 블록이 조금 넓어져요.</li>
+</ul>
+<details><summary>높이 쌓는 요령은?</summary><p>블록이 화면 끝에서 방향을 바꾸는 리듬을 익히세요. 블록이 아래 블록의 바로 위에 오는 순간을 눈으로 쫓기보다 박자로 누르면 퍼펙트가 잘 나옵니다.</p></details>
+<!--script-->
+<script>
+(function () {
+  var cv = document.getElementById('cv'), sc = document.getElementById('sc'), bs = document.getElementById('bs');
+  var W, H, c, stack, cur, falls, cam, camT, running = false, last, combo, hue0;
+  var BH = 26;
+  function resize() { var f = G.fitCanvas(cv); W = f.w; H = f.h; c = f.c; draw(); }
+  function showBest() { var b = G.best('stack'); bs.textContent = b ? '최고 ' + b : ''; }
+  function col(i, l) { return 'hsl(' + ((hue0 + i * 7) % 360) + ',70%,' + (l || 60) + '%)'; }
+  function reset() {
+    hue0 = Math.floor(Math.random() * 360);
+    var w = Math.min(W * 0.62, 260);
+    stack = [{ x: (W - w) / 2, w: w }]; falls = []; cam = 0; camT = 0; combo = 0;
+    sc.textContent = '0'; newBlock();
+  }
+  function newBlock() {
+    var top = stack[stack.length - 1], n = stack.length;
+    var fromLeft = n % 2 === 0;
+    cur = { x: fromLeft ? -top.w : W, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(150 + n * 7, 420) };
+  }
+  function start() { reset(); running = true; }
+  function baseY(i) { return H - 90 - i * BH + cam; }
+  function drop() {
+    if (!running) return;
+    var top = stack[stack.length - 1];
+    var l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), ov = r - l;
+    var i = stack.length;
+    if (ov <= 0) { falls.push({ x: cur.x, w: cur.w, y: baseY(i), vy: 0, i: i, rot: 0, vr: cur.dir * 2 }); cur = null; return over(); }
+    if (Math.abs(cur.x - top.x) < 5) {
+      combo++; var nx = top.x, nw = top.w;
+      if (combo >= 3) { nw = Math.min(nw + 12, Math.min(W * 0.62, 260)); nx = top.x - (nw - top.w) / 2; }
+      stack.push({ x: nx, w: nw, perfect: 1 }); G.sfx('good'); G.toast(combo >= 3 ? '퍼펙트 x' + combo + '!' : '퍼펙트!', 500); G.vibrate(20);
+    } else {
+      combo = 0;
+      var cutX = cur.x < top.x ? cur.x : r, cutW = cur.w - ov;
+      falls.push({ x: cutX, w: cutW, y: baseY(i), vy: 0, i: i, rot: 0, vr: (cur.x < top.x ? -1 : 1) * (1 + Math.random()) });
+      stack.push({ x: l, w: ov }); G.sfx('pop', Math.min(stack.length % 14, 13));
+    }
+    sc.textContent = stack.length - 1;
+    if (stack.length > 9) camT = (stack.length - 9) * BH;
+    newBlock();
+  }
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (cur) { cur.x += cur.dir * cur.sp * dt; if (cur.x + cur.w > W + 10 && cur.dir > 0) cur.dir = -1; if (cur.x < -10 && cur.dir < 0) cur.dir = 1; }
+    cam += (camT - cam) * Math.min(1, dt * 6);
+    for (var i = falls.length - 1; i >= 0; i--) { var f = falls[i]; f.vy += 1400 * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.y > H + 200) falls.splice(i, 1); }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  function over() {
+    running = false; G.sfx('hit'); G.vibrate(150);
+    var score = stack.length - 1;
+    setTimeout(function () {
+      var nb = G.saveBest('stack', score, true); showBest(); G.sfx('over');
+      // 전체 탑이 보이게 카메라 내림
+      camT = 0;
+      G.show({ title: nb && score > 0 ? '🎉 최고 기록!' : '와르르!', sub: '쌓은 블록 <b>' + score + '</b>층\n최고 기록 ' + G.best('stack') + '층', btn: '다시 하기', onStart: start,
+        share: '블록 쌓기 ' + score + '층 성공! 🧱 너는 몇 층까지?' });
+    }, 700);
+  }
+  function block(x, y, w, i, glow) {
+    c.fillStyle = col(i, 62); c.fillRect(x, y - BH, w, BH);
+    c.fillStyle = col(i, 72); c.fillRect(x, y - BH, w, 5);
+    c.fillStyle = col(i, 48); c.fillRect(x, y - 4, w, 4);
+    if (glow) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.strokeRect(x + 1, y - BH + 1, w - 2, BH - 2); }
+  }
+  function draw() {
+    if (!c) return;
+    var n = stack ? stack.length : 0;
+    var g = c.createLinearGradient(0, 0, 0, H); var h = hue0 === undefined ? 220 : (hue0 + n * 7) % 360;
+    g.addColorStop(0, 'hsl(' + h + ',45%,22%)'); g.addColorStop(1, 'hsl(' + ((h + 40) % 360) + ',50%,42%)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    if (!stack) return;
+    // 바닥
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(0, baseY(0) + 0, W, H);
+    for (var i = 0; i < stack.length; i++) { var y = baseY(i); if (y < -BH || y > H + BH) continue; var s = stack[i]; block(s.x, y, s.w, i, s.perfect); }
+    if (cur && running) block(cur.x, baseY(stack.length), cur.w, stack.length);
+    for (var j = 0; j < falls.length; j++) { var f = falls[j]; c.save(); c.translate(f.x + f.w / 2, f.y - BH / 2); c.rotate(f.rot); c.globalAlpha = .9; block(-f.w / 2, BH / 2, f.w, f.i); c.restore(); }
+  }
+  document.getElementById('stage').addEventListener('pointerdown', function (e) { if (G.isOpen() || e.target.closest('.ov')) return; drop(); });
+  window.addEventListener('keydown', function (e) { if (e.key === ' ' && !G.isOpen()) { e.preventDefault(); drop(); } });
+  window.addEventListener('resize', resize);
+  resize(); reset(); cur = null; draw(); showBest(); last = performance.now(); requestAnimationFrame(loop);
+  G.show({ title: '🧱 블록 쌓기', sub: '움직이는 블록이 아래 블록과\n겹칠 때 화면을 터치!\n딱 맞추면 퍼펙트 ✨', btn: '시작', onStart: start });
+})();
+</script>
