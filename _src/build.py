@@ -102,7 +102,10 @@ def main():
     pages.sort(key=lambda m: int(m.get("order", 99)))
     tools = [p for p in pages if p.get("tile")]
     games = []
-    for f in sorted((SRC / "games").glob("*.html")):
+    game_files = sorted((SRC / "games").glob("*.html"))
+    if PREVIEW and "--wip" in sys.argv:  # 만드는 중인 게임은 미리보기에서만
+        game_files += sorted((ROOT / "wip").glob("*.html"))
+    for f in game_files:
         m = parse(f)
         m["date"] = git_date(f)
         m["path"] = "/games/" + m["slug"] + "/"
