@@ -7,7 +7,7 @@ python3 - <<'PY'
 import shutil
 from pathlib import Path
 src, dst = Path("docs"), Path("..")
-keep = {"_src", ".git", ".gitignore"}
+keep = {"_src", ".git", ".gitignore", "play"}
 for p in dst.iterdir():
     if p.name in keep: continue
     shutil.rmtree(p) if p.is_dir() else p.unlink()
