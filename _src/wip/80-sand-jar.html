@@ -1,0 +1,351 @@
+order: 80
+slug: sand-jar
+icon: ⏳
+name: 색모래 유리병
+tagline: 붓고, 잇고, 병을 뒤집기
+title: 색모래 유리병 — 블록이 모래로 흩어지는 무료 퍼즐 게임 | 딱계산 미니게임
+description: 블록을 유리병에 떨어뜨리면 색모래로 사르르! 같은 색을 왼쪽 벽에서 오른쪽 벽까지 이으면 사라져요. 병을 통째로 뒤집는 한 방까지, 설치 없이 폰·PC에서 바로.
+h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
+---
+<canvas id="cv"></canvas>
+<!--info-->
+<p>블록을 유리병에 떨어뜨리면 <b>색모래로 흩어져</b> 흘러내려요. 같은 색 모래가 <b>왼쪽 벽부터 오른쪽 벽까지</b> 끊기지 않고 이어지면 그 모래가 한꺼번에 사라집니다. 모래가 빨간 선을 넘지 않게 버텨 보세요.</p>
+<h2>조작 방법</h2>
+<ul>
+<li><b>붓기</b>: 아래 블록을 끌어 병 위에서 손을 떼기</li>
+<li><b>돌리기</b>: 아래 블록을 톡 누르기</li>
+<li><b>뒤집기</b>: 오른쪽 아래 모래시계 버튼을 누르면 병이 통째로 뒤집히면서 입구 쪽 모래가 쏟아져 나가고 층이 거꾸로 바뀌어요. 모래를 4번 없앨 때마다 1번씩 충전되고 2번까지 모을 수 있어요.</li>
+<li><b>PC</b>: 마우스로 똑같이 끌고 클릭</li>
+<li><b>게임 끝</b>: 모래가 멈췄을 때 빨간 선을 넘어 있고, 뒤집기도 없으면 끝나요.</li>
+</ul>
+<details><summary>오래 버티는 요령은?</summary><p>모래는 높은 곳에서 낮은 곳으로 흘러요. 같은 색을 벽 쪽에 먼저 깔고 가운데를 나중에 채우면 잘 이어집니다. 연달아 사라지면 점수가 크게 올라가요.</p></details>
+<!--script-->
+<script>
+(function () {
+  'use strict';
+  /*CORE*/
+  var B = 12, COLS = 96, ROWS = 144, LINE = 36;            // 블록 한 칸 = 모래 12알
+  var SHAPES = [                                            // [모양, 나올 비중]
+    [['11'], 2], [['111'], 3], [['11', '10'], 4], [['11', '11'], 3],
+    [['111', '010'], 3], [['110', '011'], 2], [['011', '110'], 2], [['111', '100'], 3], [['111', '001'], 3]
+  ];
+  var FLIP_EVERY = 4, FLIP_MAX = 2, POUR = 24;             // 뒤집으면 병 입구 쪽 모래가 24줄만큼 쏟아져 나간다
+
+  function rotate(m) { // 시계 방향 90도
+    var out = [], x, y;
+    for (x = 0; x < m[0].length; x++) { var r = ''; for (y = m.length - 1; y >= 0; y--) r += m[y][x]; out.push(r); }
+    return out;
+  }
+  function Sim(rand) {
+    this.rand = rand || Math.random;
+    this.g = new Uint8Array(COLS * ROWS);   // 색 (0 = 빈칸)
+    this.s = new Uint8Array(COLS * ROWS);   // 밝기 0~7
+    this.f = new Uint8Array(COLS * ROWS);   // 사라지는 중
+    this.falls = []; this.flash = null; this.leak = 0; this.tick = 0; this.dirty = false; this.still = true;
+    this.clears = 0; this.flips = 1; this.charge = 0; this.score = 0; this.chain = 0; this.drops = 0;
+    this.bag = []; this.tray = []; this.deal();
+  }
+  Sim.prototype.colors = function () { return this.clears < 12 ? 4 : 5; };
+  Sim.prototype.deal = function () {
+    for (var i = 0; i < 3; i++) this.tray[i] = this.make();
+  };
+  Sim.prototype.make = function () {
+    var i, sum = 0, r;
+    if (!this.bag.length) { // 색이 한쪽으로 몰리지 않게 주머니에서 뽑기
+      for (i = 1; i <= this.colors(); i++) this.bag.push(i, i);
+      for (i = this.bag.length - 1; i > 0; i--) { r = this.rand() * (i + 1) | 0; var t = this.bag[i]; this.bag[i] = this.bag[r]; this.bag[r] = t; }
+    }
+    SHAPES.forEach(function (s) { sum += s[1]; }); r = this.rand() * sum;
+    for (i = 0; i < SHAPES.length - 1; i++) { r -= SHAPES[i][1]; if (r < 0) break; }
+    var m = SHAPES[i][0], n = this.rand() * 4 | 0; while (n--) m = rotate(m);
+    return { m: m, c: this.bag.pop() };
+  };
+  // 블록이 (x, y)에 놓일 수 있나
+  Sim.prototype.fits = function (m, x, y) {
+    for (var r = 0; r < m.length; r++) for (var q = 0; q < m[0].length; q++) {
+      if (m[r][q] !== '1') continue;
+      for (var j = 0; j < B; j++) { var yy = y + r * B + j; if (yy < 0 || yy >= ROWS) return false; var k = yy * COLS + x + q * B; for (var i = 0; i < B; i++) if (this.g[k + i]) return false; }
+    }
+    return true;
+  };
+  Sim.prototype.land = function (m, x, y) { while (this.fits(m, x, y + 1)) y++; return y; };
+  // 겹치면 위로 밀어 올린 자리. 자리가 없으면 -1
+  Sim.prototype.lift = function (m, x, y) { y = Math.max(0, Math.min(ROWS - m.length * B, y)); while (y >= 0 && !this.fits(m, x, y)) y--; return y; };
+  Sim.prototype.drop = function (i, x, y) {
+    var p = this.tray[i]; if (!p) return false;
+    x = Math.max(0, Math.min(COLS - p.m[0].length * B, Math.round(x))); y = this.lift(p.m, x, Math.round(y));
+    if (y < 0) return false;
+    this.falls.push({ m: p.m, c: p.c, x: x, y: y, v: 1 }); this.tray[i] = null; this.drops++; this.chain = 0; this.still = false;
+    if (!this.tray[0] && !this.tray[1] && !this.tray[2]) { this.deal(); if (this.onDeal) this.onDeal(); }
+    return true;
+  };
+  Sim.prototype.crumble = function (p) {
+    for (var r = 0; r < p.m.length; r++) for (var q = 0; q < p.m[0].length; q++) {
+      if (p.m[r][q] !== '1') continue;
+      for (var j = 0; j < B; j++) for (var i = 0; i < B; i++) {
+        var k = (p.y + r * B + j) * COLS + p.x + q * B + i; if (this.g[k]) continue;
+        this.g[k] = p.c; this.s[k] = shade(i, j, this.rand());
+      }
+    }
+    this.dirty = true; if (this.onLand) this.onLand(p);
+  };
+  function shade(i, j, r) { return j === 0 || i === 0 ? 7 : j === B - 1 || i === B - 1 ? 0 : 1 + (r * 6 | 0); }
+  Sim.prototype.step = function () {
+    var g = this.g, s = this.s, f = this.f, moved = 0, x, y, n, a, t = ++this.tick;
+    for (n = this.falls.length - 1; n >= 0; n--) {
+      var p = this.falls[n]; p.v = Math.min(4, p.v + .06); moved++;
+      for (a = p.v | 0; a > 0; a--) { if (this.fits(p.m, p.x, p.y + 1)) p.y++; else { this.falls.splice(n, 1); this.crumble(p); break; } }
+    }
+    if (this.leak > 0) { // 뒤집힌 병 입구로 맨 아랫줄이 빠져나감
+      for (a = 0, x = 0, y = (ROWS - 1) * COLS; x < COLS; x++) if (g[y + x]) { g[y + x] = 0; a++; }
+      this.leak -= a; moved += a;
+      this.dirty = true; if (a && this.onLeak) this.onLeak();
+    }
+    for (y = ROWS - 2; y >= 0; y--) {
+      var ltr = (t + y) & 1;
+      for (n = 0; n < COLS; n++) {
+        x = ltr ? n : COLS - 1 - n; var k = y * COLS + x; if (!g[k] || f[k]) continue;
+        var d = k + COLS, to = -1, e;
+        if (!g[d]) to = d;
+        else {
+          e = this.rand() < .5 ? 1 : -1;
+          for (a = 0; a < 2 && to < 0; a++, e = -e) if (x + e >= 0 && x + e < COLS && !g[k + e] && !g[d + e]) to = d + e;
+          for (a = 0; a < 2 && to < 0; a++, e = -e) if (x + 2 * e >= 0 && x + 2 * e < COLS && !g[k + e] && !g[k + 2 * e] && !g[d + 2 * e]) to = d + 2 * e;
+        }
+        if (to >= 0) { g[to] = g[k]; s[to] = s[k]; g[k] = 0; moved++; }
+      }
+    }
+    if (moved) this.dirty = true; else this.leak = 0;       // 더 나갈 모래가 없으면 끝
+    if (this.flash) { if (--this.flash.t <= 0) this.wipe(); }
+    else if (this.dirty && this.leak <= 0 && (t % 10 === 0 || !moved)) { this.dirty = false; this.find(); }
+    this.still = !moved && !this.flash && !this.dirty && this.leak <= 0;
+    return moved;
+  };
+  // 왼쪽 벽에서 오른쪽 벽까지 이어진 같은 색 찾기 (대각선도 이어진 것으로 봄)
+  Sim.prototype.find = function () {
+    var g = this.g, seen = new Uint8Array(COLS * ROWS), all = [], cols = {};
+    for (var y = 0; y < ROWS; y++) {
+      var st = y * COLS; if (!g[st] || seen[st]) continue;
+      var c = g[st], q = [st], hit = false; seen[st] = 1;
+      for (var h = 0; h < q.length; h++) {
+        var k = q[h], x = k % COLS; if (x === COLS - 1) hit = true;
+        for (var dy = -COLS; dy <= COLS; dy += COLS) for (var dx = -1; dx < 2; dx++) {
+          if (x + dx < 0 || x + dx >= COLS) continue; var n = k + dy + dx;
+          if (n >= 0 && n < g.length && !seen[n] && g[n] === c) { seen[n] = 1; q.push(n); }
+        }
+      }
+      if (hit) { all = all.concat(q); cols[c] = 1; }
+    }
+    if (!all.length) return false;
+    for (var i = 0; i < all.length; i++) this.f[all[i]] = 1;
+    var kinds = Object.keys(cols).length, gain;
+    this.chain += kinds; this.clears += kinds; this.charge += kinds;
+    gain = Math.round(all.length / 10) * this.chain; this.score += gain;
+    while (this.charge >= FLIP_EVERY) { this.charge -= FLIP_EVERY; if (this.flips < FLIP_MAX) this.flips++; }
+    if (this.flips >= FLIP_MAX) this.charge = 0;
+    this.flash = { t: 54, n: 54, cells: all, gain: gain, chain: this.chain };
+    if (this.onClear) this.onClear(this.flash);
+    return true;
+  };
+  Sim.prototype.wipe = function () {
+    var a = this.flash.cells; if (this.onWipe) this.onWipe(this.flash);
+    for (var i = 0; i < a.length; i++) { this.g[a[i]] = 0; this.f[a[i]] = 0; }
+    this.flash = null; this.dirty = true;
+  };
+  Sim.prototype.canFlip = function () { return this.flips > 0 && !this.flash && !this.falls.length && this.leak <= 0 && this.drops > 0; };
+  Sim.prototype.flip = function () { this.flips--; this.chain = 0; this.g.reverse(); this.s.reverse(); this.leak = POUR * COLS; this.dirty = true; this.still = false; };
+  Sim.prototype.top = function () { for (var i = 0; i < this.g.length; i++) if (this.g[i]) return i / COLS | 0; return ROWS; };
+  Sim.prototype.danger = function () { return this.top() < LINE; };
+  /*END*/
+
+  var cv = document.getElementById('cv'), stage = document.getElementById('stage');
+  var RGB = [null, [240, 90, 82], [255, 200, 61], [46, 180, 160], [150, 104, 226], [245, 240, 228]];
+  var PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+  var LIT = [.78, .88, .93, .97, 1.01, 1.05, 1.1, 1.18];
+  var PAL = RGB.map(function (c) { return c && LIT.map(function (l) { return c.map(function (v) { return Math.min(255, v * l | 0); }); }); });
+  function css(c, l) { return 'rgb(' + PAL[c][l].join(',') + ')'; }
+
+  var W, H, c, u, J, T, sim = new Sim(), playing = false, drag = null, last = 0, acc = 0;
+  var turn = 0, parts = [], pops = [], shown = 0, alarm = false, msg = null, clock = 0, back = [0, 0, 0], deal = 0;
+  var sand = document.createElement('canvas'); sand.width = COLS; sand.height = ROWS;
+  var sc = sand.getContext('2d'), img = sc.createImageData(COLS, ROWS);
+
+  function resize() {
+    var f = G.fitCanvas(cv); W = f.w; H = f.h; c = f.c; drag = null;
+    var dpr = cv.width / W, bottom = Math.max(104, Math.min(150, H * .19)), top = 58;
+    u = Math.max(1, Math.floor(Math.min((W - 44) / COLS, (H - top - bottom - 30) / ROWS) * dpr)) / dpr; // 모래알이 화면 점에 딱 맞게
+    var w = u * COLS, h = u * ROWS;
+    J = { x: Math.round((W - w) / 2), y: Math.round(top + (H - top - bottom - 30 - h) / 2), w: w, h: h };
+    T = { y: H - bottom - 6, h: bottom, w: (W - 20) / 4.2 };
+  }
+  function slot(i) { return { x: 10 + T.w * i, y: T.y, w: T.w, h: T.h }; }
+  function flipBtn() { return { x: W - 10 - T.w * 1.1, y: T.y, w: T.w * 1.1, h: T.h }; }
+  function inside(r, x, y) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; }
+  function hint(t) { msg = { s: t, t: 1.8 }; }
+
+  function start() { sim = new Sim(); hook(); playing = true; drag = null; turn = 0; parts = []; pops = []; shown = 0; alarm = false; msg = null; deal = 1; }
+  function hook() {
+    sim.onDeal = function () { deal = 1; };
+    sim.onLeak = function () { for (var i = 0; i < 4; i++) parts.push({ x: J.x + Math.random() * J.w, y: J.y + J.h + 4, vx: (Math.random() - .5) * 50, vy: 60 + Math.random() * 120, t: .5, c: 1 + (Math.random() * 4 | 0) }); };
+    sim.onLand = function () { G.noise(.32, .09, 'bandpass', 2600, .5); G.vibrate(10); };
+    sim.onClear = function (f) {
+      for (var i = 0; i < 3; i++) G.tone(PENTA[Math.min(9, f.chain - 1 + i * 2)], .22, 'triangle', .11, 0, i * .07);
+      G.vibrate(f.chain > 1 ? [20, 30, 40] : 25);
+      var y = 0; f.cells.forEach(function (k) { y += k / COLS | 0; }); y /= f.cells.length;
+      pops.push({ x: J.x + J.w / 2, y: J.y + y * u, t: 0, s: '+' + f.gain, m: f.chain > 1 ? f.chain + '연속!' : '' });
+    };
+    sim.onWipe = function (f) {
+      G.noise(.4, .07, 'highpass', 3000, 1.6);
+      for (var i = 0; i < f.cells.length; i += Math.ceil(f.cells.length / 110)) { var k = f.cells[i]; parts.push({ x: J.x + (k % COLS) * u, y: J.y + (k / COLS | 0) * u, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 170, t: .5 + Math.random() * .4, c: sim.g[k] }); }
+    };
+  }
+  function doFlip() {
+    if (turn || drag) return;
+    if (!sim.flips) { G.sfx('tick'); return hint('모래를 ' + (FLIP_EVERY - sim.charge) + '번 더 없애면 충전돼요'); }
+    if (!sim.canFlip()) { G.sfx('tick'); return hint(sim.drops ? '모래가 떨어진 뒤에 뒤집어요' : '먼저 블록을 부어 주세요'); }
+    turn = .001; msg = null; G.tone(260, .4, 'sine', .14, 2.2); G.vibrate(30);
+  }
+  function over() {
+    playing = false; drag = null; G.sfx('hit'); G.vibrate(150);
+    setTimeout(function () {
+      var nb = G.saveBest('sandjar', sim.score, true); G.sfx('over');
+      G.show({ title: nb && sim.score > 0 ? '🎉 최고 기록!' : '병이 가득 찼어요', sub: '점수 <b>' + sim.score + '</b>점\n모래 ' + sim.clears + '번 없앰 · 최고 ' + G.best('sandjar') + '점', btn: '다시 하기', onStart: start,
+        share: '색모래 유리병 ' + sim.score + '점! ⏳ 너는 몇 점까지?' });
+    }, 900);
+  }
+
+  // 끌고 있는 블록이 놓일 자리 (모래알 단위)
+  function aim() {
+    var p = sim.tray[drag.i], w = p.m[0].length * B, h = p.m.length * B;
+    var x = Math.round((drag.x - J.x) / u - w / 2), y = Math.round((drag.y - 58 - J.y) / u - h);
+    x = Math.max(0, Math.min(COLS - w, x)); y = sim.lift(p.m, x, y);
+    return { x: x, y: y, ok: y >= 0 };
+  }
+  function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  stage.addEventListener('pointerdown', function (e) {
+    if (!playing || G.isOpen() || drag || (e.button && e.button > 0)) return;
+    var p = pos(e), i;
+    if (inside(flipBtn(), p.x, p.y)) return doFlip();
+    if (turn) return;
+    for (i = 0; i < 3; i++) if (sim.tray[i] && inside(slot(i), p.x, p.y)) {
+      drag = { i: i, id: e.pointerId, x: p.x, y: p.y, sx: p.x, sy: p.y, on: false, k: 0 }; G.sfx('tick'); return;
+    }
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return; var p = pos(e); drag.x = p.x; drag.y = p.y;
+    if (!drag.on && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 12) drag.on = true;
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = pos(e), d = drag; d.x = p.x; d.y = p.y;
+    if (!d.on) { sim.tray[d.i].m = rotate(sim.tray[d.i].m); back[d.i] = 1; G.sfx('tap'); G.vibrate(6); drag = null; return; }
+    if (d.y > T.y + 8) { drag = null; return; }           // 쟁반으로 되돌려 놓으면 취소
+    if (sim.still && sim.danger()) { drag = null; G.sfx('tick'); return hint('선을 넘었어요! 병을 뒤집으세요'); }
+    var a = aim(); drag = null;
+    if (!a.ok || !sim.drop(d.i, a.x, a.y)) { G.sfx('tick'); return hint('여기엔 자리가 없어요'); }
+    G.tone(420, .1, 'sine', .09, .6);
+  });
+  window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) drag = null; });
+
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, .05), i; last = now; clock += dt;
+    if (turn) { turn += dt / .6; if (turn >= 1) { turn = 0; sim.flip(); G.noise(.7, .09, 'bandpass', 1800, .6); G.vibrate(20); } }
+    else if (playing) {
+      acc = Math.min(acc + dt * 180, 9); while (acc >= 1) { if (!sim.still) sim.step(); acc--; }
+      if (sim.still && sim.danger()) { if (!sim.flips) over(); else if (!alarm) { alarm = true; hint('위험해요! 병을 뒤집으세요'); G.tone(330, .2, 'square', .07); G.vibrate(60); } }
+      else if (sim.still) alarm = false;
+    }
+    shown += (sim.score - shown) * Math.min(1, dt * 10); if (sim.score - shown < .5) shown = sim.score;
+    for (i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t -= dt; p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t <= 0) parts.splice(i, 1); }
+    for (i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 1.1) pops.splice(i, 1);
+    for (i = 0; i < 3; i++) back[i] = Math.max(0, back[i] - dt * 7);
+    deal = Math.max(0, deal - dt * 4); if (msg && (msg.t -= dt) <= 0) msg = null;
+    if (drag && drag.on) drag.k = Math.min(1, drag.k + dt * 10);
+    draw(); requestAnimationFrame(loop);
+  }
+
+  function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function text(s, x, y, size, col, al) { c.font = '800 ' + size + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
+  function piece(p, x, y, b) {
+    for (var r = 0; r < p.m.length; r++) for (var q = 0; q < p.m[0].length; q++) {
+      if (p.m[r][q] !== '1') continue; var X = x + q * b, Y = y + r * b, e = Math.max(1, b * .09);
+      c.fillStyle = css(p.c, 0); c.fillRect(X, Y, b + .4, b + .4);
+      c.fillStyle = css(p.c, 7); c.fillRect(X, Y, b - e, b - e);
+      c.fillStyle = css(p.c, 4); c.fillRect(X + e, Y + e, b - 2 * e, b - 2 * e);
+      for (var n = 0; n < 9; n++) { c.fillStyle = css(p.c, n % 2 ? 1 : 6); c.fillRect(X + e + ((n * 37 + 11) % 80) / 100 * b, Y + e + ((n * 53 + 7) % 78) / 100 * b, e, e); }
+    }
+  }
+  function paintSand() {
+    var d = img.data, g = sim.g, s = sim.s, f = sim.f, pulse = sim.flash ? 1 - sim.flash.t / sim.flash.n : 0;
+    for (var k = 0, o = 0; k < g.length; k++, o += 4) {
+      if (!g[k]) { d[o + 3] = 0; continue; }
+      var q = PAL[g[k]][s[k]], w = 0;
+      if (f[k]) { w = Math.max(0, Math.min(1, pulse * 2.2 - (k % COLS) / COLS * 1.1)); }   // 왼쪽에서 오른쪽으로 번쩍
+      d[o] = q[0] + (255 - q[0]) * w; d[o + 1] = q[1] + (255 - q[1]) * w; d[o + 2] = q[2] + (255 - q[2]) * w; d[o + 3] = 255;
+    }
+    sc.putImageData(img, 0, 0);
+  }
+  function draw() {
+    var i, g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#23405a'); g.addColorStop(1, '#16283a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 점수
+    text(String(Math.round(shown)), 16, 30, 30, '#fff');
+    var b = G.best('sandjar'); if (b) text('최고 ' + b, W - 16, 24, 14, 'rgba(255,255,255,.75)', 'right');
+    text('없앤 횟수 ' + sim.clears, W - 16, b ? 43 : 30, 14, 'rgba(255,255,255,.75)', 'right');
+    // 받침
+    c.fillStyle = '#9b6a3f'; rr(J.x - 14, J.y + J.h + 6, J.w + 28, 14, 7); c.fill();
+    c.fillStyle = '#c08a57'; rr(J.x - 14, J.y + J.h + 6, J.w + 28, 6, 3); c.fill();
+    // 병과 모래
+    var e = turn < .5 ? 2 * turn * turn : 1 - 2 * (1 - turn) * (1 - turn), z = 1 - .3 * Math.sin(Math.PI * e);
+    c.save(); c.translate(J.x + J.w / 2, J.y + J.h / 2); c.rotate(Math.PI * e); c.scale(z, z); c.translate(-J.x - J.w / 2, -J.y - J.h / 2);
+    c.fillStyle = 'rgba(196,226,240,.13)'; rr(J.x - 6, J.y - 6, J.w + 12, J.h + 12, 12); c.fill();
+    paintSand(); c.imageSmoothingEnabled = false; c.drawImage(sand, J.x, J.y, J.w, J.h);
+    c.save(); c.beginPath(); c.rect(J.x, J.y, J.w, J.h); c.clip();
+    sim.falls.forEach(function (p) { piece(p, J.x + p.x * u, J.y + p.y * u, B * u); }); c.restore();
+    c.strokeStyle = 'rgba(222,241,250,.75)'; c.lineWidth = 5; rr(J.x - 3.5, J.y - 3.5, J.w + 7, J.h + 7, 10); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.16)'; rr(J.x + J.w * .05, J.y + J.h * .06, J.w * .035, J.h * .88, 4); c.fill();
+    c.restore();
+    if (!turn) {
+      var hot = alarm ? .6 + .4 * Math.sin(clock * 12) : .55;
+      c.strokeStyle = 'rgba(255,104,92,' + hot + ')'; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(J.x, J.y + LINE * u); c.lineTo(J.x + J.w, J.y + LINE * u); c.stroke(); c.setLineDash([]);
+    }
+    tray();
+    if (drag && drag.on && sim.tray[drag.i]) {
+      var p = sim.tray[drag.i], a = aim(), bw = B * u, ph = p.m.length * bw, pw = p.m[0].length * bw;
+      if (drag.y > T.y + 8) piece(p, drag.x - pw / 2, drag.y - 58 - ph, bw);
+      else if (a.ok) {
+        var ly = sim.land(p.m, a.x, a.y);
+        c.globalAlpha = .13; c.fillStyle = '#fff'; c.fillRect(J.x + a.x * u, J.y + a.y * u, pw, (ly - a.y) * u + ph);
+        c.globalAlpha = .4; piece(p, J.x + a.x * u, J.y + ly * u, bw); c.globalAlpha = 1;
+        piece(p, J.x + a.x * u, J.y + a.y * u, bw);
+      } else { c.globalAlpha = .45; piece(p, drag.x - pw / 2, drag.y - 58 - ph, bw); c.globalAlpha = 1; }
+    }
+    for (i = 0; i < parts.length; i++) { var q = parts[i]; c.globalAlpha = Math.min(1, q.t * 2.5); c.fillStyle = css(q.c || 1, 6); c.fillRect(q.x, q.y, 3, 3); } c.globalAlpha = 1;
+    pops.forEach(function (o) {
+      c.globalAlpha = Math.min(1, (1.1 - o.t) * 3); c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(16,30,44,.75)'; var y = o.y - o.t * 34;
+      text(o.s, o.x, y, 34, '#fff', 'center'); c.strokeText(o.s, o.x, y); c.fillText(o.s, o.x, y);
+      if (o.m) { text(o.m, o.x, y - 34, 24, '#ffd75e', 'center'); c.strokeText(o.m, o.x, y - 34); c.fillText(o.m, o.x, y - 34); }
+      c.globalAlpha = 1;
+    });
+    if (msg) { c.globalAlpha = Math.min(1, msg.t * 3); text('', 0, 0, 16, '#fff'); var mw = c.measureText(msg.s).width + 32, my = J.y + LINE * u + 34; c.fillStyle = 'rgba(12,24,36,.88)'; rr(W / 2 - mw / 2, my - 19, mw, 38, 19); c.fill(); text(msg.s, W / 2, my, 16, '#fff', 'center'); c.globalAlpha = 1; }
+  }
+  function tray() {
+    for (var i = 0; i < 3; i++) {
+      var r = slot(i), p = sim.tray[i]; c.fillStyle = 'rgba(255,255,255,.08)'; rr(r.x + 3, r.y, r.w - 6, r.h, 14); c.fill();
+      if (!p || (drag && drag.on && drag.i === i)) continue;
+      var b = Math.min(B * u * .62, (r.w - 20) / 3), k = 1 - deal * .6;
+      c.save(); c.translate(r.x + r.w / 2, r.y + r.h / 2); c.rotate(-Math.PI / 2 * back[i]); c.scale(k, k); piece(p, -p.m[0].length * b / 2, -p.m.length * b / 2, b); c.restore();
+    }
+    var f = flipBtn(), on = sim.flips > 0, cx = f.x + f.w / 2, cy = f.y + f.h * .4, s = Math.min(17, f.h * .15);
+    c.fillStyle = on ? (alarm ? 'hsl(8,85%,' + (56 + 8 * Math.sin(clock * 12)) + '%)' : '#e8894a') : 'rgba(255,255,255,.12)'; rr(f.x + 3, f.y, f.w - 6, f.h, 14); c.fill();
+    c.save(); c.translate(cx, cy); c.rotate(turn ? Math.PI * turn : 0); c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.5)';
+    c.fillRect(-s, -s * 1.35, s * 2, s * .3); c.fillRect(-s, s * 1.05, s * 2, s * .3);
+    c.beginPath(); c.moveTo(-s * .8, -s); c.lineTo(s * .8, -s); c.lineTo(s * .1, 0); c.lineTo(s * .8, s); c.lineTo(-s * .8, s); c.lineTo(-s * .1, 0); c.closePath(); c.fill(); c.restore();
+    text(on ? '뒤집기 ' + sim.flips : '뒤집기', cx, f.y + f.h * .72, 14, on ? '#fff' : 'rgba(255,255,255,.6)', 'center');
+    for (i = 0; i < FLIP_EVERY; i++) { c.fillStyle = sim.flips >= FLIP_MAX || i < sim.charge ? '#ffe08a' : 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(cx + (i - 1.5) * 11, f.y + f.h * .88, 3.5, 0, 7); c.fill(); }
+  }
+  window.addEventListener('resize', resize);
+  resize(); last = performance.now(); requestAnimationFrame(loop);
+  G.show({ title: '⏳ 색모래 유리병', sub: '블록을 끌어다 병에 부으면 모래가 돼요.\n같은 색을 왼쪽 벽부터 오른쪽 벽까지\n이으면 사라져요! 톡 누르면 블록이 돌아요.', btn: '시작', onStart: start });
+})();
+</script>
