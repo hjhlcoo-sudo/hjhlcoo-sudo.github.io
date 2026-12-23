@@ -15,6 +15,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 <li><b>붓기</b>: 아래 블록을 끌어 병 위에서 손을 떼기</li>
 <li><b>돌리기</b>: 아래 블록을 톡 누르기</li>
 <li><b>뒤집기</b>: 오른쪽 아래 모래시계 버튼을 누르면 병이 통째로 뒤집히면서 입구 쪽 모래가 쏟아져 나가고 층이 거꾸로 바뀌어요. 모래를 4번 없앨 때마다 1번씩 충전되고 2번까지 모을 수 있어요.</li>
+<li><b>무늬</b>: 색이 비슷해 보이면 오른쪽 위 빗금 버튼을 눌러 보세요. 색마다 다른 무늬가 들어가요.</li>
 <li><b>PC</b>: 마우스로 똑같이 끌고 클릭</li>
 <li><b>게임 끝</b>: 모래가 멈췄을 때 빨간 선을 넘어 있고, 뒤집기도 없으면 끝나요.</li>
 </ul>
@@ -84,12 +85,11 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
       if (p.m[r][q] !== '1') continue;
       for (var j = 0; j < B; j++) for (var i = 0; i < B; i++) {
         var k = (p.y + r * B + j) * COLS + p.x + q * B + i; if (this.g[k]) continue;
-        this.g[k] = p.c; this.s[k] = shade(i, j, this.rand());
+        this.g[k] = p.c; this.s[k] = this.rand() * 8 | 0;
       }
     }
     this.dirty = true; if (this.onLand) this.onLand(p);
   };
-  function shade(i, j, r) { return j === 0 || i === 0 ? 7 : j === B - 1 || i === B - 1 ? 0 : 1 + (r * 6 | 0); }
   Sim.prototype.step = function () {
     var g = this.g, s = this.s, f = this.f, moved = 0, x, y, n, a, t = ++this.tick;
     for (n = this.falls.length - 1; n >= 0; n--) {
@@ -97,9 +97,10 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
       for (a = p.v | 0; a > 0; a--) { if (this.fits(p.m, p.x, p.y + 1)) p.y++; else { this.falls.splice(n, 1); this.crumble(p); break; } }
     }
     if (this.leak > 0) { // 뒤집힌 병 입구로 맨 아랫줄이 빠져나감
+      var row = this.onLeak && g.slice((ROWS - 1) * COLS);
       for (a = 0, x = 0, y = (ROWS - 1) * COLS; x < COLS; x++) if (g[y + x]) { g[y + x] = 0; a++; }
       this.leak -= a; moved += a;
-      this.dirty = true; if (a && this.onLeak) this.onLeak();
+      this.dirty = true; if (a && this.onLeak) this.onLeak(row);
     }
     for (y = ROWS - 2; y >= 0; y--) {
       var ltr = (t + y) & 1;
@@ -143,7 +144,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     gain = Math.round(all.length / 10) * this.chain; this.score += gain;
     while (this.charge >= FLIP_EVERY) { this.charge -= FLIP_EVERY; if (this.flips < FLIP_MAX) this.flips++; }
     if (this.flips >= FLIP_MAX) this.charge = 0;
-    this.flash = { t: 54, n: 54, cells: all, gain: gain, chain: this.chain };
+    this.flash = { t: 90, n: 90, cells: all, gain: gain, chain: this.chain };
     if (this.onClear) this.onClear(this.flash);
     return true;
   };
@@ -159,59 +160,108 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   /*END*/
 
   var cv = document.getElementById('cv'), stage = document.getElementById('stage');
-  var RGB = [null, [240, 90, 82], [255, 200, 61], [46, 180, 160], [150, 104, 226], [245, 240, 228]];
+  // 빨강·노랑·초록·보라·하늘: 밝기도 서로 다르게
+  var RGB = [null, [232, 74, 78], [255, 205, 66], [58, 184, 112], [136, 84, 214], [120, 208, 250]];
   var PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
-  var LIT = [.78, .88, .93, .97, 1.01, 1.05, 1.1, 1.18];
+  var LIT = [.8, .87, .92, .96, 1, 1.05, 1.1, 1.2];
   var PAL = RGB.map(function (c) { return c && LIT.map(function (l) { return c.map(function (v) { return Math.min(255, v * l | 0); }); }); });
   function css(c, l) { return 'rgb(' + PAL[c][l].join(',') + ')'; }
+  // 색을 구분하기 어려울 때 켜는 무늬: 빗금·점·가로줄·격자·세로줄
+  function mark(c, x, y) {
+    return c === 1 ? (x + y) % 6 < 2 : c === 2 ? x % 6 < 3 && y % 6 < 3 : c === 3 ? y % 6 < 2 : c === 4 ? x % 6 < 1 || y % 6 < 1 : x % 6 < 2;
+  }
+  var INK = .66;
 
   var W, H, c, u, J, T, sim = new Sim(), playing = false, drag = null, last = 0, acc = 0;
-  var turn = 0, parts = [], pops = [], shown = 0, alarm = false, msg = null, clock = 0, back = [0, 0, 0], deal = 0;
+  var turn = 0, parts = [], pops = [], motes = [], shown = 0, alarm = false, msg = null, clock = 0, back = [0, 0, 0], deal = 0;
+  var lift = 0, cork = 1, jolt = 0, flow = 0, hush = 0, heat = 0, glow = 0, bump = 0, dead = 0, sweep = 0;
+  var pat = G.store.get('ttg_sand_pat') === '1', calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sand = document.createElement('canvas'); sand.width = COLS; sand.height = ROWS;
-  var sc = sand.getContext('2d'), img = sc.createImageData(COLS, ROWS);
+  var sc = sand.getContext('2d'), img = sc.createImageData(COLS, ROWS), bg = document.createElement('canvas'), glass, cache = {};
 
   function resize() {
     var f = G.fitCanvas(cv); W = f.w; H = f.h; c = f.c; drag = null;
-    var dpr = cv.width / W, bottom = Math.max(104, Math.min(150, H * .19)), top = 58;
-    u = Math.max(1, Math.floor(Math.min((W - 44) / COLS, (H - top - bottom - 30) / ROWS) * dpr)) / dpr; // 모래알이 화면 점에 딱 맞게
+    var dpr = cv.width / W, bottom = Math.max(100, Math.min(146, H * .185)), top = 76, gap = 42;
+    u = Math.max(1, Math.floor(Math.min((W - 48) / COLS, (H - top - bottom - gap) / ROWS) * dpr)) / dpr; // 모래알이 화면 점에 딱 맞게
     var w = u * COLS, h = u * ROWS;
-    J = { x: Math.round((W - w) / 2), y: Math.round(top + (H - top - bottom - 30 - h) / 2), w: w, h: h };
-    T = { y: H - bottom - 6, h: bottom, w: (W - 20) / 4.2 };
+    J = { x: Math.round((W - w) / 2), y: Math.round(top + (H - top - bottom - gap - h) * .6), w: w, h: h };
+    T = { y: H - bottom - 6, h: bottom, w: (W - 20) / 4.2, sill: J.y + h + 22 };
+    glass = c.createLinearGradient(J.x, 0, J.x + w, 0); // 둥근 유리의 명암
+    [[0, 'rgba(12,8,36,.5)'], [.07, 'rgba(12,8,36,.12)'], [.13, 'rgba(255,255,255,.2)'], [.19, 'rgba(255,255,255,.04)'], [.7, 'rgba(12,8,36,0)'], [.93, 'rgba(12,8,36,.2)'], [.97, 'rgba(255,220,190,.24)'], [1, 'rgba(12,8,36,.45)']].forEach(function (s) { glass.addColorStop(s[0], s[1]); });
+    scene(dpr);
   }
+  // 노을 지는 바닷가 창가 (한 번만 그려 둠)
+  function scene(dpr) {
+    bg.width = cv.width; bg.height = cv.height; var b = bg.getContext('2d'), i, g, r = seeded(7), sea = T.sill * .66, sx = W * .7;
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g = b.createLinearGradient(0, 0, 0, sea); [[0, '#2c2459'], [.4, '#6d3f7c'], [.75, '#d96a72'], [1, '#ffb47a']].forEach(function (s) { g.addColorStop(s[0], s[1]); });
+    b.fillStyle = g; b.fillRect(0, 0, W, sea);
+    for (i = 0; i < 26; i++) { b.fillStyle = 'rgba(255,240,220,' + (.25 + r() * .5) + ')'; b.fillRect(r() * W, r() * sea * .3, 1.5, 1.5); }
+    g = b.createRadialGradient(sx, sea - 14, 10, sx, sea - 14, W * .6); g.addColorStop(0, 'rgba(255,226,160,.75)'); g.addColorStop(1, 'rgba(255,180,120,0)'); b.fillStyle = g; b.fillRect(0, 0, W, sea);
+    b.fillStyle = '#ffe9b8'; b.beginPath(); b.arc(sx, sea - 14, 34, 0, 7); b.fill();
+    for (i = 0; i < 7; i++) { var y = sea * (.2 + i * .1), l = 50 + r() * 110, x = r() * W - 40; b.fillStyle = 'rgba(255,190,170,' + (.1 + i * .035) + ')'; b.beginPath(); b.ellipse(x + l / 2, y, l, 4 + r() * 5, 0, 0, 7); b.ellipse(x + l * .8, y + 6, l * .7, 3 + r() * 3, 0, 0, 7); b.fill(); }
+    b.fillStyle = '#6b3f74'; b.beginPath(); b.moveTo(-10, sea); b.quadraticCurveTo(W * .12, sea - 52, W * .3, sea - 12); b.quadraticCurveTo(W * .38, sea - 20, W * .48, sea); b.fill();
+    g = b.createLinearGradient(0, sea, 0, T.sill); g.addColorStop(0, '#d9757a'); g.addColorStop(.25, '#8a4d86'); g.addColorStop(1, '#33295f'); b.fillStyle = g; b.fillRect(0, sea, W, H - sea);
+    // 창틀 선반
+    g = b.createLinearGradient(0, T.sill, 0, H); g.addColorStop(0, '#a8683f'); g.addColorStop(1, '#6b3b2a'); b.fillStyle = g; b.fillRect(0, T.sill, W, H - T.sill);
+    b.fillStyle = '#d5945c'; b.fillRect(0, T.sill, W, 4); b.fillStyle = 'rgba(50,20,20,.35)'; b.fillRect(0, T.sill + 13, W, 2);
+    b.lineWidth = 1; for (i = 0; i < 16; i++) { y = T.sill + 20 + r() * (H - T.sill - 20); x = r() * W; l = 40 + r() * 120; b.strokeStyle = 'rgba(60,25,20,' + (.12 + r() * .16) + ')'; b.beginPath(); b.moveTo(x, y); b.bezierCurveTo(x + l * .3, y - 2, x + l * .6, y + 3, x + l, y); b.stroke(); }
+    b.fillStyle = 'rgba(40,14,22,.35)'; b.beginPath(); b.ellipse(J.x + J.w / 2, T.sill + 5, J.w * .54, 6, 0, 0, 7); b.fill();
+    for (i = 0; i < 40; i++) { b.fillStyle = css(1 + (r() * 5 | 0), 5); b.fillRect(r() * W, T.sill + 3 + r() * 9, 2, 2); } // 흘린 모래알
+  }
+  function seeded(a) { return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; }
   function slot(i) { return { x: 10 + T.w * i, y: T.y, w: T.w, h: T.h }; }
   function flipBtn() { return { x: W - 10 - T.w * 1.1, y: T.y, w: T.w * 1.1, h: T.h }; }
+  function patBtn() { return { x: W - 58, y: 6, w: 52, h: 52 }; }
   function inside(r, x, y) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; }
   function hint(t) { msg = { s: t, t: 1.8 }; }
 
-  function start() { sim = new Sim(); hook(); playing = true; drag = null; turn = 0; parts = []; pops = []; shown = 0; alarm = false; msg = null; deal = 1; }
+  function start() {
+    sim = new Sim(); hook(); playing = true; drag = null; turn = 0; parts = []; pops = []; motes = []; shown = 0; alarm = false; msg = null; deal = 1;
+    lift = 0; cork = 1; jolt = 0; heat = 0; dead = 0; sweep = 0; flow = 0;
+    [392, 523, 659].forEach(function (f, i) { G.tone(f, .3, 'sine', .08, 0, i * .08); });
+  }
+  function spark(x, y, vx, vy, t, col, s) { if (parts.length < 420) parts.push({ x: x, y: y, vx: vx, vy: vy, t: t, c: col, s: s || u }); }
   function hook() {
     sim.onDeal = function () { deal = 1; };
-    sim.onLeak = function () { for (var i = 0; i < 4; i++) parts.push({ x: J.x + Math.random() * J.w, y: J.y + J.h + 4, vx: (Math.random() - .5) * 50, vy: 60 + Math.random() * 120, t: .5, c: 1 + (Math.random() * 4 | 0) }); };
-    sim.onLand = function () { G.noise(.32, .09, 'bandpass', 2600, .5); G.vibrate(10); };
+    sim.onLeak = function (row) {
+      for (var i = 0; i < 9; i++) { var q = Math.random() * COLS | 0; if (row[q]) spark(J.x + q * u, J.y + J.h + 6 - lift * 10, (Math.random() - .5) * 60, 90 + Math.random() * 120, .3 + Math.random() * .3, row[q]); }
+    };
+    sim.onLand = function (p) { // 블록이 부서지며 먼지가 인다
+      var w = p.m[0].length * B, y = p.y + p.m.length * B;
+      for (var i = 0; i < 16; i++) { var e = i % 2 ? 1 : -1; spark(J.x + (p.x + w / 2 + e * w / 2 * Math.random()) * u, J.y + (y - 2 - Math.random() * B) * u, e * (30 + Math.random() * 90), -30 - Math.random() * 90, .25 + Math.random() * .25, p.c); }
+      G.tone(130, .12, 'sine', .16, .5); G.noise(.22, .1, 'lowpass', 1400, .4); G.vibrate(12);
+    };
     sim.onClear = function (f) {
-      for (var i = 0; i < 3; i++) G.tone(PENTA[Math.min(9, f.chain - 1 + i * 2)], .22, 'triangle', .11, 0, i * .07);
-      G.vibrate(f.chain > 1 ? [20, 30, 40] : 25);
-      var y = 0; f.cells.forEach(function (k) { y += k / COLS | 0; }); y /= f.cells.length;
-      pops.push({ x: J.x + J.w / 2, y: J.y + y * u, t: 0, s: '+' + f.gain, m: f.chain > 1 ? f.chain + '연속!' : '' });
+      var n = f.chain; sweep = 0;
+      for (var i = 0; i < 4; i++) G.tone(PENTA[Math.min(9, n - 1 + i * 2)], .3, 'triangle', .1, 0, i * .07);
+      G.tone(PENTA[Math.min(9, n + 5)] * 2, .5, 'sine', .035, 0, .3); G.vibrate(n > 1 ? [20, 30, 40, 30, 40] : [15, 30, 25]);
+      var y = 0; f.cells.forEach(function (k) { y += k / COLS | 0; }); y /= f.cells.length; f.y = y; f.c = sim.g[f.cells[0]];
+      f.rows = {}; f.cells.forEach(function (k) { (f.rows[k % COLS] = f.rows[k % COLS] || []).push(k); });
+      pops.push({ x: J.x + J.w / 2, y: Math.max(J.y + 76, J.y + y * u), t: 0, s: '+' + f.gain, m: n > 1 ? n + '연속!' : '', big: Math.min(1.5, 1 + f.cells.length / 6000 + (n - 1) * .1) });
     };
     sim.onWipe = function (f) {
-      G.noise(.4, .07, 'highpass', 3000, 1.6);
-      for (var i = 0; i < f.cells.length; i += Math.ceil(f.cells.length / 110)) { var k = f.cells[i]; parts.push({ x: J.x + (k % COLS) * u, y: J.y + (k / COLS | 0) * u, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 170, t: .5 + Math.random() * .4, c: sim.g[k] }); }
+      jolt = Math.min(1, .45 + f.chain * .2); glow = 1; G.noise(.5, .08, 'highpass', 2600, 1.8);
+      var b = flipBtn(); for (var i = 0; i < 9; i++) motes.push({ x: J.x + (i + .5) / 9 * J.w, y: J.y + f.y * u, X: b.x + b.w / 2, Y: b.y + b.h * .4, b: (Math.random() - .5) * 180, t: -i * .035, c: f.c });
     };
   }
   function doFlip() {
     if (turn || drag) return;
     if (!sim.flips) { G.sfx('tick'); return hint('모래를 ' + (FLIP_EVERY - sim.charge) + '번 더 없애면 충전돼요'); }
     if (!sim.canFlip()) { G.sfx('tick'); return hint(sim.drops ? '모래가 떨어진 뒤에 뒤집어요' : '먼저 블록을 부어 주세요'); }
-    turn = .001; msg = null; G.tone(260, .4, 'sine', .14, 2.2); G.vibrate(30);
+    turn = .001; msg = null; G.tone(200, .55, 'sine', .15, 2.6); G.noise(.55, .06, 'bandpass', 500, 4); G.vibrate(30);
+  }
+  function flipped() {
+    turn = 0; sim.flip(); cork = 0; jolt = .5; G.tone(520, .09, 'sine', .2, .35); G.noise(.8, .1, 'bandpass', 2200, .5); G.vibrate([25, 20, 60]); // 뽁!
+    parts.push({ x: J.x + J.w / 2, y: J.y - 14, vx: 70, vy: -260, t: .9, cork: true, r: 0 });
   }
   function over() {
-    playing = false; drag = null; G.sfx('hit'); G.vibrate(150);
+    playing = false; drag = null; dead = .001; jolt = 1; G.sfx('hit'); G.noise(.9, .08, 'lowpass', 900, .3); G.vibrate([60, 40, 160]);
     setTimeout(function () {
-      var nb = G.saveBest('sandjar', sim.score, true); G.sfx('over');
-      G.show({ title: nb && sim.score > 0 ? '🎉 최고 기록!' : '병이 가득 찼어요', sub: '점수 <b>' + sim.score + '</b>점\n모래 ' + sim.clears + '번 없앰 · 최고 ' + G.best('sandjar') + '점', btn: '다시 하기', onStart: start,
+      var nb = G.saveBest('sandjar', sim.score, true), win = nb && sim.score > 0; G.sfx(win ? 'win' : 'over');
+      G.show({ title: win ? '🎉 최고 기록!' : '병이 가득 찼어요', sub: '점수 <b>' + sim.score + '</b>점\n모래 ' + sim.clears + '번 없앰 · 최고 ' + G.best('sandjar') + '점', btn: '다시 하기', onStart: start,
         share: '색모래 유리병 ' + sim.score + '점! ⏳ 너는 몇 점까지?' });
-    }, 900);
+    }, 1300);
   }
 
   // 끌고 있는 블록이 놓일 자리 (모래알 단위)
@@ -225,6 +275,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   stage.addEventListener('pointerdown', function (e) {
     if (!playing || G.isOpen() || drag || (e.button && e.button > 0)) return;
     var p = pos(e), i;
+    if (inside(patBtn(), p.x, p.y)) { pat = !pat; G.store.set('ttg_sand_pat', pat ? '1' : '0'); G.sfx('tap'); return hint(pat ? '색마다 무늬를 넣었어요' : '무늬를 껐어요'); }
     if (inside(flipBtn(), p.x, p.y)) return doFlip();
     if (turn) return;
     for (i = 0; i < 3; i++) if (sim.tray[i] && inside(slot(i), p.x, p.y)) {
@@ -233,7 +284,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   });
   window.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.id) return; var p = pos(e); drag.x = p.x; drag.y = p.y;
-    if (!drag.on && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 12) drag.on = true;
+    if (!drag.on && Math.hypot(p.x - drag.sx, p.y - drag.sy) > 12) { drag.on = true; G.vibrate(5); }
   });
   window.addEventListener('pointerup', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -243,106 +294,153 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     if (sim.still && sim.danger()) { drag = null; G.sfx('tick'); return hint('선을 넘었어요! 병을 뒤집으세요'); }
     var a = aim(); drag = null;
     if (!a.ok || !sim.drop(d.i, a.x, a.y)) { G.sfx('tick'); return hint('여기엔 자리가 없어요'); }
-    G.tone(420, .1, 'sine', .09, .6);
+    G.tone(420, .12, 'sine', .09, .5);
   });
   window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) drag = null; });
 
+  function toward(v, t, d) { return v < t ? Math.min(t, v + d) : Math.max(t, v - d); }
   function loop(now) {
-    var dt = Math.min((now - last) / 1000, .05), i; last = now; clock += dt;
-    if (turn) { turn += dt / .6; if (turn >= 1) { turn = 0; sim.flip(); G.noise(.7, .09, 'bandpass', 1800, .6); G.vibrate(20); } }
+    var dt = Math.min((now - last) / 1000, .05), i, p; last = now; clock += dt;
+    if (turn) { turn += dt / .7; if (turn >= 1) flipped(); }
     else if (playing) {
-      acc = Math.min(acc + dt * 180, 9); while (acc >= 1) { if (!sim.still) sim.step(); acc--; }
-      if (sim.still && sim.danger()) { if (!sim.flips) over(); else if (!alarm) { alarm = true; hint('위험해요! 병을 뒤집으세요'); G.tone(330, .2, 'square', .07); G.vibrate(60); } }
+      acc = Math.min(acc + dt * 180, 9); while (acc >= 1) { if (!sim.still) flow = Math.max(flow * .93, sim.step()); else flow = 0; acc--; }
+      if (sim.still && sim.danger()) { if (!sim.flips) over(); else if (!alarm) { alarm = true; hint('위험해요! 병을 뒤집으세요'); G.tone(330, .2, 'square', .07); G.tone(330, .2, 'square', .07, 0, .25); G.vibrate([60, 60, 60]); } }
       else if (sim.still) alarm = false;
     }
+    if (playing && !document.hidden && (hush -= dt) <= 0 && flow > 25) { hush = .07; G.noise(.13, Math.min(.05, .008 + flow / 14000), 'bandpass', 3200 + Math.random() * 1400, .8); } // 모래 흐르는 소리
+    if (sim.flash) { // 번쩍이 지나간 자리에서 알갱이가 날아오름
+      var to = (1 - sim.flash.t / sim.flash.n) * 1.25 * COLS - 14; for (; sweep < Math.min(COLS, to); sweep++) { var col = sim.flash.rows && sim.flash.rows[sweep]; if (col) for (i = 0; i < 2; i++) { var k = col[Math.random() * col.length | 0]; spark(J.x + sweep * u, J.y + (k / COLS | 0) * u, 20 + Math.random() * 90, -50 - Math.random() * 170, .4 + Math.random() * .4, sim.g[k], u * (1 + Math.random() * .5)); } }
+    }
     shown += (sim.score - shown) * Math.min(1, dt * 10); if (sim.score - shown < .5) shown = sim.score;
-    for (i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t -= dt; p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t <= 0) parts.splice(i, 1); }
-    for (i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 1.1) pops.splice(i, 1);
+    for (i = parts.length - 1; i >= 0; i--) { p = parts[i]; p.t -= dt; p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.cork) p.r += dt * 9; if (p.t <= 0) parts.splice(i, 1); }
+    for (i = motes.length - 1; i >= 0; i--) if ((motes[i].t += dt / .55) >= 1) { motes.splice(i, 1); bump = 1; }
+    for (i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 1.2) pops.splice(i, 1);
     for (i = 0; i < 3; i++) back[i] = Math.max(0, back[i] - dt * 7);
-    deal = Math.max(0, deal - dt * 4); if (msg && (msg.t -= dt) <= 0) msg = null;
-    if (drag && drag.on) drag.k = Math.min(1, drag.k + dt * 10);
+    deal = Math.max(0, deal - dt * 3.2); if (msg && (msg.t -= dt) <= 0) msg = null;
+    var pour = turn > 0 || sim.leak > 0; lift = toward(lift, pour ? 1 : 0, dt * 5);
+    if (!pour && cork < 1 && lift < .3) { cork = Math.min(1, cork + dt * 6); if (cork === 1) { G.tone(180, .08, 'sine', .16, .7); G.vibrate(8); } }
+    jolt = Math.max(0, jolt - dt * 3); glow = Math.max(0, glow - dt * 1.6); bump = Math.max(0, bump - dt * 5); heat = toward(heat, alarm || dead ? 1 : 0, dt * 3); if (dead) dead = Math.min(1, dead + dt / 1.0);
+    if (drag && drag.on) drag.k = Math.min(1, drag.k + dt * 8);
     draw(); requestAnimationFrame(loop);
   }
 
   function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function text(s, x, y, size, col, al) { c.font = '800 ' + size + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'; c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
-  function piece(p, x, y, b) {
-    for (var r = 0; r < p.m.length; r++) for (var q = 0; q < p.m[0].length; q++) {
-      if (p.m[r][q] !== '1') continue; var X = x + q * b, Y = y + r * b, e = Math.max(1, b * .09);
-      c.fillStyle = css(p.c, 0); c.fillRect(X, Y, b + .4, b + .4);
-      c.fillStyle = css(p.c, 7); c.fillRect(X, Y, b - e, b - e);
-      c.fillStyle = css(p.c, 4); c.fillRect(X + e, Y + e, b - 2 * e, b - 2 * e);
-      for (var n = 0; n < 9; n++) { c.fillStyle = css(p.c, n % 2 ? 1 : 6); c.fillRect(X + e + ((n * 37 + 11) % 80) / 100 * b, Y + e + ((n * 53 + 7) % 78) / 100 * b, e, e); }
+  function font(size) { c.font = '800 ' + size + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'; }
+  function text(s, x, y, size, col, al) { font(size); c.textAlign = al || 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
+  function bold(s, x, y, size, col) { font(size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = size * .22; c.strokeStyle = '#2c1c48'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
+  // 블록: 모래알 크기 그대로 뭉친 덩어리 (모양·색마다 한 번만 그림)
+  function lump(p) {
+    var key = p.m.join('/') + p.c + (pat ? 'p' : ''); if (cache[key]) return cache[key];
+    var w = p.m[0].length * B, h = p.m.length * B, o = document.createElement('canvas'), r = seeded(p.c * 91 + w * 7 + h); o.width = w; o.height = h;
+    var x = o.getContext('2d'), d = x.createImageData(w, h);
+    function on(a, b) { return a >= 0 && b >= 0 && a < w && b < h && p.m[b / B | 0][a / B | 0] === '1'; }
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      if (!on(i, j)) continue;
+      if ((!on(i - 1, j) || !on(i + 1, j)) && (!on(i, j - 1) || !on(i, j + 1))) continue; // 모서리 한 알씩 깎기
+      var l = 1 + (r() * 5 | 0), q = 1, k = (j * w + i) * 4;
+      if (!on(i, j - 1) || !on(i - 1, j)) q = 1.22; else if (!on(i, j + 1) || !on(i + 1, j)) q = .7; else if (!on(i, j + 2) || !on(i + 2, j)) q = .84;
+      else if (i % B === 0 || j % B === 0) q = .9;
+      if (pat && mark(p.c, i, j)) q *= INK;
+      for (var n = 0; n < 3; n++) d.data[k + n] = Math.min(255, PAL[p.c][l][n] * q); d.data[k + 3] = 255;
     }
+    x.putImageData(d, 0, 0); return cache[key] = o;
   }
+  function piece(p, x, y, b) { var o = lump(p); c.imageSmoothingEnabled = false; c.drawImage(o, x, y, o.width / B * b, o.height / B * b); }
   function paintSand() {
-    var d = img.data, g = sim.g, s = sim.s, f = sim.f, pulse = sim.flash ? 1 - sim.flash.t / sim.flash.n : 0;
+    var d = img.data, g = sim.g, s = sim.s, f = sim.f, pulse = sim.flash ? 1 - sim.flash.t / sim.flash.n : 0, tw = (clock * 9 | 0) * 97, line = dead * ROWS * 1.1;
     for (var k = 0, o = 0; k < g.length; k++, o += 4) {
-      if (!g[k]) { d[o + 3] = 0; continue; }
-      var q = PAL[g[k]][s[k]], w = 0;
-      if (f[k]) { w = Math.max(0, Math.min(1, pulse * 2.2 - (k % COLS) / COLS * 1.1)); }   // 왼쪽에서 오른쪽으로 번쩍
-      d[o] = q[0] + (255 - q[0]) * w; d[o + 1] = q[1] + (255 - q[1]) * w; d[o + 2] = q[2] + (255 - q[2]) * w; d[o + 3] = 255;
+      var q = g[k]; if (!q) { d[o + 3] = 0; continue; }
+      var x = k % COLS, y = k / COLS | 0, P = PAL[q][s[k]], m = 1, w = 0, a = 255;
+      if (k >= COLS && !g[k - COLS]) w = .22;                              // 윗면은 노을빛을 받음
+      if (pat && mark(q, x, y)) m = INK;
+      if (s[k] === 7 && (k * 7919 + tw) % 173 === 0) w = .75;              // 반짝이는 알갱이
+      if (f[k]) { // 왼쪽에서 오른쪽으로 빛이 지나가고, 지나간 자리는 부스러진다
+        var z = pulse * 1.25 - x / COLS; w = z < -.12 ? .12 : Math.min(1, (z + .12) * 9);
+        if (z > .06 && ((k * 7919 >>> 3) % 61) / 61 < (z - .06) * 7) a = 0;
+      }
+      var R = P[0] * m, C = P[1] * m, L = P[2] * m;
+      if (dead && y < line) { var v = (R * .3 + C * .5 + L * .2) * .75 + 22; R = v; C = v * .95; L = v * 1.08; }
+      d[o] = R + (255 - R) * w; d[o + 1] = C + (250 - C) * w; d[o + 2] = L + (225 - L) * w; d[o + 3] = a;
     }
     sc.putImageData(img, 0, 0);
   }
+  function plug(x, y, w, h) { // 코르크 마개
+    c.fillStyle = '#8f5a34'; rr(x, y, w, h, 4); c.fill(); c.fillStyle = '#c98f5b'; rr(x, y, w, h * .6, 4); c.fill();
+    c.fillStyle = 'rgba(90,45,25,.4)'; for (var i = 0; i < 9; i++) c.fillRect(x + w * ((i * 37 + 9) % 94) / 100, y + 2 + (i * 5) % (h - 5), 4, 2);
+  }
+  function rim(y) { // 병 양쪽 끝의 놋쇠 테
+    c.fillStyle = '#9a5f2c'; rr(J.x - 11, y, J.w + 22, 11, 5); c.fill(); c.fillStyle = '#eab765'; rr(J.x - 11, y, J.w + 22, 7, 4); c.fill();
+    c.fillStyle = 'rgba(255,248,220,.75)'; rr(J.x + J.w * .06, y + 1.5, J.w * .3, 2, 1); c.fill();
+  }
   function draw() {
-    var i, g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#23405a'); g.addColorStop(1, '#16283a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var i, q; c.imageSmoothingEnabled = true; c.drawImage(bg, 0, 0, W, H);
+    var sea = T.sill * .66; // 물비늘
+    for (i = 0; i < 16; i++) { var wy = sea + 5 + i * i * .9; if (wy > T.sill - 2) break; var wl = 10 + ((i * 53) % 30) + 10 * Math.sin(clock * 1.3 + i * 2); c.fillStyle = 'rgba(255,214,160,' + (.5 - i * .022) + ')'; c.fillRect(W * .7 - wl + ((i * 29) % 40 - 20) * (i / 8) + 5 * Math.sin(clock + i), wy, wl * 2, 2); }
+    if (glow) { c.fillStyle = 'rgba(255,214,150,' + glow * .16 + ')'; c.fillRect(0, 0, W, T.sill); }
     // 점수
-    text(String(Math.round(shown)), 16, 30, 30, '#fff');
-    var b = G.best('sandjar'); if (b) text('최고 ' + b, W - 16, 24, 14, 'rgba(255,255,255,.75)', 'right');
-    text('없앤 횟수 ' + sim.clears, W - 16, b ? 43 : 30, 14, 'rgba(255,255,255,.75)', 'right');
-    // 받침
-    c.fillStyle = '#9b6a3f'; rr(J.x - 14, J.y + J.h + 6, J.w + 28, 14, 7); c.fill();
-    c.fillStyle = '#c08a57'; rr(J.x - 14, J.y + J.h + 6, J.w + 28, 6, 3); c.fill();
-    // 병과 모래
-    var e = turn < .5 ? 2 * turn * turn : 1 - 2 * (1 - turn) * (1 - turn), z = 1 - .3 * Math.sin(Math.PI * e);
-    c.save(); c.translate(J.x + J.w / 2, J.y + J.h / 2); c.rotate(Math.PI * e); c.scale(z, z); c.translate(-J.x - J.w / 2, -J.y - J.h / 2);
-    c.fillStyle = 'rgba(196,226,240,.13)'; rr(J.x - 6, J.y - 6, J.w + 12, J.h + 12, 12); c.fill();
+    text(String(Math.round(shown)), 16, 26, 32 + 4 * glow, '#fff'); var b = G.best('sandjar');
+    text((b ? '최고 ' + b + ' · ' : '') + sim.clears + '번 없앰', 17, 51, 14, 'rgba(255,240,226,.88)');
+    // 무늬 단추
+    q = patBtn(); c.fillStyle = pat ? '#ffe3a8' : 'rgba(30,18,58,.45)'; rr(q.x + 6, q.y + 6, 40, 40, 12); c.fill();
+    c.save(); rr(q.x + 15, q.y + 15, 22, 22, 6); c.lineWidth = 2; c.strokeStyle = pat ? '#6d3f2c' : '#fff'; c.stroke(); c.clip(); c.beginPath(); for (i = -20; i < 24; i += 7) { c.moveTo(q.x + 15 + i, q.y + 37); c.lineTo(q.x + 37 + i, q.y + 15); } c.stroke(); c.restore();
+    // 병
+    var e = turn < .5 ? 2 * turn * turn : 1 - 2 * (1 - turn) * (1 - turn), z = turn ? Math.min(1, (W - 8) / ((J.h + 46) * Math.sin(Math.PI * e) + (J.w + 22) * Math.abs(Math.cos(Math.PI * e)))) : 1, jx = calm ? 0 : Math.sin(clock * 70) * jolt * jolt * 4;
+    c.save(); c.translate(J.x + J.w / 2 + jx, J.y + J.h / 2 - lift * 10); c.rotate(Math.PI * e); c.scale(z, z); c.translate(-J.x - J.w / 2, -J.y - J.h / 2);
+    if (cork > 0) plug(J.x + J.w * .06, J.y + J.h + 6 + (1 - cork) * 16, J.w * .88, 16);
+    c.fillStyle = 'rgba(28,20,58,.7)'; c.fillRect(J.x - 5, J.y - 3, J.w + 10, J.h + 6);
+    if (heat) { q = c.createLinearGradient(0, J.y, 0, J.y + J.h * .5); q.addColorStop(0, 'rgba(255,70,70,' + heat * (.42 + (dead ? 0 : .14 * Math.sin(clock * 9))) + ')'); q.addColorStop(1, 'rgba(255,70,70,0)'); c.fillStyle = q; c.fillRect(J.x - 5, J.y, J.w + 10, J.h * .5); }
     paintSand(); c.imageSmoothingEnabled = false; c.drawImage(sand, J.x, J.y, J.w, J.h);
     c.save(); c.beginPath(); c.rect(J.x, J.y, J.w, J.h); c.clip();
     sim.falls.forEach(function (p) { piece(p, J.x + p.x * u, J.y + p.y * u, B * u); }); c.restore();
-    c.strokeStyle = 'rgba(222,241,250,.75)'; c.lineWidth = 5; rr(J.x - 3.5, J.y - 3.5, J.w + 7, J.h + 7, 10); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.16)'; rr(J.x + J.w * .05, J.y + J.h * .06, J.w * .035, J.h * .88, 4); c.fill();
-    c.restore();
+    c.fillStyle = glass; c.fillRect(J.x, J.y, J.w, J.h);
+    c.fillStyle = 'rgba(226,240,255,.62)'; c.fillRect(J.x - 5, J.y - 3, 4, J.h + 6); c.fillRect(J.x + J.w + 1, J.y - 3, 4, J.h + 6);
+    rim(J.y - 12); rim(J.y + J.h + 1);
     if (!turn) {
-      var hot = alarm ? .6 + .4 * Math.sin(clock * 12) : .55;
-      c.strokeStyle = 'rgba(255,104,92,' + hot + ')'; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(J.x, J.y + LINE * u); c.lineTo(J.x + J.w, J.y + LINE * u); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = alarm ? 'rgba(255,190,170,' + (.7 + .3 * Math.sin(clock * 12)) + ')' : 'rgba(255,128,116,.85)'; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.moveTo(J.x, J.y + LINE * u); c.lineTo(J.x + J.w, J.y + LINE * u); c.stroke(); c.setLineDash([]);
     }
+    c.restore();
     tray();
     if (drag && drag.on && sim.tray[drag.i]) {
-      var p = sim.tray[drag.i], a = aim(), bw = B * u, ph = p.m.length * bw, pw = p.m[0].length * bw;
+      var p = sim.tray[drag.i], a = aim(), bw = B * u, ph = p.m.length * bw, pw = p.m[0].length * bw, gx = J.x + a.x * u;
       if (drag.y > T.y + 8) piece(p, drag.x - pw / 2, drag.y - 58 - ph, bw);
       else if (a.ok) {
-        var ly = sim.land(p.m, a.x, a.y);
-        c.globalAlpha = .13; c.fillStyle = '#fff'; c.fillRect(J.x + a.x * u, J.y + a.y * u, pw, (ly - a.y) * u + ph);
-        c.globalAlpha = .4; piece(p, J.x + a.x * u, J.y + ly * u, bw); c.globalAlpha = 1;
-        piece(p, J.x + a.x * u, J.y + a.y * u, bw);
+        var ly = sim.land(p.m, a.x, a.y), y0 = J.y + a.y * u + ph * .5, y1 = J.y + ly * u + ph;
+        q = c.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, 'rgba(255,240,214,.05)'); q.addColorStop(1, 'rgba(255,240,214,.22)'); c.fillStyle = q; c.fillRect(gx, y0, pw, y1 - y0);
+        c.globalAlpha = .45; piece(p, gx, J.y + ly * u, bw); c.globalAlpha = 1;
+        var s = .62 + .38 * drag.k; piece(p, gx + pw * (1 - s) / 2, J.y + a.y * u + ph * (1 - s), bw * s);
       } else { c.globalAlpha = .45; piece(p, drag.x - pw / 2, drag.y - 58 - ph, bw); c.globalAlpha = 1; }
     }
-    for (i = 0; i < parts.length; i++) { var q = parts[i]; c.globalAlpha = Math.min(1, q.t * 2.5); c.fillStyle = css(q.c || 1, 6); c.fillRect(q.x, q.y, 3, 3); } c.globalAlpha = 1;
+    for (i = 0; i < parts.length; i++) {
+      q = parts[i]; c.globalAlpha = Math.min(1, q.t * 4);
+      if (q.cork) { c.save(); c.translate(q.x, q.y); c.rotate(q.r); plug(-J.w * .3, -8, J.w * .6, 16); c.restore(); } else { c.fillStyle = css(q.c, i % 3 ? 5 : 7); c.fillRect(q.x, q.y, q.s, q.s); }
+    }
+    motes.forEach(function (o) { if (o.t < 0) return; var t = o.t * o.t * (3 - 2 * o.t), v = Math.sin(Math.PI * t); c.globalAlpha = 1; c.fillStyle = css(o.c, 7); c.beginPath(); c.arc(o.x + (o.X - o.x) * t + o.b * v, o.y + (o.Y - o.y) * t - 40 * v, 4.5 - 1.5 * t, 0, 7); c.fill(); c.fillStyle = 'rgba(255,250,230,.9)'; c.beginPath(); c.arc(o.x + (o.X - o.x) * t + o.b * v, o.y + (o.Y - o.y) * t - 40 * v, 2, 0, 7); c.fill(); });
+    c.globalAlpha = 1;
     pops.forEach(function (o) {
-      c.globalAlpha = Math.min(1, (1.1 - o.t) * 3); c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(16,30,44,.75)'; var y = o.y - o.t * 34;
-      text(o.s, o.x, y, 34, '#fff', 'center'); c.strokeText(o.s, o.x, y); c.fillText(o.s, o.x, y);
-      if (o.m) { text(o.m, o.x, y - 34, 24, '#ffd75e', 'center'); c.strokeText(o.m, o.x, y - 34); c.fillText(o.m, o.x, y - 34); }
-      c.globalAlpha = 1;
+      var k = o.t < .12 ? .6 + o.t / .12 * .55 : Math.max(1, 1.15 - (o.t - .12) * 1.5), y = o.y - o.t * 30, s = 36 * o.big * k; c.globalAlpha = Math.min(1, (1.2 - o.t) * 4);
+      bold(o.s, o.x, y, s, '#fff'); if (o.m) bold(o.m, o.x, y - s * .95, s * .72, '#ffd75e'); c.globalAlpha = 1;
     });
-    if (msg) { c.globalAlpha = Math.min(1, msg.t * 3); text('', 0, 0, 16, '#fff'); var mw = c.measureText(msg.s).width + 32, my = J.y + LINE * u + 34; c.fillStyle = 'rgba(12,24,36,.88)'; rr(W / 2 - mw / 2, my - 19, mw, 38, 19); c.fill(); text(msg.s, W / 2, my, 16, '#fff', 'center'); c.globalAlpha = 1; }
+    if (msg) { c.globalAlpha = Math.min(1, msg.t * 3); font(16); var mw = c.measureText(msg.s).width + 32, my = J.y + LINE * u * .5; c.fillStyle = 'rgba(36,22,62,.94)'; rr(W / 2 - mw / 2, my - 19, mw, 38, 19); c.fill(); text(msg.s, W / 2, my, 16, '#fff', 'center'); c.globalAlpha = 1; }
   }
+  function dish(r, col) { c.fillStyle = 'rgba(255,214,160,.35)'; rr(r.x + 3, r.y + 2, r.w - 6, r.h, 14); c.fill(); c.fillStyle = col; rr(r.x + 3, r.y, r.w - 6, r.h, 14); c.fill(); }
   function tray() {
     for (var i = 0; i < 3; i++) {
-      var r = slot(i), p = sim.tray[i]; c.fillStyle = 'rgba(255,255,255,.08)'; rr(r.x + 3, r.y, r.w - 6, r.h, 14); c.fill();
+      var r = slot(i), p = sim.tray[i]; dish(r, '#4a2730'); c.save(); c.clip(); c.fillStyle = 'rgba(20,6,16,.35)'; c.fillRect(r.x, r.y, r.w, 8); c.restore();
       if (!p || (drag && drag.on && drag.i === i)) continue;
-      var b = Math.min(B * u * .62, (r.w - 20) / 3), k = 1 - deal * .6;
+      var b = Math.min(B * u * .62, (r.w - 20) / Math.max(3, p.m[0].length), (r.h - 16) / Math.max(3, p.m.length)), t = Math.max(0, Math.min(1, (1 - deal) * 1.8 - i * .4)), k = t < 1 ? 1 - Math.pow(1 - t, 2) * (1 - 2.2 * t) : 1; // 하나씩 통통 튀며 채워짐
+      if (t <= 0) continue; if (drag && drag.i === i) k *= 1.08;
       c.save(); c.translate(r.x + r.w / 2, r.y + r.h / 2); c.rotate(-Math.PI / 2 * back[i]); c.scale(k, k); piece(p, -p.m[0].length * b / 2, -p.m.length * b / 2, b); c.restore();
     }
-    var f = flipBtn(), on = sim.flips > 0, cx = f.x + f.w / 2, cy = f.y + f.h * .4, s = Math.min(17, f.h * .15);
-    c.fillStyle = on ? (alarm ? 'hsl(8,85%,' + (56 + 8 * Math.sin(clock * 12)) + '%)' : '#e8894a') : 'rgba(255,255,255,.12)'; rr(f.x + 3, f.y, f.w - 6, f.h, 14); c.fill();
-    c.save(); c.translate(cx, cy); c.rotate(turn ? Math.PI * turn : 0); c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.5)';
-    c.fillRect(-s, -s * 1.35, s * 2, s * .3); c.fillRect(-s, s * 1.05, s * 2, s * .3);
-    c.beginPath(); c.moveTo(-s * .8, -s); c.lineTo(s * .8, -s); c.lineTo(s * .1, 0); c.lineTo(s * .8, s); c.lineTo(-s * .8, s); c.lineTo(-s * .1, 0); c.closePath(); c.fill(); c.restore();
-    text(on ? '뒤집기 ' + sim.flips : '뒤집기', cx, f.y + f.h * .72, 14, on ? '#fff' : 'rgba(255,255,255,.6)', 'center');
-    for (i = 0; i < FLIP_EVERY; i++) { c.fillStyle = sim.flips >= FLIP_MAX || i < sim.charge ? '#ffe08a' : 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(cx + (i - 1.5) * 11, f.y + f.h * .88, 3.5, 0, 7); c.fill(); }
+    var f = flipBtn(), on = sim.flips > 0, cx = f.x + f.w / 2, cy = f.y + f.h * .37, s = Math.min(19, f.h * .155) * (1 + .18 * bump), full = on ? 1 : sim.charge / FLIP_EVERY;
+    if (on) { c.fillStyle = '#a04f22'; rr(f.x + 3, f.y + 4, f.w - 6, f.h, 14); c.fill(); c.fillStyle = alarm ? 'hsl(4,84%,' + (58 + 8 * Math.sin(clock * 12)) + '%)' : '#ec8b45'; rr(f.x + 3, f.y, f.w - 6, f.h, 14); c.fill(); c.fillStyle = 'rgba(255,236,200,.35)'; rr(f.x + 9, f.y + 4, f.w - 18, 4, 2); c.fill(); }
+    else dish(f, '#5c3535');
+    // 모래시계: 없앨 때마다 아래 칸에 모래가 찬다
+    c.save(); c.translate(cx, cy); c.rotate(turn ? Math.PI * turn : 0); c.globalAlpha = on ? 1 : .75;
+    c.fillStyle = 'rgba(40,16,30,.45)'; c.beginPath(); c.moveTo(-s * .8, -s); c.lineTo(s * .8, -s); c.lineTo(s * .12, 0); c.lineTo(s * .8, s); c.lineTo(-s * .8, s); c.lineTo(-s * .12, 0); c.closePath(); c.fill();
+    c.save(); c.clip(); c.fillStyle = '#ffe08a'; c.fillRect(-s, s - s * .82 * full, s * 2, s); if (sim.flips > 1) c.fillRect(-s, -s * .7, s * 2, s * .7); c.restore();
+    c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke(); c.fillStyle = '#fff'; c.fillRect(-s, -s * 1.28, s * 2, s * .28); c.fillRect(-s, s, s * 2, s * .28); c.restore();
+    text(on ? '뒤집기 ' + sim.flips : '뒤집기', cx, f.y + f.h * .71, 15, on ? '#fff' : 'rgba(255,240,226,.75)', 'center');
+    for (i = 0; i < FLIP_EVERY; i++) { c.fillStyle = sim.flips >= FLIP_MAX || i < sim.charge ? '#ffe08a' : 'rgba(40,12,20,.4)'; c.beginPath(); c.arc(cx + (i - 1.5) * 12, f.y + f.h * .88, 4, 0, 7); c.fill(); }
   }
   window.addEventListener('resize', resize);
   resize(); last = performance.now(); requestAnimationFrame(loop);
