@@ -22,16 +22,18 @@
   var muteBtn = document.getElementById('gmute');
   function paintMute() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
   paintMute();
+  // 광고·백그라운드·무음 모드 동안 잠시 조용히 (이용자의 소리 설정은 그대로)
+  var hush = false; G.hush = function (on) { hush = !!on; if (ctx) { if (hush) ctx.suspend(); else ctx.resume(); } };
   if (muteBtn) muteBtn.addEventListener('click', function () {
     muted = !muted; store.set('ttg_mute', muted ? '1' : '0'); paintMute();
   });
   function ac() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !hush) ctx.resume();
     return ctx;
   }
   function tone(freq, dur, type, vol, slide) {
-    if (muted) return; var a = ac(); if (!a) return;
+    if (muted || hush) return; var a = ac(); if (!a) return;
     var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
     o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
@@ -44,7 +46,7 @@
   };
   var nbuf = null;
   G.noise = function (dur, vol, filter, freq, slide) { // 바스락·지글 같은 잡음 계열
-    if (muted) return; var a = ac(); if (!a) return;
+    if (muted || hush) return; var a = ac(); if (!a) return;
     if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate, a.sampleRate); var d = nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
     s.buffer = nbuf; s.loop = true; f.type = filter || 'bandpass'; f.frequency.setValueAtTime(freq || 1500, t);
