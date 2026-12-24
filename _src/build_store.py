@@ -3,7 +3,7 @@
 import re, sys, shutil
 from pathlib import Path
 R = Path(__file__).parent; slug = sys.argv[1]
-src = next(f for f in (R/'src/games').glob('*.html') if f'slug: {slug}\n' in f.read_text('utf-8'))
+src = next(f for f in [*(R/'store').glob('*.html'), *(R/'src/games').glob('*.html')] if f'slug: {slug}\n' in f.read_text('utf-8'))
 head, rest = src.read_text('utf-8').split('\n---\n', 1)
 m = dict(l.split(': ', 1) for l in head.splitlines() if ': ' in l)
 body, tail = rest.split('<!--info-->', 1); script = tail.split('<!--script-->', 1)[1]
