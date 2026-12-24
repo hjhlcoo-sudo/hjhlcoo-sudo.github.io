@@ -18,8 +18,8 @@
 <meta name="theme-color" content="#14161c">
 <meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/style.css?v=202612241035">
-<link rel="stylesheet" href="../../assets/game.css?v=202612241035">
+<link rel="stylesheet" href="../../assets/style.css?v=202612241523">
+<link rel="stylesheet" href="../../assets/game.css?v=202612241523">
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "딱계산", "item": "https://hjhlcoo-sudo.github.io/"}, {"@type": "ListItem", "position": 2, "name": "미니게임", "item": "https://hjhlcoo-sudo.github.io/games/"}, {"@type": "ListItem", "position": 3, "name": "붕어빵 포장마차", "item": "https://hjhlcoo-sudo.github.io/games/fish-bread/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "붕어빵 포장마차", "url": "https://hjhlcoo-sudo.github.io/games/fish-bread/", "description": "꽉 찬 붕어빵 틀에서 붕어빵을 머리 방향으로 쏙쏙 빼서 손님이 주문한 맛을 3개씩 담아 주는 퍼즐 게임. 설치 없이 폰·PC에서 한 손가락으로 바로 즐기세요.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "깨는 요령이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "오른쪽에 줄 선 손님의 맛을 먼저 보세요. 곧 올 손님의 맛은 쟁반에 미리 올려도 괜찮지만, 한참 뒤 손님의 맛은 되도록 남겨 두는 게 좋아요."}}, {"@type": "Question", "name": "동전은 어디에 쓰나요?", "acceptedAnswer": {"@type": "Answer", "text": "단계를 깨거나 오늘의 도전에 성공하면 동전을 받아요. 동전으로 처마·전구·소품을 사서 포장마차를 꾸미거나 도구를 살 수 있어요. 게임 안에서만 쓰는 동전이라 실제 돈은 들지 않습니다."}}, {"@type": "Question", "name": "깰 수 없는 단계도 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 모든 단계는 정답 순서를 먼저 정한 뒤 만들어서 반드시 깰 수 있습니다. 막히면 위쪽의 ↺ 버튼으로 같은 단계를 다시 시작하세요."}}]}</script>
 </head>
@@ -107,7 +107,7 @@
   <p><a href="../../about/">소개</a><a href="../../contact/">문의하기</a><a href="../../privacy/">개인정보처리방침</a></p>
   <p>회원가입 없이 무료로 즐기는 브라우저 미니게임 · 기록은 내 기기에만 저장됩니다 · © 2026 딱계산</p>
 </div></footer>
-<script src="../../assets/game.js?v=202612241035"></script>
+<script src="../../assets/game.js?v=202612241523"></script>
 <script>
 (function () {
   'use strict';
@@ -472,8 +472,9 @@
       if (gift >= 0) h += '<br>선물: <b>' + TOOL[gift].n + '</b> 1개';
       if (r1 > r0) h += '<br>가게 등급 상승! <b>' + RANK[r1][1] + '</b>';
       h += '</p><div class="top"><span class="coin">+' + coin + '</span><span class="coin">모은 동전 ' + sv.coin + '</span></div>';
+      dbl = coin; if (window.GAME_ADS && coin > 0) h += '<button class="sub" data-a="ad2">📺 광고 보고 동전 +' + coin + ' 더 받기</button>';
       h += isDay ? '<button class="go" data-a="home">가게로 돌아가기</button>' : '<button class="go" data-a="next">' + (was2 + 1) + '단계 열기</button>';
-      h += '<div class="row"><button class="sub" data-a="again">다시 하기</button><button class="sub" data-a="share">자랑하기</button>' + (isDay ? '' : '<button class="sub" data-a="home">가게</button>') + '</div>';
+      h += '<div class="row"><button class="sub" data-a="again">다시 하기</button>' + (window.IN_STORE ? '' : '<button class="sub" data-a="share">자랑하기</button>') + (isDay ? '' : '<button class="sub" data-a="home">가게</button>') + '</div>';
       shareTxt = isDay ? '붕어빵 포장마차 오늘의 도전 ' + '★★★'.slice(0, n) + ' 성공! ' + sv.streak + '일 연속이에요' : '붕어빵 포장마차 ' + was2 + '단계 완판! 너는 몇 단계까지?';
       panel(h); for (i = 0; i < n; i++) G.tone(PENTA[2 + i * 2], .2, 'triangle', .12, 0, .2 + i * .18);
     }, 900);
@@ -483,7 +484,7 @@
   }
 
   /* ---------- 화면(가게·단계·꾸미기·결과) ---------- */
-  var fp = document.getElementById('fp'), fpb = document.getElementById('fpb'), openAt = 0, page = 0, shareTxt = '';
+  var fp = document.getElementById('fp'), fpb = document.getElementById('fpb'), openAt = 0, page = 0, shareTxt = '', dbl = 0, contI = 0;
   function panel(h) { fpb.innerHTML = h; fp.classList.add('on'); openAt = performance.now(); fpb.style.animation = 'none'; void fpb.offsetWidth; fpb.style.animation = ''; }
   function shut() { fp.classList.remove('on'); }
   function isUp() { return fp.classList.contains('on'); }
@@ -532,6 +533,15 @@
       return;
     }
     G.sfx('tap');
+    if (a === 'ad2' || a === 'adgo') { // 끝까지 봤을 때만 지급
+      if (!window.GAME_ADS || b.dataset.busy) return; b.dataset.busy = '1';
+      window.GAME_ADS.rewarded(function (got, why) {
+        if (!got) { delete b.dataset.busy; b.textContent = why ? '지금은 광고가 없어요. 잠시 뒤 다시 눌러 주세요' : '광고를 끝까지 봐야 받을 수 있어요'; return; }
+        if (!b.isConnected) { if (a === 'ad2') { sv.coin += dbl; } else sv.tool[contI]++; save(); return; }
+        if (a === 'ad2') { sv.coin += dbl; save(); b.disabled = true; b.textContent = '동전 +' + dbl + ' 받았어요!'; G.sfx('win'); }
+        else { sv.tool[contI]++; save(); shut(); goOn(); }
+      }); return;
+    }
     if (a === 'home') home(); else if (a === 'shop') shop(); else if (a === 'pick') { page = (top - 1) / 20 | 0; pick(); }
     else if (a === 'prev') { page--; pick(); } else if (a === 'more') { page++; pick(); }
     else { shut();
@@ -547,9 +557,10 @@
     losing = 0; G.sfx('over');
     var full = st.tray.length >= cap, i = full && cap < CAP + 2 ? 1 : 2, ok = canPay(i);
     // 집게로도 풀 수 없는 상황이면 이어하기를 권하지 않음
-    if (i === 2 && full && !cells.some(function (q) { return q && wanted(q.f); })) ok = false;
+    var fix = !(i === 2 && full && !cells.some(function (q) { return q && wanted(q.f); })); if (!fix) ok = false; contI = i;
     panel('<h3>' + (full ? '쟁반이 꽉 찼어요' : '꺼낼 붕어빵이 없어요') + '</h3><p>남은 손님 <b>' + (st.total - st.done) + '</b>명<br>' + (full ? '줄 선 손님의 맛을 먼저 확인해 보세요' : '언 붕어빵은 다른 걸 빼야 녹아요') + '</p>' +
       (ok ? '<button class="go" data-a="go">' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기 (' + (sv.tool[i] > 0 ? sv.tool[i] + '개 있음' : '동전 ' + TOOL[i].p) + ')</button>' : '') +
+      (fix && window.GAME_ADS ? '<button class="' + (ok ? 'sub' : 'go') + '" data-a="adgo">📺 광고 보고 ' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기</button>' : '') +
       '<div class="row"><button class="' + (ok ? 'sub' : 'go') + '" data-a="again">처음부터 다시</button>' + (ok ? '<button class="sub" data-a="home">가게</button>' : '') + '</div>' + (ok ? '' : '<button class="sub" data-a="home">가게로 돌아가기</button>'));
   }
 
@@ -859,6 +870,10 @@
     if (hitI >= 0) tapCell(hitI);
   });
   function pause() { playing = false; panel('<h3>잠깐 쉬는 중</h3><p>나가면 이 판은 처음부터 다시 해요</p><button class="go" data-a="play">계속하기</button><div class="row"><button class="sub" data-a="again">다시 하기</button><button class="sub" data-a="home">가게로</button></div>'); }
+  window.GAME_BACK = function () { // 뒤로가기: 게임 중 → 잠깐 쉬기, 다른 화면 → 가게, 가게 → 나가기
+    if (!isUp()) { if (playing) pause(); return true; }
+    if (fpb.querySelector('[data-a="top"]')) return false; home(); return true;
+  };
   window.addEventListener('resize', layout);
   layout(); begin(); playing = false; last = performance.now(); requestAnimationFrame(loop);
   home();
