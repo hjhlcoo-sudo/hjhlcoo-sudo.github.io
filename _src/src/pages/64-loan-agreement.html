@@ -1,0 +1,256 @@
+order: 64
+path: /loan-agreement/
+kind: form
+icon: 🤝
+tile: 차용증 양식
+tagline: 금액 한글 자동, 가족 간 차용 점검
+title: 차용증 양식 무료 — 칸만 채우면 완성·인쇄·PDF 저장 (가족 간 차용증 이자율 4.6% 점검) | 딱계산
+description: 무료 차용증(금전소비대차계약서) 양식. 빌려준 사람, 빌린 사람, 금액, 갚을 날, 이자만 넣으면 차용증이 바로 완성되고 인쇄·PDF 저장할 수 있어요. 금액 한글 표기 자동, 최고이자율 20%와 가족 간 차용 증여세 기준까지 확인해 줘요.
+---
+<style>
+.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:32px 24px;margin-top:16px;font-family:"Batang","Nanum Myeongjo",serif;line-height:1.75;font-size:15px}
+.doc h2{text-align:center;font-size:28px;letter-spacing:16px;margin:0 0 2px;font-family:inherit}
+.doc .sub{text-align:center;font-size:13.5px;margin:0 0 20px;color:#444}
+.doc .amt{border:1.5px solid #222;padding:12px 10px;text-align:center;font-size:17px;font-weight:700;margin:0 0 18px;word-break:keep-all}
+.doc .amt small{display:block;font-size:14px;font-weight:400;margin-top:2px}
+.doc p{margin:0 0 10px}
+.doc ol{padding-left:0;list-style:none;margin:16px 0}
+.doc ol>li{margin-bottom:9px;padding-left:1.6em;text-indent:-1.6em}
+.doc .date{text-align:center;margin:24px 0 16px;font-size:16px}
+.doc .party{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-bottom:14px;font-size:14.5px}
+.doc .party .h{grid-column:1/-1;font-weight:700;font-size:15.5px;margin-top:4px}
+.doc .blank{display:inline-block;min-width:5em;border-bottom:1px solid #999}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
+.chk input{width:18px;height:18px;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--brand)}
+.ok{background:var(--accent);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px}
+.ok p{margin:0 0 6px}.ok p:last-child{margin:0}
+.warn{color:#c0392b;font-weight:600}
+.sect{font-weight:700;font-size:15px;margin:18px 0 8px;padding-top:12px;border-top:1px dashed var(--line)}
+.sect:first-child{margin-top:0;padding-top:0;border-top:0}
+textarea{width:100%;min-height:70px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;box-sizing:border-box}
+@media print{
+  @page{size:A4;margin:16mm 18mm}
+  body{background:#fff}
+  header.site,footer.site,.related,main .wrap>*:not(#doc){display:none!important}
+  main{padding:0}
+  #doc{border:0;padding:0;margin:0;font-size:13.5px;line-height:1.6}
+  #doc h2{font-size:24px}
+  #doc ol>li{margin-bottom:6px}
+  #doc .party{font-size:13px}
+}
+</style>
+<h1>차용증 양식</h1>
+<p class="lead">돈을 빌려주고 받을 때 쓰는 차용증이에요. 칸을 채우면 아래에 바로 완성본이 만들어지고, 금액은 한글로 자동으로 바꿔 적어 줘요. 인쇄하거나 PDF로 저장하세요. 입력한 내용은 어디에도 저장되지 않아요.</p>
+
+<div class="card">
+  <div class="sect">빌려주는 돈</div>
+  <div class="field">
+    <label for="f-amt">빌려주는 금액</label>
+    <input id="f-amt" data-money value="10,000,000">
+    <div class="hint" id="f-amt-kr"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="f-lend">빌려준 날</label><input id="f-lend" type="date"></div>
+    <div class="field"><label>주는 방법</label>
+      <div class="seg" id="how" data-value="bank"><button data-value="bank" class="on">계좌이체</button><button data-value="cash">현금</button></div>
+    </div>
+  </div>
+
+  <div class="sect">갚는 방법</div>
+  <div class="field">
+    <div class="seg" id="repay" data-value="once"><button data-value="once" class="on">한 번에 갚기</button><button data-value="split">매달 나눠 갚기</button></div>
+  </div>
+  <div class="field" id="once-box"><label for="f-due">갚을 날(변제기일)</label><input id="f-due" type="date"></div>
+  <div id="split-box" class="hidden">
+    <div class="row">
+      <div class="field"><label for="f-monthly">매달 갚을 원금</label><input id="f-monthly" data-money value="500,000"></div>
+      <div class="field"><label for="f-payday">매달 갚는 날</label><select id="f-payday"></select></div>
+    </div>
+    <div class="field"><label for="f-first">첫 상환 달</label><input id="f-first" type="month"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="f-rate">이자 (연 %)</label><input id="f-rate" inputmode="decimal" value="0"><div class="hint">이자가 없으면 0</div></div>
+    <div class="field"><label for="f-late">늦으면 지연이자 (연 %)</label><input id="f-late" inputmode="decimal" placeholder="선택"></div>
+  </div>
+  <div class="field"><label for="f-account">갚을 계좌 (선택)</label><input id="f-account" placeholder="○○은행 123-456-789 예금주 홍길동"></div>
+
+  <div class="sect">빌려준 사람 (채권자)</div>
+  <div class="row">
+    <div class="field"><label for="c-name">이름</label><input id="c-name" placeholder="김○○"></div>
+    <div class="field"><label for="c-tel">연락처</label><input id="c-tel" inputmode="tel" placeholder="010-0000-0000"></div>
+  </div>
+  <div class="field"><label for="c-addr">주소</label><input id="c-addr" placeholder="서울시 ○○구 ○○로 00"></div>
+
+  <div class="sect">빌린 사람 (채무자)</div>
+  <div class="row">
+    <div class="field"><label for="d-name">이름</label><input id="d-name" placeholder="이○○"></div>
+    <div class="field"><label for="d-tel">연락처</label><input id="d-tel" inputmode="tel" placeholder="010-0000-0000"></div>
+  </div>
+  <div class="field"><label for="d-addr">주소</label><input id="d-addr" placeholder="경기도 ○○시 ○○로 00"></div>
+
+  <div class="chk" style="margin:10px 0"><label><input type="checkbox" id="g-on"> 연대보증인 넣기</label></div>
+  <div id="g-box" class="hidden">
+    <div class="row">
+      <div class="field"><label for="g-name">보증인 이름</label><input id="g-name"></div>
+      <div class="field"><label for="g-tel">보증인 연락처</label><input id="g-tel" inputmode="tel"></div>
+    </div>
+    <div class="field"><label for="g-addr">보증인 주소</label><input id="g-addr"></div>
+  </div>
+
+  <div class="sect">기타</div>
+  <div class="field"><label for="f-extra">특약사항 (선택)</label><textarea id="f-extra" placeholder="예) 채무자는 매년 1월에 남은 원금을 확인하는 문자를 채권자에게 보낸다."></textarea></div>
+  <div class="field"><label for="f-date">작성일</label><input id="f-date" type="date"></div>
+
+  <div class="ok" id="check"></div>
+  <button class="btn" id="print" style="margin-top:14px">인쇄 / PDF로 저장</button>
+  <div class="hint" style="margin-top:6px;text-align:center">폰에서는 인쇄 화면에서 'PDF로 저장'을 고르세요. 2부를 뽑아 서로 서명하고 1부씩 나눠 가지세요.</div>
+</div>
+
+<div class="doc" id="doc">
+  <h2>차용증</h2>
+  <p class="sub">(금전소비대차계약서)</p>
+  <div class="amt">금 <span id="o-kr"></span> 원정<small>(₩<span id="o-num"></span>)</small></div>
+  <p>채무자 <b id="o-dname"></b>(이하 "채무자")는 채권자 <b id="o-cname"></b>(이하 "채권자")로부터 위 금액을 아래 조건으로 빌리고, 이를 틀림없이 받았음을 확인합니다.</p>
+  <ol id="o-terms"></ol>
+  <p>위 내용을 증명하기 위하여 이 차용증 2부를 작성하여 채권자와 채무자가 각각 서명(날인)하고 1부씩 보관합니다.</p>
+  <p class="date" id="o-date"></p>
+  <div class="party">
+    <div class="h">채권자 (빌려준 사람)</div>
+    <span>성 명</span><span><span id="o-cname2"></span> &nbsp;(서명 또는 인)</span>
+    <span>주 소</span><span id="o-caddr"></span>
+    <span>연락처</span><span id="o-ctel"></span>
+  </div>
+  <div class="party">
+    <div class="h">채무자 (빌린 사람)</div>
+    <span>성 명</span><span><span id="o-dname2"></span> &nbsp;(서명 또는 인)</span>
+    <span>주 소</span><span id="o-daddr"></span>
+    <span>연락처</span><span id="o-dtel"></span>
+  </div>
+  <div class="party hidden" id="o-g">
+    <div class="h">연대보증인</div>
+    <span>성 명</span><span><span id="o-gname"></span> &nbsp;(서명 또는 인)</span>
+    <span>주 소</span><span id="o-gaddr"></span>
+    <span>연락처</span><span id="o-gtel"></span>
+  </div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>차용증, 왜 써야 하나요?</h2>
+<p>돈을 빌려주는 약속은 말로 해도 성립해요. 하지만 나중에 "빌린 게 아니라 받은 거다", "이미 갚았다" 같은 말이 나오면 빌려준 사실과 조건을 증명하기가 어려워요. 차용증은 <b>누가, 누구에게, 얼마를, 언제까지, 어떤 조건으로</b> 빌렸는지 남겨 두는 가장 간단한 증거예요. 친구·가족처럼 가까운 사이일수록 서운해하지 않도록 담담하게 쓰고 나눠 갖는 게 좋아요.</p>
+
+<h2>꼭 들어가야 할 항목</h2>
+<table>
+<tr><th>항목</th><th>쓰는 법</th></tr>
+<tr><td>금액</td><td>숫자와 한글을 함께 적어요. 숫자만 쓰면 0 하나를 덧붙이는 식으로 고치기 쉬워서, 한글로 '금 일천만 원정'처럼 함께 써요. 위 양식은 자동으로 바꿔 줘요.</td></tr>
+<tr><td>당사자</td><td>빌려준 사람(채권자)과 빌린 사람(채무자)의 이름, 주소, 연락처</td></tr>
+<tr><td>빌려준 날·방법</td><td>계좌이체라면 그 이체 기록이 가장 강한 증거가 돼요</td></tr>
+<tr><td>갚을 날·방법</td><td>한 번에 갚을지, 매달 얼마씩 나눠 갚을지</td></tr>
+<tr><td>이자</td><td>있다면 연 몇 %, 언제 주는지. 없다면 '이자 없음'이라고 분명히</td></tr>
+<tr><td>서명</td><td>양쪽 모두 이름을 직접 쓰고 서명하거나 도장을 찍어요</td></tr>
+</table>
+
+<h2>쓸 때 주의할 점</h2>
+<ul>
+<li><b>이자는 연 20%까지:</b> 개인끼리 빌려줄 때도 이자제한법에 따라 최고 이자율은 연 20%예요. 이보다 높게 정하면 넘는 부분은 효력이 없어요. 위 양식에 20%보다 높게 넣으면 알려 줘요.</li>
+<li><b>돈은 계좌로:</b> 현금으로 주면 건넸다는 증거가 약해요. 가능하면 계좌이체로 보내고, 이체 메모에 '차용금'이라고 남겨 두세요. 갚을 때도 계좌로 받는 게 좋아요.</li>
+<li><b>원본 2부:</b> 같은 내용으로 2부를 만들어 각각 서명하고 1부씩 가져요. 사진이나 스캔본도 따로 저장해 두세요.</li>
+<li><b>연대보증인:</b> 보증인을 넣으면 빌린 사람이 못 갚을 때 보증인에게도 갚으라고 할 수 있어요. 보증은 보증인이 직접 서명한 서면이 있어야 효력이 있어요.</li>
+<li><b>큰돈이면 공증:</b> 금액이 크거나 걱정되면 공증사무소에서 공증을 받아 두는 방법도 있어요. 공증 종류에 따라 소송 없이 강제집행까지 할 수 있는 경우가 있어서, 자세한 건 공증사무소나 변호사에게 물어보세요.</li>
+</ul>
+
+<h2>가족 간 차용증과 증여세</h2>
+<p>부모·자녀처럼 가족끼리 돈을 주고받으면 세무서는 일단 <b>증여(그냥 준 돈)</b>가 아닌지 살펴볼 수 있어요. 빌린 돈이라는 걸 보여 주려면 차용증을 쓰고, 정한 날짜에 실제로 이자와 원금을 계좌로 주고받은 기록이 있어야 해요. 차용증만 써 두고 한 번도 갚지 않으면 빌린 돈으로 인정받기 어려워요.</p>
+<p>이자를 아예 안 받거나 낮게 받으면, 세법이 정한 <b>적정 이자율(연 4.6%)</b>로 계산한 이자와의 차이만큼 이익을 본 것으로 봐요. 다만 이 차이가 <b>1년에 1천만 원 미만</b>이면 증여세를 매기지 않아요. 그래서 무이자로 빌리더라도 원금이 약 <b>2억 1,700만 원 이하</b>라면 이자 차이 때문에 증여세가 나오지는 않아요. 위 양식에 금액과 이자율을 넣으면 이 기준으로 대략 확인해 줘요.</p>
+<p class="note">증여세는 빌린 돈의 쓰임, 실제 상환 여부, 다른 증여 내역 등을 함께 보고 판단해요. 금액이 크다면 쓰기 전에 세무사와 상담해 보세요.</p>
+
+<h2>이자를 받으면 세금도 있어요</h2>
+<p>개인끼리 빌려주고 받은 이자는 세법상 '비영업대금의 이익'이라는 이자소득이에요. 일반 예금 이자(14%)보다 높은 <b>25%(지방소득세 별도)</b> 세율이 적용되고, 원칙적으로 이자를 주는 쪽이 떼어서 신고해야 해요. 실제로 어떻게 신고할지는 상황마다 다르니 세무서나 세무사에게 확인하는 게 안전해요. 매달 이자가 얼마인지는 <a href="{{root}}loan-interest/">대출 이자 계산기</a>로 미리 계산해 볼 수 있어요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>손으로 쓰지 않고 인쇄한 차용증도 효력이 있나요?</summary><p>네. 내용을 인쇄해도 양쪽이 직접 서명하거나 도장을 찍었다면 효력이 있어요. 중요한 건 형식보다 서로 합의한 내용과 서명이에요.</p></details>
+<details><summary>도장이 없으면 어떻게 하나요?</summary><p>이름을 직접 쓰고 서명하면 돼요. 인감도장이 꼭 필요한 건 아니에요. 다만 금액이 크면 인감도장을 찍고 인감증명서를 함께 받아 두는 사람도 있어요.</p></details>
+<details><summary>차용증 없이 빌려줬는데 지금이라도 쓸 수 있나요?</summary><p>쓸 수 있어요. 처음 빌려준 날짜를 그대로 적고, 지금 서명하는 날짜는 작성일에 적으면 돼요. 그동안의 이체 기록, 문자, 카톡도 함께 보관하세요.</p></details>
+<details><summary>돈을 안 갚으면 어떻게 하나요?</summary><p>먼저 갚아 달라는 내용을 문자나 내용증명으로 남겨 두세요. 그래도 안 갚으면 법원의 지급명령이나 소송(3천만 원 이하는 소액사건)으로 받을 수 있어요. 개인끼리 빌려준 돈은 보통 갚기로 한 날부터 10년이 지나면 받을 권리가 사라질 수 있으니 너무 오래 미루지 마세요. 정확한 절차는 대한법률구조공단(국번 없이 132)에 물어볼 수 있어요.</p></details>
+<details><summary>이자 없이 빌려줘도 되나요?</summary><p>네. 개인끼리는 무이자로 빌려줘도 돼요. 대신 차용증에 '이자 없음'이라고 분명히 적어 두세요. 가족 간이라면 위의 증여세 기준을 함께 확인하세요.</p></details>
+<details><summary>회사에 낼 서류도 필요해요</summary><p>회사를 그만둘 때 낼 <a href="{{root}}resignation-letter/">사직서 양식</a>, 사람을 고용할 때 쓸 <a href="{{root}}employment-contract/">근로계약서 양식</a>도 있어요.</p></details>
+<p class="note">이 양식은 일반적인 개인 간 금전 대여를 위한 참고용 서식이에요. 법률 자문이 아니며, 금액이 크거나 조건이 복잡하면 변호사나 법률구조공단 상담을 받아 보세요.</p>
+</div>
+<!--script-->
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function fmt(s){ if(!s) return '      년    월    일'; var p=s.split('-'); return p[0]+'년 '+(+p[1])+'월 '+(+p[2])+'일'; }
+  function ym(s){ if(!s) return '    년    월'; var p=s.split('-'); return p[0]+'년 '+(+p[1])+'월'; }
+  function addMonths(s,n){ var p=s.split('-'), y=+p[0], m=+p[1]-1+n; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+'-'+(m<9?'0':'')+(m+1); }
+  function blank(v){ return v ? esc(v) : '<span class="blank"></span>'; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function pct(v){ return (Math.round(v*1000)/1000)+'%'; }
+  function rateVal(el){ var v=parseFloat(String(el.value).replace(/[^0-9.]/g,'')); return isNaN(v)?null:v; }
+
+  var sel=$('f-payday'); for(var i=1;i<=31;i++){ var o=document.createElement('option'); o.textContent=i; o.value=i; if(i===25) o.selected=true; sel.appendChild(o); }
+  var today=todayStr();
+  $('f-date').value=today; $('f-lend').value=today;
+  var y1=new Date(); y1.setFullYear(y1.getFullYear()+1);
+  $('f-due').value=y1.getFullYear()+today.slice(4);
+  $('f-first').value=addMonths(today.slice(0,7),1);
+
+  function render(){
+    var t=function(id,v){$(id).textContent=v;};
+    var P=num($('f-amt')), r=rateVal($('f-rate'))||0, late=rateVal($('f-late'));
+    var split=$('repay').dataset.value==='split', monthly=num($('f-monthly')), payday=$('f-payday').value;
+    $('once-box').classList.toggle('hidden',split); $('split-box').classList.toggle('hidden',!split);
+    var gOn=$('g-on').checked; $('g-box').classList.toggle('hidden',!gOn); $('o-g').classList.toggle('hidden',!gOn);
+    var c=Calc.loanAgreementCheck({principal:P,rate:r,monthly:split?monthly:0});
+
+    t('o-kr', P?Calc.koreanAmount(P):''); t('o-num', P?P.toLocaleString('ko-KR'):'');
+    var cn=$('c-name').value, dn=$('d-name').value;
+    $('o-cname').textContent=cn||'○○○'; $('o-dname').textContent=dn||'○○○';
+    t('o-cname2',cn); t('o-dname2',dn); t('o-caddr',$('c-addr').value); t('o-daddr',$('d-addr').value);
+    t('o-ctel',$('c-tel').value); t('o-dtel',$('d-tel').value);
+    t('o-gname',$('g-name').value); t('o-gaddr',$('g-addr').value); t('o-gtel',$('g-tel').value);
+    t('o-date', fmt($('f-date').value));
+
+    var acct=$('f-account').value, terms=[], n=0;
+    var L=function(title,body){ n++; terms.push('<li><b>제'+n+'조('+title+')</b> '+body+'</li>'); };
+    L('빌린 금액', '채무자는 '+fmt($('f-lend').value)+'에 채권자로부터 금 '+blank(P?Calc.koreanAmount(P)+' 원정(₩'+P.toLocaleString('ko-KR')+')':'')+'을 '+($('how').dataset.value==='bank'?'계좌이체로':'현금으로')+' 빌렸습니다.');
+    if(split){
+      var last = c.installments && $('f-first').value ? addMonths($('f-first').value, c.installments-1) : '';
+      var lastAmt = c.installments ? P - monthly*(c.installments-1) : 0;
+      L('갚는 날과 방법', '채무자는 '+ym($('f-first').value)+'부터 매월 '+payday+'일에 원금 '+blank(monthly?monthly.toLocaleString('ko-KR')+'원':'')+'씩 나누어 갚으며'+(c.installments>1?', '+ym(last)+' '+payday+'일까지 모두 '+c.installments+'회에 걸쳐 전액을 갚습니다'+(lastAmt!==monthly?'(마지막 회는 '+lastAmt.toLocaleString('ko-KR')+'원)':''):', 전액을 갚습니다')+'.');
+    } else {
+      L('갚는 날', '채무자는 '+fmt($('f-due').value)+'까지 빌린 금액 전부를 채권자에게 갚습니다.');
+    }
+    if(r>0) L('이자', '이자는 연 '+pct(r)+'로 하며, 채무자는 매월 '+payday+'일에 그달 치 이자를 채권자에게 줍니다.'+(split?' 이자는 갚고 남은 원금을 기준으로 계산합니다.':''));
+    else L('이자', '이자는 없는 것으로 합니다.');
+    L('갚는 곳', acct ? '채무자는 원금과 이자를 채권자 명의 계좌('+esc(acct)+')로 보내 갚습니다.' : '채무자는 원금과 이자를 채권자가 지정하는 계좌로 보내 갚습니다.');
+    if(late!==null && late>0) L('지연이자', '채무자가 갚을 날을 넘기면, 넘긴 날부터 다 갚는 날까지 갚지 않은 금액에 대해 연 '+pct(late)+'의 지연이자를 더해 줍니다.');
+    L('기한 전 상환 청구', '채무자가 '+(r>0||split?'이자나 분할금을 2회 이상 늦게 주거나, ':'')+'파산·회생 신청을 하거나 다른 채권자에게 재산을 압류당하면, 채권자는 갚을 날 전이라도 남은 금액 전부를 한꺼번에 갚으라고 요구할 수 있습니다.');
+    if(gOn) L('연대보증', '연대보증인 '+blank($('g-name').value)+'은(는) 이 차용증에 따른 채무자의 모든 채무를 채무자와 연대하여 갚을 것을 약속합니다.');
+    var ex=$('f-extra').value.trim();
+    if(ex) L('특약', esc(ex).replace(/\n/g,'<br>'));
+    L('분쟁 해결', '이 차용증과 관련해 다툼이 생기면 서로 성실히 협의하고, 협의가 안 되면 법원의 판단에 따릅니다.');
+    $('o-terms').innerHTML=terms.join('');
+
+    // 점검
+    var msg=[];
+    if(P){
+      if(c.overMax) msg.push('<p class="warn">⚠️ 이자가 연 20%를 넘어요. 이자제한법상 20%를 넘는 이자는 효력이 없어요.</p>');
+      if(r>0) msg.push('<p>이자는 1년에 약 <b>'+won(c.interestYear)+'</b>, 한 달에 약 <b>'+won(c.interestMonth)+'</b>이에요'+(split?' (처음 원금 기준)':'')+'.</p>');
+      if(split && monthly) msg.push('<p>매달 '+won(monthly)+'씩 갚으면 <b>'+c.installments+'회</b>에 다 갚아요.</p>');
+      if(r<4.6){
+        if(c.giftRisk) msg.push('<p class="warn">⚠️ 가족 간 거래라면: 적정 이자(연 4.6%)와의 차이가 1년에 '+won(c.giftGap)+'이에요. 1천만 원 이상이라 증여세 대상이 될 수 있어요. 세무사와 상담해 보세요.</p>');
+        else msg.push('<p>가족 간 거래라도 적정 이자(연 4.6%)와의 차이가 1년에 '+won(c.giftGap)+'이에요. 1천만 원 미만이라 이자 차이에 대한 증여세는 없어요. 단, 실제로 갚은 기록이 있어야 해요.</p>');
+      }
+    } else msg.push('<p>빌려주는 금액을 넣어 주세요.</p>');
+    $('check').innerHTML=msg.join('');
+  }
+  ['how','repay'].forEach(function(id){ $(id).addEventListener('change',render); });
+  document.querySelectorAll('.card input, .card select, .card textarea').forEach(function(el){ el.addEventListener('input',render); el.addEventListener('change',render); });
+  $('print').addEventListener('click',function(){ render(); window.print(); });
+  $('f-amt-kr').textContent=koreanUnit(num($('f-amt')));
+  render();
+})();
+</script>

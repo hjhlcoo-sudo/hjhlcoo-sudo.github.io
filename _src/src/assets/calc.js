@@ -392,10 +392,50 @@
     return null;
   }
 
+
+  /* 금액을 한글 대문자로: 10000000 → '일천만' (차용증·영수증용, 위·변조 방지 위해 '일'까지 씀) */
+  function koreanAmount(n) {
+    n = Math.floor(Math.abs(n || 0));
+    if (!n) return '영';
+    var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], G = ['', '만', '억', '조', '경'];
+    var out = '', g = 0;
+    while (n > 0) {
+      var part = n % 10000, s = '';
+      for (var i = 0; i < 4; i++) {
+        var d = Math.floor(part / Math.pow(10, i)) % 10;
+        if (d) s = D[d] + U[i] + s;
+      }
+      if (s) out = s + G[g] + out;
+      n = Math.floor(n / 10000); g++;
+    }
+    return out;
+  }
+
+  /* 차용증 점검: 이자제한법 최고이자율, 가족 간 차용 증여세 기준(적정이자율 4.6%, 차액 연 1천만 원) */
+  var LOAN_RULES = { maxRate: 20, fairRate: 4.6, giftGapLimit: 10000000 };
+  function loanAgreementCheck(opts) {
+    var P = opts.principal || 0, r = opts.rate || 0, R = LOAN_RULES;
+    var pct = function (rate) { return Math.floor(P * Math.round(rate * 1000) / 100000); }; // 부동소수 오차 방지
+    var interestYear = pct(r);
+    var fairYear = pct(R.fairRate);
+    var gap = Math.max(0, fairYear - interestYear);
+    return {
+      interestYear: interestYear,
+      interestMonth: Math.floor(interestYear / 12),
+      overMax: r > R.maxRate,
+      fairYear: fairYear,
+      giftGap: gap,
+      giftRisk: gap >= R.giftGapLimit,
+      freeLimit: Math.floor(R.giftGapLimit / (R.fairRate / 100)),
+      installments: opts.monthly > 0 ? Math.ceil(P / opts.monthly) : 0
+    };
+  }
+
   var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
     loan: loan, vat: vat, area: area, workHours: workHours, contractCheck: contractCheck,
-    savings: savings, dateDiff: dateDiff, dateAdd: dateAdd, percent: percent };
+    savings: savings, dateDiff: dateDiff, dateAdd: dateAdd, percent: percent,
+    koreanAmount: koreanAmount, loanAgreementCheck: loanAgreementCheck, LOAN_RULES: LOAN_RULES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Calc = api;
 })(this);
