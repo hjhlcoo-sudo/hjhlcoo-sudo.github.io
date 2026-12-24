@@ -18,6 +18,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 .spb .go{display:block;width:100%;margin-top:8px;padding:14px;font-size:18px;color:#fff;background:#c2452f;box-shadow:0 4px 0 #8a2c22}
 .spb .sub{display:block;width:100%;margin-top:10px;padding:12px 6px;font-size:15px;background:#eedcc6}
 .spb .row{display:flex;gap:8px}.spb .row .sub{flex:1}
+.spb .ad{color:#fff;background:#7a4fc0;box-shadow:0 4px 0 #533289}.spb .ad:disabled{color:#6d5676;background:#e6d1b8;box-shadow:none}
 .spb button:active{transform:translateY(2px)}
 .spb button:focus-visible{outline:3px solid #7a54c8;outline-offset:2px}
 .vws{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
@@ -34,6 +35,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 </style>
 <canvas id="cv"></canvas>
 <div class="sp" id="sp"><div class="spb" id="spb"></div></div>
+<button id="gmute" type="button" hidden></button>
 <div class="turn">휴대폰을 세로로 돌려 주세요</div>
 <!--info-->
 <p>블록을 유리병에 떨어뜨리면 <b>색모래로 흩어져</b> 흘러내려요. 같은 색 모래가 <b>왼쪽 벽부터 오른쪽 벽까지</b> 끊기지 않고 이어지면 그 모래가 한꺼번에 사라집니다. 모래가 빨간 선을 넘지 않게 버텨 보세요.</p>
@@ -78,7 +80,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     this.f = new Uint8Array(COLS * ROWS);   // 사라지는 중
     this.falls = []; this.flash = null; this.leak = 0; this.tick = 0; this.dirty = false; this.still = true;
     this.clears = 0; this.flips = 1; this.charge = 0; this.score = 0; this.chain = 0; this.drops = 0;
-    this.made = 0; this.jobs = 0; this.gift = 0; this.old = 0; this.bag = []; this.tray = []; this.order(); this.deal();
+    this.made = 0; this.jobs = 0; this.gift = 0; this.old = 0; this.cont = 0; this.bag = []; this.tray = []; this.order(); this.deal();
   }
   // 난이도: 블록이 많이 나올수록 색이 늘고, 돌가루가 잦아지고, 뒤집기가 늦게 찬다
   Sim.prototype.colors = function () { return this.made + this.base < 30 ? 4 : 5; };
@@ -212,12 +214,12 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     this.flash = null; this.dirty = true;
   };
   Sim.prototype.canFlip = function () { return this.flips > 0 && !this.flash && !this.falls.length && this.leak <= 0 && this.drops > 0; };
-  Sim.prototype.flip = function () { this.flips--; this.chain = 0; this.g.reverse(); this.s.reverse(); this.leak = POUR * COLS; this.dirty = true; this.still = false; };
+  Sim.prototype.flip = function (rows) { this.flips--; this.chain = 0; this.g.reverse(); this.s.reverse(); this.leak = (rows || POUR) * COLS; this.dirty = true; this.still = false; };
   Sim.prototype.top = function () { for (var i = 0; i < this.g.length; i++) if (this.g[i]) return i / COLS | 0; return ROWS; };
   Sim.prototype.danger = function () { return this.top() < LINE; };
   Sim.prototype.done = function () { return !this.tray[0] && !this.tray[1] && !this.tray[2]; };  // 오늘의 병: 블록을 다 씀
   // 이어하기 저장: 모래는 '색 글자 + 이어진 개수'로 줄여 적는다
-  var KEEP = ['seed', 'limit', 'base', 'clears', 'flips', 'charge', 'score', 'drops', 'made', 'jobs', 'gift', 'bag', 'tray', 'want', 'need', 'old'];
+  var KEEP = ['seed', 'limit', 'base', 'clears', 'flips', 'charge', 'score', 'drops', 'made', 'jobs', 'gift', 'bag', 'tray', 'want', 'need', 'old', 'cont'];
   Sim.prototype.pack = function () {
     var o = {}, g = this.g, t = '', i = 0, j, self = this; KEEP.forEach(function (k) { o[k] = self[k]; });
     while (i < g.length) { for (j = i; j < g.length && g[j] === g[i]; j++); t += 'ABCDEFGH'[g[i]] + (j - i).toString(36); i = j; }
@@ -225,7 +227,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   };
   function unpack(str) {
     try {
-      var o = JSON.parse(str), s = new Sim(o.seed, null, o.limit, o.base), n = 0, i;
+      var o = JSON.parse(str); o.cont = o.cont | 0; var s = new Sim(o.seed, null, o.limit, o.base), n = 0, i;
       KEEP.forEach(function (k) { if (typeof o[k] !== typeof s[k] || Array.isArray(o[k]) !== Array.isArray(s[k])) throw 0; s[k] = o[k]; });
       if (s.tray.length !== 3 || s.need.length !== 6 || s.want.length !== 6) throw 0;
       o.sand.replace(/([A-H])([0-9a-z]+)/g, function (_, c, l) { l = parseInt(l, 36); c = c.charCodeAt(0) - 65; for (i = 0; i < l; i++) { s.g[n] = c; s.s[n++] = Math.random() * 8 | 0; } });
@@ -253,8 +255,8 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   var W, H, c, u, J, T, sim = new Sim(1), playing = false, drag = null, last = 0, acc = 0;
   var turn = 0, parts = [], pops = [], motes = [], shown = 0, alarm = false, msg = null, clock = 0, back = [0, 0, 0], deal = 0;
   var lift = 0, cork = 1, jolt = 0, flow = 0, hush = 0, heat = 0, glow = 0, bump = 0, dead = 0, sweep = 0;
-  var daily = false, saved = true, shut = true, late = 0, crown = false, fresh = 0, prize = null;
-  var sv = { jobs: 0, view: 0, day: '', dayBest: 0, dayStar: 0, streak: 0, seen: 0 };
+  var daily = false, saved = true, shut = true, late = 0, crown = false, fresh = 0, prize = null, rescue = false, prev = '';
+  var sv = { jobs: 0, view: 0, day: '', dayBest: 0, dayStar: 0, streak: 0, seen: 0, luck: 0 };
   try { var old = JSON.parse(G.store.get('ttg_sand_prog') || '{}'); for (var ky in sv) if (old && typeof old[ky] === typeof sv[ky]) sv[ky] = old[ky]; } catch (e) {}
   function keep() { G.store.set('ttg_sand_prog', JSON.stringify(sv)); }
   function today(n) { var d = new Date(); d.setDate(d.getDate() - (n || 0)); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
@@ -349,14 +351,16 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   }
 
   function start(d, s) {
+    var lucky = sv.luck && !d && !s; if (lucky) { sv.luck = 0; keep(); } rescue = false;
     daily = !!d; s = s || null; G.store.set(runKey(daily), s ? s.pack() : '');
-    if (!s) { s = daily ? new Sim(today(), null, 36, 20) : new Sim(Math.random() * 1e9 | 0); s.old = daily ? 0 : G.best('sandjar') || 0; }
+    if (!s) { s = daily ? new Sim(today(), null, 36, 20) : new Sim(Math.random() * 1e9 | 0); s.old = daily ? 0 : G.best('sandjar') || 0; if (lucky) s.tray[1].c = RAIN; }
     sim = s; hook(); close(); playing = true; drag = null; turn = 0; parts = []; pops = []; motes = []; shown = sim.score; alarm = false; msg = null; deal = 1;
     lift = 0; cork = 1; jolt = 0; heat = 0; dead = 0; sweep = 0; flow = 0; saved = true; crown = !sim.old || sim.score > sim.old; fresh = 1; prize = null; late = 0;
     [392, 523, 659].forEach(function (f, i) { G.tone(f, .3, 'sine', .08, 0, i * .08); }); news();
   }
   // 처음 보는 블록은 한 번만 설명
   function news() {
+    if (!(sv.seen & 4) && !sim.drops) hint('블록을 끌어 병에 부어 보세요', 600);
     function has(n) { return sim.tray.some(function (p) { return p && p.c === n; }); }
     if (!(sv.seen & 1) && has(STONE)) { sv.seen |= 1; keep(); hint('돌가루는 이어도 안 사라져요\n옆 모래를 없앨 때 같이 쓸려 가요', 4); }
     else if (!(sv.seen & 2) && has(RAIN)) { sv.seen |= 2; keep(); hint('무지개 블록!\n모든 색과 이어져요', 3.5); }
@@ -378,7 +382,8 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
       G.tone(PENTA[Math.min(9, n + 5)] * 2, .5, 'sine', .035, 0, .3); G.vibrate(n > 1 ? [20, 30, 40, 30, 40] : [15, 30, 25]);
       var y = 0; f.cells.forEach(function (k) { y += k / COLS | 0; }); y /= f.cells.length; f.y = y; f.c = f.cols[0];
       f.rows = {}; f.cells.forEach(function (k) { (f.rows[k % COLS] = f.rows[k % COLS] || []).push(k); });
-      pops.push({ x: J.x + J.w / 2, y: Math.max(J.y + 76, J.y + y * u), t: 0, s: '+' + f.gain, m: n > 1 ? n + '연속!' : '', big: Math.min(1.5, 1 + f.cells.length / 6000 + (n - 1) * .1) });
+      pops.forEach(function (o) { o.t = Math.max(o.t, 1.08); });   // 앞 점수는 바로 비켜 준다
+      pops.push({ x: J.x + J.w / 2, y: Math.max(J.y + (prize || f.was ? J.h * .36 + 185 : 76), J.y + y * u), t: 0, s: '+' + f.gain, m: n > 1 ? n + '연속!' : '', big: Math.min(1.5, 1 + f.cells.length / 6000 + (n - 1) * .1) });
       f.go = f.met.map(function (v) { var q = chip(v); return { x: q.x, y: q.y, c: v }; });
       if (f.was) { // 주문 완성
         sv.jobs++; var open = VIEWS.map(function (v) { return v.need; }).indexOf(sv.jobs); if (open > 0) sv.view = open; keep();
@@ -399,13 +404,42 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     turn = .001; msg = null; G.tone(200, .55, 'sine', .15, 2.6); G.noise(.55, .06, 'bandpass', 500, 4); G.vibrate(30);
   }
   function flipped() {
-    turn = 0; saved = false; sim.flip(); cork = 0; jolt = .5; G.tone(520, .09, 'sine', .2, .35); G.noise(.8, .1, 'bandpass', 2200, .5); G.vibrate([25, 20, 60]); // 뽁!
+    turn = 0; saved = false; sim.flip(rescue ? POUR * 2 : 0); rescue = false; cork = 0; jolt = .5; G.tone(520, .09, 'sine', .2, .35); G.noise(.8, .1, 'bandpass', 2200, .5); G.vibrate([25, 20, 60]); // 뽁!
     parts.push({ x: J.x + J.w / 2, y: J.y - 14, vx: 70, vy: -260, t: .9, cork: true, r: 0 });
   }
   function over() {
     playing = false; drag = null; dead = .001; jolt = 1; G.store.set(runKey(daily), ''); G.sfx('hit'); G.noise(.9, .08, 'lowpass', 900, .3); G.vibrate([60, 40, 160]);
-    setTimeout(function () { result(false); }, 1300);
+    var s = sim; setTimeout(function () { if (sim !== s || playing) return; if (window.GAME_ADS && !sim.cont) offer(); else result(false); }, 1300);
   }
+  // 광고를 끝까지 보면 병이 저절로 크게 뒤집히고, 뒤집기 1번을 더 받는다 (한 판에 한 번)
+  function offer() {
+    G.sfx('over');
+    open('<h3>병이 넘쳤어요</h3><div class="big">' + sim.score + '</div><p>' + (daily ? '남은 블록 ' + (sim.limit - sim.drops) + '개' : sim.score > sim.old ? '최고 기록을 세우는 중이에요!' : '최고 기록까지 ' + (sim.old - sim.score + 1) + '점') + '<br>병을 크게 뒤집어 모래를 쏟아 내고<br>뒤집기 1번도 더 받아요</p>' +
+      btn('go ad', 'save', '📺 광고 보고 이어하기') + btn('sub', 'quit', '그만하기'), { save: function (el) { advert(el, revive); }, quit: function () { late = 1; result(false); } }, 'quit');
+  }
+  function revive() {
+    if (playing || !dead || sim.cont) { sv.luck = 1; keep(); return; }        // 기다리는 사이 새 판을 시작했으면 다음 판 무지개 블록으로
+    sim.cont = 1; sim.flips = 2; sim.charge = 0; playing = true; dead = 0; alarm = false; late = 0; close(); doFlip(); rescue = true;
+  }
+  // 광고 버튼 공통: 누를 때만 나오고 끝까지 봤을 때만 지급
+  function advert(el, give) {
+    if (!window.GAME_ADS || el.dataset.busy) return; el.dataset.busy = '1';
+    window.GAME_ADS.rewarded(function (got, why) {
+      delete el.dataset.busy; if (got) return give(el);
+      el.textContent = why ? '광고가 없어요. 잠시 뒤 다시' : '끝까지 봐야 받을 수 있어요';
+    });
+  }
+  function extra() { // 결과 창의 보상 더 받기: 풍경이 남았으면 주문 두 배, 다 모았으면 다음 판 무지개 블록
+    if (!window.GAME_ADS || sim.more) return '';
+    if (sim.jobs && VIEWS[VIEWS.length - 1].need > sv.jobs) return btn('sub ad', 'twice', '📺 광고 보고 풍경 주문 +' + sim.jobs);
+    return daily || sv.luck ? '' : btn('sub ad', 'lucky', '📺 광고 보고 무지개 블록 받기');
+  }
+  function twice(s) { return function () { // 새로 열린 풍경이 있으면 바로 보여 준다
+    if (s.more) return; s.more = true; var was = sv.jobs, got = 0; sv.jobs += s.jobs; VIEWS.forEach(function (v, i) { if (v.need > was && v.need <= sv.jobs) got = i; });
+    if (got) sv.view = got; keep(); G.sfx('win'); if (got) resize(); if (sim === s && !playing && !shut) acts.again();
+  }; }
+  function lucky(b) { sv.luck = 1; keep(); b.disabled = true; b.textContent = '다음 판에 무지개 블록이 나와요!'; G.sfx('win'); }
+  function shareBtn() { return window.IN_STORE ? '' : btn('sub', 'share', '자랑하기'); }
   function finish() { // 오늘의 병을 다 부음
     playing = false; drag = null; msg = null; G.store.set(runKey(true), ''); glow = 1;
     if (sim.flips) { sim.score += sim.flips * 100; pops.push({ x: J.x + J.w / 2, y: J.y + J.h * .4, t: 0, s: '+' + sim.flips * 100, m: '남은 뒤집기', big: 1.1 }); }
@@ -414,7 +448,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 
   // 시작·일시정지·결과 창
   var sp = document.getElementById('sp'), spb = document.getElementById('spb'), acts = {}, share = '';
-  function open(html, a) { acts = a; spb.innerHTML = html; sp.classList.add('on'); shut = false; drag = null; Array.prototype.forEach.call(spb.querySelectorAll('canvas[data-v]'), function (k) { var v = +k.getAttribute('data-v'), b = k.getContext('2d'); outside(b, VIEWS[v], k.width, k.height, k.height * .72, k.height, .42); }); }
+  function open(html, a, bk) { acts = a; prev = bk; spb.innerHTML = html; sp.classList.add('on'); shut = false; drag = null; Array.prototype.forEach.call(spb.querySelectorAll('canvas[data-v]'), function (k) { var v = +k.getAttribute('data-v'), b = k.getContext('2d'); outside(b, VIEWS[v], k.width, k.height, k.height * .72, k.height, .42); }); }
   function close() { sp.classList.remove('on'); shut = true; }
   function btn(cls, act, label) { return '<button type="button" class="' + cls + '" data-a="' + act + '">' + label + '</button>'; }
   function views() { // 창밖 풍경 고르기
@@ -426,35 +460,36 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   function dayLabel() { return sv.day === String(today()) ? '오늘의 병 ' + ('★★★'.slice(0, sv.dayStar) || '다시') : '오늘의 병'; }
   function dayGo() { start(true, resume(true)); }
   function menu() {
-    var s = resume(false), first = !G.best('sandjar') && !s;
+    playing = false; var s = resume(false), first = !G.best('sandjar') && !s;
     open('<h3>색모래 유리병</h3><p>' + (first ? '블록을 끌어다 병에 부으면 모래가 돼요. 같은 색을 <b>왼쪽 벽부터 오른쪽 벽까지</b> 이으면 사라져요! 블록을 톡 누르면 돌아가요.' : '최고 ' + (G.best('sandjar') || 0) + '점' + (s ? ' · 하던 판 ' + s.score + '점' : '')) + '</p>' + (first ? '' : views()) +
       btn('go', s ? 'res' : 'new', s ? '이어하기' : '시작') + (first ? '' : '<div class="row">' + (s ? btn('sub', 'new', '새로 하기') : '') + btn('sub', 'day', dayLabel()) + '</div>'),
-      { res: function () { start(false, s); }, 'new': function () { start(false); }, day: dayGo, again: menu });
+      { res: function () { start(false, s); }, 'new': function () { start(false); }, day: dayGo, again: menu }, 'exit');
   }
   function pause() {
     persist(); G.sfx('tap');
     open('<h3>잠깐 쉬는 중</h3><p>' + (daily ? '오늘의 병 · ' : '') + sim.score + '점 · 주문 ' + sim.jobs + '개 완성</p>' + views() + btn('go', 'back', '계속하기') +
-      '<div class="row">' + btn('sub', 'pat', '색 무늬 ' + (pat ? '끄기' : '켜기')) + btn('sub', 'ask', '처음부터') + '</div>' + btn('sub', 'swap', daily ? '원래 게임으로' : dayLabel()),
-      { back: close, pat: function () { pat = !pat; G.store.set('ttg_sand_pat', pat ? '1' : '0'); pause(); }, ask: ask, swap: function () { if (daily) { var s = resume(false); start(false, s); } else dayGo(); }, again: pause });
+      '<div class="row">' + btn('sub', 'pat', '색 무늬 ' + (pat ? '끄기' : '켜기')) + btn('sub', 'snd', G.store.get('ttg_mute') === '1' ? '소리 켜기' : '소리 끄기') + '</div><div class="row">' + btn('sub', 'ask', '처음부터') + btn('sub', 'swap', daily ? '원래 게임으로' : dayLabel()) + '</div>',
+      { back: close, home: menu, snd: function () { document.getElementById('gmute').click(); pause(); }, pat: function () { pat = !pat; G.store.set('ttg_sand_pat', pat ? '1' : '0'); pause(); }, ask: ask, swap: function () { if (daily) { var s = resume(false); start(false, s); } else dayGo(); }, again: pause }, 'home');
   }
-  function ask() { open('<h3>처음부터 할까요?</h3><p>지금 하던 판은 사라져요.</p>' + btn('go', 'yes', '처음부터 하기') + btn('sub', 'no', '돌아가기'), { yes: function () { start(daily); }, no: pause }); }
+  function ask() { open('<h3>처음부터 할까요?</h3><p>지금 하던 판은 사라져요.</p>' + btn('go', 'yes', '처음부터 하기') + btn('sub', 'no', '돌아가기'), { yes: function () { start(daily); }, no: pause }, 'no'); }
   function result(full) {
     var h, win, n, a = { again: function () { result(full); } }, next = function () { start(daily); };
     if (daily) {
       n = full ? sim.jobs >= 3 ? 3 : sim.jobs >= 2 ? 2 : 1 : 0; var d = String(sim.seed);
       if (n && sim.old === 0) { if (sv.day !== d) { sv.streak = sv.day === String(today(d === String(today()) ? 1 : 2)) ? sv.streak + 1 : 1; sv.day = d; sv.dayBest = 0; sv.dayStar = 0; } sv.dayBest = Math.max(sv.dayBest, sim.score); sv.dayStar = Math.max(sv.dayStar, n); sim.old = -1; keep(); G.sfx('win'); } else if (sim.old === 0) G.sfx('over');
-      h = '<h3>' + (n ? '오늘의 병 완성!' : '병이 넘쳤어요') + '</h3>' + stars(n) + '<div class="big">' + sim.score + '</div><p>' + (n ? '주문 ' + sim.jobs + '개 완성 · ' + sv.streak + '일 연속' + (n < 3 ? '<br>주문을 ' + (n + 1) + '개 끝내면 별 ' + (n + 1) + '개' : '') : '블록 ' + sim.limit + '개 가운데 ' + sim.drops + '개를 부었어요') + '</p>' + btn('go', 'next', '다시 도전') + '<div class="row">' + btn('sub', 'home', '원래 게임으로') + btn('sub', 'share', '자랑하기') + '</div>';
+      h = '<h3>' + (n ? '오늘의 병 완성!' : '병이 넘쳤어요') + '</h3>' + stars(n) + '<div class="big">' + sim.score + '</div><p>' + (n ? '주문 ' + sim.jobs + '개 완성 · ' + sv.streak + '일 연속' + (n < 3 ? '<br>주문을 ' + (n + 1) + '개 끝내면 별 ' + (n + 1) + '개' : '') : '블록 ' + sim.limit + '개 가운데 ' + sim.drops + '개를 부었어요') + '</p>' + btn('go', 'next', '다시 도전') + '<div class="row">' + btn('sub', 'home', '처음 화면') + shareBtn() + '</div>' + extra();
       share = '색모래 유리병 오늘의 병 ' + (n ? '★★★'.slice(0, n) + ' ' : '') + sim.score + '점!';
     } else {
       G.saveBest('sandjar', sim.score, true); win = sim.score > sim.old && sim.score > 0; if (!late) G.sfx(win ? 'win' : 'over'); late = 1;
-      h = '<h3>' + (win ? '최고 기록!' : '병이 가득 찼어요') + '</h3><div class="big">' + sim.score + '</div><p>모래 ' + sim.clears + '번 없앰 · 주문 ' + sim.jobs + '개' + (win ? '' : '<br>최고 기록까지 ' + (G.best('sandjar') - sim.score + 1) + '점') + '</p>' + views() + btn('go', 'next', '다시 하기') + '<div class="row">' + btn('sub', 'day', dayLabel()) + btn('sub', 'share', '자랑하기') + '</div>';
+      h = '<h3>' + (win ? '최고 기록!' : '병이 가득 찼어요') + '</h3><div class="big">' + sim.score + '</div><p>모래 ' + sim.clears + '번 없앰 · 주문 ' + sim.jobs + '개' + (win ? '' : '<br>최고 기록까지 ' + (G.best('sandjar') - sim.score + 1) + '점') + '</p>' + views() + btn('go', 'next', '다시 하기') + '<div class="row">' + btn('sub', 'day', dayLabel()) + (shareBtn() || btn('sub', 'home', '처음 화면')) + '</div>' + extra();
       share = '색모래 유리병 ' + sim.score + '점! 너는 몇 점까지?';
     }
+    a.twice = function (el) { advert(el, twice(sim)); }; a.lucky = function (el) { advert(el, lucky); };
     a.next = next; a.day = dayGo; a.home = menu; a.share = function (el) {
       var url = location.href.split('#')[0]; if (navigator.share) return navigator.share({ title: document.title, text: share, url: url }).catch(function () {});
       if (navigator.clipboard) navigator.clipboard.writeText(share + ' ' + url).then(function () { el.textContent = '링크 복사됨!'; }, function () {});
     };
-    open(h, a);
+    open(h, a, 'home');
   }
   spb.addEventListener('click', function (e) {
     var el = e.target.closest('button'); if (!el || el.disabled) return; var k = el.getAttribute('data-a');
@@ -492,6 +527,8 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     if (sim.still && sim.danger()) { drag = null; G.sfx('tick'); return hint('선을 넘었어요! 병을 뒤집으세요'); }
     var a = aim(); drag = null;
     if (!a.ok || !sim.drop(d.i, a.x, a.y)) { G.sfx('tick'); return hint('여기엔 자리가 없어요'); } saved = false;
+    if (!(sv.seen & 4)) { sv.seen |= 4; keep(); hint('블록을 톡 누르면 돌아가요', 3.5); }
+    else if (!(sv.seen & 8) && !msg) { sv.seen |= 8; keep(); hint('같은 색을 왼쪽 벽부터\n오른쪽 벽까지 이어요', 4); }
     G.tone(420, .12, 'sine', .09, .5);
   });
   window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.id) drag = null; });
@@ -612,6 +649,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
         var s = .62 + .38 * drag.k; piece(p, gx + pw * (1 - s) / 2, J.y + a.y * u + ph * (1 - s), bw * s);
       } else { c.globalAlpha = .45; piece(p, drag.x - pw / 2, drag.y - 58 - ph, bw); c.globalAlpha = 1; }
     }
+    if (playing && shut && !sim.drops && !(sv.seen & 4) && !drag) guide();
     for (i = 0; i < parts.length; i++) {
       q = parts[i]; c.globalAlpha = Math.min(1, q.t * 4);
       if (q.cork) { c.save(); c.translate(q.x, q.y); c.rotate(q.r); plug(-J.w * .3, -8, J.w * .6, 16); c.restore(); } else { c.fillStyle = css(q.c, i % 3 ? 5 : 7); c.fillRect(q.x, q.y, q.s, q.s); }
@@ -624,6 +662,15 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     });
     if (prize && prize.t >= 0) reward();
     if (msg) { c.globalAlpha = Math.min(1, msg.t * 3); font(16); var ls = msg.s.split('\n'), mw = Math.max.apply(null, ls.map(function (s) { return c.measureText(s).width; })) + 32, mh = 16 + 22 * ls.length, my = J.y + LINE * u * .5; c.fillStyle = 'rgba(36,22,62,.94)'; rr(W / 2 - mw / 2, my - mh / 2, mw, mh, 19); c.fill(); ls.forEach(function (s, n) { text(s, W / 2, my + (n - (ls.length - 1) / 2) * 22, 16, '#fff', 'center'); }); c.globalAlpha = 1; }
+  }
+  // 첫 판 첫 블록: 손가락이 블록을 병으로 끄는 시범
+  function guide() {
+    var k = clock % 2.4 / 2.4, s = slot(0), p = sim.tray[0], e = Math.max(0, Math.min(1, (k - .15) / .5)); e = e * e * (3 - 2 * e);
+    var x = s.x + s.w / 2 + (J.x + J.w * .45 - s.x - s.w / 2) * e, y = s.y + s.h * .55 + (J.y + J.h * .5 - s.y - s.h * .55) * e, a = Math.min(1, k * 10, (1 - k) * 6), b = B * u * (.62 + .38 * e);
+    c.globalAlpha = a * .7; if (e > 0) piece(p, x - p.m[0].length * b / 2, y - 58 * e - p.m.length * b * (.5 + .5 * e), b);
+    c.globalAlpha = a; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 13 + 7 * Math.sin(Math.min(1, k * 6) * Math.PI), 0, 7); c.stroke();
+    c.save(); c.translate(x, y); c.rotate(-.35); c.fillStyle = '#fff'; c.strokeStyle = '#3c2450'; c.lineWidth = 2.5; c.lineJoin = 'round'; // 검지 손
+    c.beginPath(); c.moveTo(-6, 26); c.lineTo(-6, 2); c.arc(0, 2, 6, Math.PI, 0); c.lineTo(6, 20); c.quadraticCurveTo(24, 20, 25, 30); c.lineTo(22, 48); c.lineTo(-4, 48); c.quadraticCurveTo(-10, 40, -18, 33); c.quadraticCurveTo(-18, 24, -6, 31); c.closePath(); c.fill(); c.stroke(); c.restore(); c.globalAlpha = 1;
   }
   // 위쪽 주문 칸: 색마다 남은 횟수
   function jobs() {
@@ -665,6 +712,10 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     text(on ? '뒤집기 ' + sim.flips : '뒤집기', cx, f.y + f.h * .71, 15, on ? '#fff' : 'rgba(255,240,226,.75)', 'center');
     var ev = sim.every(), gp = Math.min(12, (f.w - 22) / ev); for (i = 0; i < ev; i++) { c.fillStyle = sim.flips >= FLIP_MAX || i < sim.charge ? '#ffe08a' : 'rgba(40,12,20,.4)'; c.beginPath(); c.arc(cx + (i - (ev - 1) / 2) * gp, f.y + f.h * .88, Math.min(4, gp * .4), 0, 7); c.fill(); }
   }
+  window.GAME_BACK = function () { // 뒤로가기: 게임 중 → 잠깐 쉬기, 다른 창 → 한 단계 앞, 첫 화면 → 나가기
+    if (shut) { if (playing && !turn) pause(); return true; }
+    if (prev === 'exit') return false; G.sfx('tap'); acts[prev](); return true;
+  };
   window.addEventListener('resize', resize);
   window.addEventListener('pagehide', persist); document.addEventListener('visibilitychange', function () { if (document.hidden) persist(); });
   resize(); last = performance.now(); requestAnimationFrame(loop);

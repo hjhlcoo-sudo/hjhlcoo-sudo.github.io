@@ -23,7 +23,7 @@ try{
  const info=await sdk.initializeAsync();
  if(!info.err){
   if(typeof info.ringerSilent==='boolean'){silent=info.ringerSilent;quiet()}
-  if(info.safeArea&&info.safeArea.top)document.documentElement.style.setProperty('--sat',info.safeArea.top+'px');
+  if(info.safeArea&&info.safeArea.top){document.documentElement.style.setProperty('--sat',info.safeArea.top+'px');window.dispatchEvent(new Event('resize'))}
   sdk.setLoadingProgress(100);await sdk.startGameAsync();
   if(PID&&sdk.ads.isSupported('rewarded')&&sdk.ads.isSupported('getRewardStatus')){preload();window.GAME_ADS={rewarded}}
  }

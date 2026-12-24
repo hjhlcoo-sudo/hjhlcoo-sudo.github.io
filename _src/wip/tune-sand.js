@@ -2,7 +2,7 @@
 // look은 오래 걸리니 SEED=101 처럼 시작 번호를 나눠 동시에 돌릴 것
 // 게임 파일의 CORE 부분을 그대로 읽어 봇으로 돌린다. (아무렇게나 놓는 봇 / 같은 색 옆을 고르는 봇)
 const fs = require('fs'), path = require('path');
-const file = [path.join(__dirname, '80-sand-jar.html'), path.join(__dirname, '../src/games/80-sand-jar.html')].find(f => fs.existsSync(f));
+const file = [path.join(__dirname, '80-sand-jar.html'), path.join(__dirname, '../store/80-sand-jar.html')].find(f => fs.existsSync(f));
 const core = fs.readFileSync(file, 'utf8').split('/*CORE*/')[1].split('/*END*/')[0];
 const { Sim, rotate, unpack, B, COLS, ROWS, LINE } = new Function(core + ';return {Sim,rotate,unpack,B,COLS,ROWS,LINE}')();
 const N = +process.argv[2] || 12, DAY = process.argv.includes('day');
