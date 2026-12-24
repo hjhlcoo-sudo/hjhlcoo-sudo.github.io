@@ -1,0 +1,10 @@
+// BOT=mid 처럼 봇을 고를 수 있음. UP='{"bean":3,"pow":5}' 를 앞에 붙이면 방앗간에서 키운 상태로 잼
+// 달토끼 콩대포 난이도 점검. node _src/wip/tune-beans.js [판 수] [장]  봇: easy(가장 낮은 도깨비 쪽으로 대충), mid(아무 각도 3개 중 나은 것), good(각도 14개를 미리 굴려 봄)
+const fs=require('fs'),path=require('path');const f=['store','wip'].map(d=>path.join(__dirname,'..',d,'100-moon-beans.html')).find(fs.existsSync);
+const src=fs.readFileSync(f,'utf8');const core=src.slice(src.indexOf('/*CORE*/'),src.indexOf('/*END*/'));
+const K=new Function(core+';return {newRun,fire,step,choose,revive,COL,FLOOR,RIDS}')();Object.assign(exports,K);
+const run=g=>{let n=0;while(g.st==='fly'&&n++<4000){K.step(g,1/60);g.ev=[]}return n/60};
+const score=g=>g.en.reduce((s,e)=>s-e.hp*(1+e.y*.25)-(e.y>6?30:0),0)+g.xp*2+g.beans*8+g.hp*60;
+exports.bot=(kind,g)=>{const low=g.en.slice().sort((a,b)=>b.y-a.y)[0];const at=low?Math.atan2(low.y+.5-K.FLOOR,low.x+low.w/2-g.x):-1.5;
+ if(kind==='easy')return at+(Math.random()-.5)*.35;const N=kind==='mid'?3:14;let best=-1e9,ba=at;for(let i=0;i<N;i++){const a=kind==='mid'?-.33-Math.random()*2.48:-.41-i/13*2.32;const c=structuredClone(g);K.fire(c,a);run(c);const s=c.st==='win'?1e9:c.st==='lose'?-1e8:score(c);if(s>best){best=s;ba=a}}return ba};
+if(require.main===module){const N=+process.argv[2]||20,only=+process.argv[3];for(const ch of only?[only]:[1,2,3,4,5,6,7,8,10])for(const kind of (process.env.BOT||'easy,mid,good').split(',')){let win=0,kk=0,w=[],t=[],tt=[],mt=0;const n=kind==='good'?Math.ceil(N/4):N;for(let i=0;i<n;i++){const g=K.newRun(ch,i*977+ch,{up:JSON.parse(process.env.UP||'{}')});g.ev=[];let T=0;while(g.st==='aim'||g.st==='card'){if(g.st==='card'){K.choose(g,g.offer[Math.random()*g.offer.length|0]);continue}K.fire(g,exports.bot(kind,g));const x=run(g);if(g.st==='fly')throw Error('턴이 안 끝남');mt=Math.max(mt,x);T+=x+1.5}if(g.st==='win')win++;w.push(g.wave);kk+=g.kills;t.push(g.turn);tt.push(T)}w.sort((a,b)=>a-b);const m=a=>a.reduce((s,x)=>s+x,0)/a.length;console.log(`${ch}장 ${kind}: 성공 ${win}/${n}, 물결 중앙값 ${w[n>>1]}, 도깨비 ${(kk/n).toFixed(0)}, 턴 ${m(t).toFixed(0)}, 시간 ${(m(tt)/60).toFixed(1)}분, 가장 긴 턴 ${mt.toFixed(1)}초`)}}
