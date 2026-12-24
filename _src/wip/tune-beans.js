@@ -1,0 +1,9 @@
+// 달토끼 콩대포 난이도 점검. node _src/wip/tune-beans.js [판 수] [장]  봇: easy(가장 낮은 도깨비 쪽으로 대충), good(각도 여러 개를 미리 굴려 봄)
+const fs=require('fs'),path=require('path');const f=['store','wip'].map(d=>path.join(__dirname,'..',d,'100-moon-beans.html')).find(fs.existsSync);
+const src=fs.readFileSync(f,'utf8');const core=src.slice(src.indexOf('/*CORE*/'),src.indexOf('/*END*/'));
+const K=new Function(core+';return {newRun,fire,step,choose,COL,FLOOR}')();Object.assign(exports,K);
+const run=g=>{let n=0;while(g.st==='fly'&&n++<4000){K.step(g,1/60);g.ev=[]}return n/60};
+const score=g=>g.en.reduce((s,e)=>s-e.hp*(1+e.y*.25)-(e.y>6?30:0),0)+g.xp*2+g.beans*8+g.hp*60;
+exports.bot=(kind,g)=>{const low=g.en.slice().sort((a,b)=>b.y-a.y)[0];const at=low?Math.atan2(low.y+.5-K.FLOOR,low.x+low.w/2-g.x):-1.5;
+ if(kind==='easy')return at+(Math.random()-.5)*.35;let best=-1e9,ba=at;for(let i=0;i<14;i++){const a=-.33-i/13*2.48;const c=structuredClone(g);K.fire(c,a);run(c);const s=c.st==='win'?1e9:c.st==='lose'?-1e8:score(c);if(s>best){best=s;ba=a}}return ba};
+if(require.main===module){const N=+process.argv[2]||20,only=+process.argv[3];for(const ch of only?[only]:[1,2,3,5,8])for(const kind of ['easy','good']){let win=0,w=[],t=[],tt=[],mt=0;const n=kind==='good'?Math.ceil(N/3):N;for(let i=0;i<n;i++){const g=K.newRun(ch,i*977+ch);g.ev=[];let T=0;while(g.st==='aim'||g.st==='card'){if(g.st==='card'){K.choose(g,g.offer[Math.random()*g.offer.length|0]);continue}K.fire(g,exports.bot(kind,g));const x=run(g);if(g.st==='fly')throw Error('턴이 안 끝남');mt=Math.max(mt,x);T+=x+1.5}if(g.st==='win')win++;w.push(g.wave);t.push(g.turn);tt.push(T)}w.sort((a,b)=>a-b);const m=a=>a.reduce((s,x)=>s+x,0)/a.length;console.log(`${ch}장 ${kind}: 성공 ${win}/${n}, 물결 중앙값 ${w[n>>1]}, 턴 ${m(t).toFixed(0)}, 시간 ${(m(tt)/60).toFixed(1)}분, 가장 긴 턴 ${mt.toFixed(1)}초`)}}
