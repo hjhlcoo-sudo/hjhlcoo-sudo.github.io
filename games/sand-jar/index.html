@@ -1,12 +1,35 @@
-order: 80
-slug: sand-jar
-icon: ⏳
-name: 색모래 유리병
-tagline: 붓고, 잇고, 병을 뒤집기
-title: 색모래 유리병 — 블록이 모래로 흩어지는 무료 퍼즐 게임 | 딱계산 미니게임
-description: 블록을 유리병에 떨어뜨리면 색모래로 사르르! 같은 색을 왼쪽 벽에서 오른쪽 벽까지 이으면 사라져요. 병을 통째로 뒤집는 한 방까지, 설치 없이 폰·PC에서 바로.
-h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
----
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>색모래 유리병 — 블록이 모래로 흩어지는 무료 퍼즐 게임 | 딱계산 미니게임</title>
+<meta name="description" content="블록을 유리병에 떨어뜨리면 색모래로 사르르! 같은 색을 왼쪽 벽에서 오른쪽 벽까지 이으면 사라져요. 병을 통째로 뒤집는 한 방까지, 설치 없이 폰·PC에서 바로.">
+<link rel="canonical" href="https://hjhlcoo-sudo.github.io/games/sand-jar/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="딱계산">
+<meta property="og:title" content="색모래 유리병 — 블록이 모래로 흩어지는 무료 퍼즐 게임 | 딱계산 미니게임">
+<meta property="og:description" content="블록을 유리병에 떨어뜨리면 색모래로 사르르! 같은 색을 왼쪽 벽에서 오른쪽 벽까지 이으면 사라져요. 병을 통째로 뒤집는 한 방까지, 설치 없이 폰·PC에서 바로.">
+<meta property="og:url" content="https://hjhlcoo-sudo.github.io/games/sand-jar/">
+<meta property="og:image" content="https://hjhlcoo-sudo.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#14161c">
+<meta name="naver-site-verification" content="76dcd82afa9e04946fe2503f40034837ad6b8fa9">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css?v=202612241035">
+<link rel="stylesheet" href="../../assets/game.css?v=202612241035">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "딱계산", "item": "https://hjhlcoo-sudo.github.io/"}, {"@type": "ListItem", "position": 2, "name": "미니게임", "item": "https://hjhlcoo-sudo.github.io/games/"}, {"@type": "ListItem", "position": 3, "name": "색모래 유리병", "item": "https://hjhlcoo-sudo.github.io/games/sand-jar/"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "색모래 유리병", "url": "https://hjhlcoo-sudo.github.io/games/sand-jar/", "description": "블록을 유리병에 떨어뜨리면 색모래로 사르르! 같은 색을 왼쪽 벽에서 오른쪽 벽까지 이으면 사라져요. 병을 통째로 뒤집는 한 방까지, 설치 없이 폰·PC에서 바로.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "오래 버티는 요령은?", "acceptedAnswer": {"@type": "Answer", "text": "모래는 높은 곳에서 낮은 곳으로 흘러요. 같은 색을 벽 쪽에 먼저 깔고 가운데를 나중에 채우면 잘 이어집니다. 연달아 사라지면 점수가 크게 올라가요. 무지개 블록은 거의 다 이어진 색의 빈틈에 부으면 좋아요."}}, {"@type": "Question", "name": "오늘의 병은 뭐예요?", "acceptedAnswer": {"@type": "Answer", "text": "날마다 바뀌는 블록 36개를 넘치지 않게 다 붓는 도전이에요. 그날은 누구에게나 같은 블록과 주문이 나와요. 끝까지 부으면 별 1개, 주문을 2개 끝내면 2개, 3개 끝내면 3개예요."}}, {"@type": "Question", "name": "하던 판이 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 창을 닫아도 다음에 '이어하기'로 계속할 수 있어요. 기록은 이 기기에만 저장됩니다."}}]}</script>
+</head>
+<body class="game-page">
+<header class="gbar">
+  <a class="gback" href="../../games/" aria-label="게임 목록">‹ 게임</a>
+  <b class="gname">⏳ 색모래 유리병</b>
+  <button class="gmute" id="gmute" type="button" aria-label="소리 켜기/끄기">🔊</button>
+</header>
+<div class="stage" id="stage">
 <style>
 .sp{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(22,12,42,.55)}
 .sp.on{display:flex}
@@ -35,7 +58,17 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 <canvas id="cv"></canvas>
 <div class="sp" id="sp"><div class="spb" id="spb"></div></div>
 <div class="turn">휴대폰을 세로로 돌려 주세요</div>
-<!--info-->
+  <div class="ov" id="ov">
+    <div class="ovbox">
+      <div class="ovt" id="ovt"></div>
+      <div class="ovs" id="ovs"></div>
+      <button class="gbtn" id="ovbtn" type="button">시작</button>
+      <button class="gshare" id="ovshare" type="button" hidden>점수 자랑하기</button>
+    </div>
+  </div>
+</div>
+<main><div class="wrap ginfo">
+<h1>색모래 유리병 — 붓고 잇는 모래 퍼즐</h1>
 <p>블록을 유리병에 떨어뜨리면 <b>색모래로 흩어져</b> 흘러내려요. 같은 색 모래가 <b>왼쪽 벽부터 오른쪽 벽까지</b> 끊기지 않고 이어지면 그 모래가 한꺼번에 사라집니다. 모래가 빨간 선을 넘지 않게 버텨 보세요.</p>
 <h2>조작 방법</h2>
 <ul>
@@ -51,7 +84,15 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
 <details><summary>오래 버티는 요령은?</summary><p>모래는 높은 곳에서 낮은 곳으로 흘러요. 같은 색을 벽 쪽에 먼저 깔고 가운데를 나중에 채우면 잘 이어집니다. 연달아 사라지면 점수가 크게 올라가요. 무지개 블록은 거의 다 이어진 색의 빈틈에 부으면 좋아요.</p></details>
 <details><summary>오늘의 병은 뭐예요?</summary><p>날마다 바뀌는 블록 36개를 넘치지 않게 다 붓는 도전이에요. 그날은 누구에게나 같은 블록과 주문이 나와요. 끝까지 부으면 별 1개, 주문을 2개 끝내면 2개, 3개 끝내면 3개예요.</p></details>
 <details><summary>하던 판이 저장되나요?</summary><p>네. 창을 닫아도 다음에 '이어하기'로 계속할 수 있어요. 기록은 이 기기에만 저장됩니다.</p></details>
-<!--script-->
+<h2>다른 미니게임</h2>
+<div class="grid"><a class="tile" href="../../games/poop-dodge/"><span class="ico">💩</span><b>똥 피하기</b><span>하늘에서 떨어지는 똥을 피해라</span></a><a class="tile" href="../../games/2048/"><span class="ico">🔢</span><b>2048</b><span>같은 숫자를 합쳐 2048 만들기</span></a><a class="tile" href="../../games/1to50/"><span class="ico">🔟</span><b>1 to 50</b><span>1부터 50까지 빨리 누르기</span></a><a class="tile" href="../../games/reaction-test/"><span class="ico">⚡</span><b>반응속도 테스트</b><span>초록색이 되면 바로 터치!</span></a><a class="tile" href="../../games/stack-tower/"><span class="ico">🧱</span><b>블록 쌓기</b><span>타이밍 맞춰 높이 쌓기</span></a><a class="tile" href="../../games/snake/"><span class="ico">🐍</span><b>뱀 게임</b><span>사과 먹고 길어지는 지렁이</span></a><a class="tile" href="../../games/fish-bread/"><span class="ico">🐟</span><b>붕어빵 포장마차</b><span>틀에서 쏙쏙 빼서 주문 맞추기</span></a></div>
+<p class="gmore">일하다 지칠 땐 한 판, 계산이 필요할 땐 <a href="../../">딱계산 생활 계산기</a>로.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="../../about/">소개</a><a href="../../contact/">문의하기</a><a href="../../privacy/">개인정보처리방침</a></p>
+  <p>회원가입 없이 무료로 즐기는 브라우저 미니게임 · 기록은 내 기기에만 저장됩니다 · © 2026 딱계산</p>
+</div></footer>
+<script src="../../assets/game.js?v=202612241035"></script>
 <script>
 (function () {
   'use strict';
@@ -259,7 +300,14 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   function keep() { G.store.set('ttg_sand_prog', JSON.stringify(sv)); }
   function today(n) { var d = new Date(); d.setDate(d.getDate() - (n || 0)); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   function runKey(d) { return d ? 'ttg_sand_day' : 'ttg_sand_run'; }
-  function persist() { if (playing && sim.still && sim.drops) { G.store.set(runKey(daily), sim.pack()); if (!daily) G.saveBest('sandjar', sim.score, true); saved = true; } }
+  // 모래가 흐르는 중이면 다 흐른 뒤의 모습을 미리 계산해 저장한다 (나갔다 오면 한 수가 물러지지 않게)
+  function settled() {
+    if (sim.still) return sim; var t = unpack(sim.pack()), n = 0; if (!t) return sim;
+    t.g.set(sim.g); t.f.set(sim.f); t.leak = sim.leak; t.chain = sim.chain; t.falls = sim.falls.map(function (p) { return { m: p.m, c: p.c, x: p.x, y: p.y, v: p.v }; });
+    if (sim.flash) t.flash = { t: sim.flash.t, cells: sim.flash.cells };
+    do t.step(); while (!t.still && ++n < 4000); return t;
+  }
+  function persist() { if (playing && sim.drops) { var t = settled(); G.store.set(runKey(daily), t.pack()); if (!daily) G.saveBest('sandjar', t.score, true); saved = sim.still; } }
   function resume(d) { var s = unpack(G.store.get(runKey(d)) || ''); return s && s.drops && (!d || s.seed === today()) ? s : null; }
   var pat = G.store.get('ttg_sand_pat') === '1', calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sand = document.createElement('canvas'); sand.width = COLS; sand.height = ROWS;
@@ -312,9 +360,12 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
       x = W * .13; y = sea - 30 * z; g = b.createLinearGradient(x, 0, x + W * .8, 0); g.addColorStop(0, 'rgba(255,236,170,.55)'); g.addColorStop(1, 'rgba(255,236,170,0)'); b.fillStyle = g; b.beginPath(); b.moveTo(x, y - 46 * z); b.lineTo(x + W, y - 110 * z); b.lineTo(x + W, y - 30 * z); b.fill();
       b.fillStyle = '#e8e4ee'; b.beginPath(); b.moveTo(x - 9 * z, y + 6 * z); b.lineTo(x - 6 * z, y - 38 * z); b.lineTo(x + 6 * z, y - 38 * z); b.lineTo(x + 9 * z, y + 6 * z); b.fill(); b.fillStyle = '#c8454a'; b.fillRect(x - 8 * z, y - 22 * z, 16 * z, 9 * z); b.fillRect(x - 8 * z, y - 56 * z, 16 * z, 6 * z); b.fillStyle = '#ffeaa0'; b.fillRect(x - 5 * z, y - 50 * z, 10 * z, 12 * z);
     }
-    if (v.extra === 'pine') for (k = 0; k < 3; k++) { // 안개 사이로 겹겹이 선 나무
-      b.fillStyle = ['#6f9c90', '#467a74', '#23504f'][k]; for (i = 0; i < 13; i++) { x = (i + r() * .8) / 12 * W - 8 * z; y = sea + (k * 34 + 6) * z; l = (46 + k * 22 + r() * 34) * z; b.beginPath(); for (var j = 0; j < 3; j++) { var q = y - l * j * .27, w = l * (.26 - j * .05); b.moveTo(x - w, q); b.lineTo(x, q - l * .46); b.lineTo(x + w, q); } b.fill(); b.fillRect(x - 2 * z, y - 1, 4 * z, 8 * z); }
-      g = b.createLinearGradient(0, sea + (k * 34 - 12) * z, 0, sea + (k * 34 + 30) * z); g.addColorStop(0, 'rgba(240,245,220,0)'); g.addColorStop(1, 'rgba(225,238,215,' + (.6 - k * .17) + ')'); b.fillStyle = g; b.fillRect(0, sea + (k * 34 - 12) * z, W, 60 * z);
+    if (v.extra === 'pine') for (k = 0; k < 3; k++) { // 안개 사이로 겹겹이 선 나무: 층마다 언덕이 밑동을 덮는다
+      var rise = function (x) { return sea + (k * 40 + 4 + 9 * Math.sin(x / W * 7 + k * 2.1) + 5 * Math.sin(x / W * 15 + k)) * z; };
+      b.fillStyle = ['#6f9c90', '#467a74', '#23504f'][k];
+      for (i = 0; i < 13; i++) { x = (i + r() * .8) / 12 * W - 8 * z; y = rise(x) + 12 * z; l = (52 + k * 22 + r() * 34) * z; b.beginPath(); for (var j = 0; j < 3; j++) { var q = y - l * .06 - l * j * .27, w = l * (.26 - j * .05); b.moveTo(x - w, q); b.lineTo(x, q - l * .46); b.lineTo(x + w, q); } b.fill(); b.fillRect(x - 2 * z, y - l * .1, 4 * z, l * .12); }
+      b.beginPath(); b.moveTo(0, end); for (x = 0; x <= W + 6; x += 6) b.lineTo(x, rise(x)); b.lineTo(W + 6, end); b.fill();
+      y = sea + (k * 40 + 6) * z; g = b.createLinearGradient(0, y - 34 * z, 0, y + 44 * z); l = .5 - k * .15; g.addColorStop(0, 'rgba(232,242,220,0)'); g.addColorStop(.5, 'rgba(232,242,220,' + l + ')'); g.addColorStop(1, 'rgba(232,242,220,' + (k < 2 ? l * .5 : 0) + ')'); b.fillStyle = g; b.fillRect(0, y - 34 * z, W, (k < 2 ? Math.max(78 * z, end - y + 34 * z) : 78 * z));
     }
     if (v.extra === 'snow') for (i = 0; i < 9; i++) { // 눈 덮인 집들
       l = (30 + r() * 14) * z; x = (i + .1 + r() * .3) / 9 * W; y = sea + (4 + (i % 3) * 13) * z; b.fillStyle = ['#5a4a72', '#6e4c62', '#47507c'][i % 3]; b.fillRect(x, y - l * .7, l, l * .75);
@@ -567,10 +618,11 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     var i, q; c.imageSmoothingEnabled = true; c.drawImage(bg, 0, 0, W, H);
     var sea = T.sill * .66, vw = VIEWS[sv.view] || VIEWS[0]; // 물비늘
     if (vw.water) for (i = 0; i < 16; i++) { var wy = sea + 5 + i * i * .9; if (wy > T.sill - 2) break; var wl = 10 + ((i * 53) % 30) + 10 * Math.sin(clock * 1.3 + i * 2); c.fillStyle = 'rgba(' + vw.water + ',' + (.5 - i * .022) + ')'; c.fillRect(W * .7 - wl + ((i * 29) % 40 - 20) * (i / 8) + 5 * Math.sin(clock + i), wy, wl * 2, 2); }
-    if (vw.fall && !calm) for (i = 0; i < 34; i++) { var fy = (i * 97 + clock * (18 + i % 5 * 7)) % T.sill, fx = (i * 61 + Math.sin(clock * .8 + i) * 16 + W) % W; c.fillStyle = 'rgba(' + vw.fall + ',' + (.5 + i % 4 * .13) + ')'; c.beginPath(); c.ellipse(fx, fy, 1.5 + i % 3, vw.extra === 'bloom' ? 1 + i % 2 : 1.5 + i % 3, clock + i, 0, 7); c.fill(); }
+    if (vw.fall && !calm) for (i = 0; i < 34; i++) { var fy = (i * i * 53 + i * 97 + clock * (18 + i % 5 * 7)) % T.sill, fx = (i * 61 + Math.sin(clock * .8 + i) * 16 + W) % W; c.fillStyle = 'rgba(' + vw.fall + ',' + (.5 + i % 4 * .13) + ')'; c.beginPath(); c.ellipse(fx, fy, 1.5 + i % 3, vw.extra === 'bloom' ? 1 + i % 2 : 1.5 + i % 3, clock + i, 0, 7); c.fill(); }
     if (glow) { c.fillStyle = 'rgba(255,214,150,' + glow * .16 + ')'; c.fillRect(0, 0, W, T.sill); }
     // 점수
-    var sz = shown >= 99999 ? 24 : 32; text(String(Math.round(shown)), 14, 26, sz + 4 * glow, '#fff');
+    c.fillStyle = 'rgba(30,18,58,.42)'; rr(6, 7, 104, 56, 13); c.fill();
+    var sz = shown >= 99999.5 ? 23 : shown >= 9999.5 ? 28 : 32; text(String(Math.round(shown)), 14, 26, sz + 4 * glow, '#fff');
     text(daily ? '남은 블록 ' + (sim.limit - sim.drops) : '최고 ' + Math.max(sim.score, G.best('sandjar') || 0), 15, 51, 14, 'rgba(255,240,226,.92)');
     jobs();
     q = menuBtn(); c.fillStyle = 'rgba(30,18,58,.5)'; rr(q.x + 6, q.y + 6, 40, 40, 12); c.fill(); c.fillStyle = '#fff'; for (i = 0; i < 3; i++) { rr(q.x + 16, q.y + 17 + i * 7.5, 20, 3, 1.5); c.fill(); }
@@ -660,3 +712,5 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   menu();
 })();
 </script>
+</body>
+</html>
