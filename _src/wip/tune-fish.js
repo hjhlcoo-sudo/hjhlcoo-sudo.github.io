@@ -2,7 +2,7 @@
 // 단계마다 후보 36개를 "보통 사람처럼 두는 봇"으로 여러 판 돌려 목표 성공률에 가장 가까운 것을 고른다.
 const fs = require('fs'), path = require('path');
 const write = process.argv.includes('--write');
-const file = [path.join(__dirname, '70-fish-bread.html'), path.join(__dirname, '../src/games/70-fish-bread.html')].find(f => fs.existsSync(f));
+const file = [path.join(__dirname, '70-fish-bread.html'), path.join(__dirname, '../store/70-fish-bread.html')].find(f => fs.existsSync(f));
 const src = fs.readFileSync(file, 'utf8'), core = src.split('/*CORE*/')[1].split('/*END*/')[0];
 const K = new Function('var CAP=5,ACTIVE=2,NEED=3,DX=[1,0,-1,0],DY=[0,1,0,-1];' + core + ';return {build,levelOf,variant,newState,serve,free,openLids,TUNED,CAP};')();
 
