@@ -38,6 +38,20 @@
     g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
   }
+  // 게임별 전용 소리를 만들 때 쓰는 재료 (when = 몇 초 뒤에 낼지)
+  G.tone = function (freq, dur, type, vol, slide, when) {
+    if (when) setTimeout(function () { tone(freq, dur, type, vol, slide); }, when * 1000); else tone(freq, dur, type, vol, slide);
+  };
+  var nbuf = null;
+  G.noise = function (dur, vol, filter, freq, slide) { // 바스락·지글 같은 잡음 계열
+    if (muted) return; var a = ac(); if (!a) return;
+    if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate, a.sampleRate); var d = nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = nbuf; s.loop = true; f.type = filter || 'bandpass'; f.frequency.setValueAtTime(freq || 1500, t);
+    if (slide) f.frequency.exponentialRampToValueAtTime(Math.max(40, (freq || 1500) * slide), t + dur);
+    g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.02);
+  };
   G.sfx = function (name, n) {
     switch (name) {
       case 'tap': tone(660, 0.07, 'triangle', 0.12); break;
