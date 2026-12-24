@@ -380,7 +380,10 @@ body::before{opacity:.55}
 .duob small{display:block;font-size:11px;font-weight:400;color:var(--mut);opacity:1}.duob b{display:block;white-space:nowrap}
 #duoWho{display:flex;align-items:center;gap:8px;text-align:left;overflow:hidden}#duoWho i{font-style:normal;font-size:20px}#duoWho span{min-width:0}#duoWho small,#duoWho b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duob.empty #duoWho{justify-content:center;border-style:dashed}
 #duoAim{width:92px}#duoSwap{width:88px;background:linear-gradient(90deg,rgba(5,3,12,.6) calc(var(--p,0)*100%),transparent 0),color-mix(in srgb,var(--hc) 30%,#1d1529);opacity:1}#duoSwap.ready{border-color:var(--hc);box-shadow:0 0 14px -3px var(--hc)}
-.chgrid.duo .chc:last-child{grid-column:auto}</style>
+.chgrid.duo .chc:last-child{grid-column:auto}
+.chc.lk{opacity:.62;filter:none}.chc.lk canvas{filter:grayscale(1) brightness(.28)}.chc.nw{border-style:dashed}.chc .rt{color:#ffe07a}.chc.arm{border-style:solid;border-color:#ffe07a;box-shadow:0 0 0 2px #ffe07a,0 0 26px -4px #ffe07a}
+.duob.lock #duoWho{background:linear-gradient(90deg,rgba(240,195,90,.26) calc(var(--lp,0)*100%),rgba(0,0,0,.32) 0);color:var(--mut)}
+.duob.tk #duoWho{border-color:#ffe07a;color:#ffe07a;box-shadow:0 0 16px -3px #ffe07a;animation:tkp 1.2s ease-in-out infinite alternate}@keyframes tkp{to{box-shadow:0 0 24px 0 #ffe07a}}@media(prefers-reduced-motion:reduce){.duob.tk #duoWho{animation:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -694,7 +697,18 @@ const strongVs=k=>Object.keys(WK).filter(q=>WK[q].includes(k)).map(q=>WKN[q]).jo
 /* [함께 있을 때 주는 도움, 교대 기술 이름, 교대 기술 설명] */
 const DUO={blade:['치명타 확률 +8%','난무','앞의 적 5마리를 크게 베어요'],mage:['스킬 쿨타임 -12%','빙결','모든 적을 3초 동안 느리게 해요'],knight:['성 최대 체력 +25%','방패 돌진','성 앞의 적을 멀리 밀어내고 기절시켜요'],tamer:['동료·펫 피해 +50%','저격 화살','뒤쪽 적과 치유사 3마리를 쏴요'],rogue:['모든 골드 +15%','급습','가장 강한 적 하나를 크게 찔러요'],smith:['강화 성공 +4%','지진','모든 적을 기절시키고 방패를 부숴요'],robot:['보스·정예 피해 +20%','일제 포격','모든 적에게 포탄을 쏴요']};
 function pickTarget(vm){const a=st.aim||'front';if(a==='strong')return vm.reduce((p,m)=>m.hp>p.hp?m:p);if(a==='back')return vm.find(m=>m.tr==='healer')||vm.reduce((p,m)=>m.x>p.x?m:p);return vm.reduce((p,m)=>m.x<p.x?m:p)}
-function xpAll(n){const d=duo();asHero(leadK(),()=>gainXp(n));if(d){const c=cxOf(d);c.xp+=n*.6;let up=0;while(c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;up++}if(up)floats.push({x:PX+10,y:GY-84,txt:`${CHR[d].nm} Lv.${c.lv}`,c:'#7dffea',life:1.4,s:14})}}
+/* 영입: 가장 높은 영웅 레벨이 RECLV 를 넘을 때마다 한 명씩. 직접 RECLV[0]까지 키운 영웅은 영입권 없이도 동료 */
+const RECLV=[10,35,70,110,160,230];
+const recs=()=>{if(!Array.isArray(st.rec))st.rec=[];return st.rec},topLv=()=>Math.max(...Object.keys(CHR).map(k=>cxOf(k).lv));
+const ownH=k=>k===st.ch||recs().includes(k)||cxOf(k).lv>=RECLV[0];
+const recTk=()=>Object.keys(CHR).every(ownH)?0:Math.max(0,RECLV.filter(l=>topLv()>=l).length-recs().length);
+const recNext=()=>RECLV[recs().length+recTk()]||0;
+function recruit(k){if(ownH(k)||!recTk())return;recs().push(k);const c=cxOf(k),C=CHR[k],rc=rgbOf(C.c).join(',');c.du=1;c.lv=Math.max(c.lv,Math.floor(topLv()/2));
+ if(!duo())setDuo(k);snd('job');banner={t:2.6,T:2.6,c:C.c,h:'새 동료 영입!',s:`${C.ic} ${C.nm} Lv.${c.lv}`,pillar:1};flash=.5;flashC=rc;shakeT=.35;
+ rings.push({x:PX,y:GY-30,max:170,life:.9,L:.9,c:rc});puff(PX,GY-40,C.c,36,true);puff(PX,GY-40,'#fff',14,true);
+ $('log').textContent=`${C.ic} ${ga(k)} 동료가 됐어요! ${DUO[k][0]}`;save();ui()}
+function xpAll(n){const t0=recTk();xpAll0(n);if(recTk()>t0){banner={t:2.6,T:2.6,c:'#ffe07a',h:'영웅 영입 가능!',s:'한 명을 골라 데려오세요',pillar:1};snd('job');$('log').textContent='🎟️ 새 영웅을 한 명 데려올 수 있어요!'}}
+function xpAll0(n){const d=duo();asHero(leadK(),()=>gainXp(n));if(d){const c=cxOf(d);c.xp+=n*.6;let up=0;while(c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;up++}if(up)floats.push({x:PX+10,y:GY-84,txt:`${CHR[d].nm} Lv.${c.lv}`,c:'#7dffea',life:1.4,s:14})}}
 function duoStep(dt){swapCd=Math.max(0,swapCd-dt);wkT=Math.max(0,wkT-dt);recoil2=Math.max(0,recoil2-dt*6);const d=duo();if(!d||phase!=='fight')return;const vm=VM();atkT2-=dt;
  if(atkT2<=0&&vm.length)asHero(d,()=>{const iv=atkInt()/(rageT>0?2:1);atkT2=Math.max(atkT2,-dt);let nf=0;while(atkT2<=0&&nf<12){fire(PX+22,GY-30,pickTarget(vm));atkT2+=iv;nf++}recoil2=1})}
 function swapHero(){const d=duo();if(!d||swapCd>0||paused||ultT>0||(phase!=='fight'&&phase!=='break'))return;const h=hearts/maxHearts(),old=st.ch;st.ch=d;st.ch2=old;hearts=Math.max(1,Math.round(maxHearts()*Math.min(1,h)));swapCd=SWCD;jobAsked=false;setWeapon();newT=.5;snd('job');
@@ -709,15 +723,19 @@ function swapHero(){const d=duo();if(!d||swapCd>0||paused||ultT>0||(phase!=='fig
   else if(d==='smith')for(const m of vm){if(m.sh>0){m.sh=0;floats.push({x:m.x,y:GY-m.r*2-16,txt:'방패 파괴!',c:'#9fd8ff',life:1,s:14})}hit(m,2);if(!m.dead)m.stun=Math.max(m.stun||0,m.boss?.3:.9)}
   else if(d==='robot')for(const m of vm){hit(m,2.5);rings.push({x:m.x,y:GY-m.r,max:28,life:.35,L:.35,c:'255,160,60'})}}
  $('log').textContent=`${C.ic} ${ga(d)} 앞으로! ${DUO[d][2]}`;save();ui()}
-function showDuo(){if($('modal').classList.contains('on')||!CHR[st.ch])return;if(!paused){setPause(true,1);pzModal=true}chOpen=true;$('mbox').classList.add('wide');const cur=duo();
- $('mbox').innerHTML=`<h2>함께 싸울 영웅</h2><div class="sub" style="text-align:center">앞에는 ${CHR[st.ch].ic} ${ga(st.ch)} 있어요 · 두 번째 영웅은 원래 힘의 60%로 싸워요<br>두 명이 싸우면 몬스터 체력이 40% 늘어요 · 언제든 교대할 수 있어요</div><div class="chgrid duo">`+Object.entries(CHR).filter(([k])=>k!==st.ch).map(([k,c])=>`<button class="chc" data-c="${k}" style="--rc:${c.c}"><canvas id="pc-${k}" width="336" height="300"></canvas><span class="chn">${c.ic} ${c.nm}${k===cur?' · 출전 중':''}</span><span class="chr">Lv.${Math.max(cxOf(k).lv,cxOf(k).du?1:Math.floor(cxOf(st.ch).lv/2))} · ${jobTitle(k,jt(k))}</span><ul><li class="ul">도움: ${DUO[k][0]}</li><li>교대 기술 ${DUO[k][1]}: ${DUO[k][2]}</li><li>${strongVs(k)}에게 강해요</li></ul></button>`).join('')+`</div>${cur?'<button id="duoOff" class="ghost">혼자 싸우기</button>':''}<button id="jobX" class="ghost">닫기</button>`;
+function showDuo(){if($('modal').classList.contains('on')||!CHR[st.ch])return;if(!paused){setPause(true,1);pzModal=true}chOpen=true;$('mbox').classList.add('wide');const cur=duo(),tk=recTk(),nx=recNext(),rl=k=>Math.max(cxOf(k).lv,Math.floor(topLv()/2));
+ const L=Object.entries(CHR).filter(([k])=>k!==st.ch).sort((a,b)=>ownH(b[0])-ownH(a[0]));
+ $('mbox').innerHTML=`<h2>${tk?'🎟️ 영웅 한 명을 영입해요':'함께 싸울 영웅'}</h2><div class="sub" style="text-align:center">${tk?`지금 ${tk}명 데려올 수 있어요 · 영입한 영웅은 계속 남아요`:nx&&!Object.keys(CHR).every(ownH)?`다음 영입: 영웅 Lv.${nx} (지금 최고 Lv.${topLv()})`:'모든 영웅이 모였어요!'}<br>두 번째 영웅은 원래 힘의 60%로 싸우고, 몬스터 체력이 40% 늘어요</div><div class="chgrid duo">`+L.map(([k,c])=>{const o=ownH(k),lk=!o&&!tk;return`<button class="chc${lk?' lk':o?'':' nw'}" data-c="${k}" ${lk?'disabled':''} style="--rc:${c.c}"><canvas id="pc-${k}" width="336" height="300"></canvas><span class="chn">${lk?'🔒':c.ic} ${c.nm}${k===cur?' · 출전 중':''}</span><span class="chr">${o?`Lv.${cxOf(k).lv} · ${jobTitle(k,jt(k))}`:lk?'아직 영입하지 않았어요':`<b class="rt">영입하기 · Lv.${rl(k)}부터</b>`}</span><ul><li class="ul">도움: ${DUO[k][0]}</li><li>교대 기술 ${DUO[k][1]}: ${DUO[k][2]}</li><li>${strongVs(k)}에게 강해요</li></ul></button>`}).join('')+`</div>${cur?'<button id="duoOff" class="ghost">혼자 싸우기</button>':''}<button id="jobX" class="ghost">닫기</button>`;
  const end=()=>{chOpen=false;$('mbox').classList.remove('wide');closeJob()};$('jobX').addEventListener('click',end);
- if($('duoOff'))$('duoOff').addEventListener('click',()=>{setDuo(null);end()});
- for(const b of $('mbox').querySelectorAll('.chc'))b.addEventListener('click',()=>{setDuo(b.dataset.c);end()});$('mbox').scrollTop=0;$('modal').classList.add('on')}
-function setDuo(k){if(k===duo())return;const h=hearts/maxHearts();st.ch2=k;hearts=Math.max(1,Math.round(maxHearts()*Math.min(1,h)));if(k){snd('pick');swapCd=SWCD;atkT2=.4;const c=cxOf(k);if(!c.du){c.du=1;c.lv=Math.max(c.lv,Math.floor(cxOf(st.ch).lv/2))}puff(PX,GY-20,CHR[k].c,22,true);$('log').textContent=`${CHR[k].ic} ${CHR[k].nm} 합류! ${DUO[k][0]}`}save();ui()}
-function duoUi(){const el=$('duoBar');if(!el)return;const d=duo(),L0=CHR[st.ch];el.style.display=L0?'':'none';if(!L0)return;el.classList.toggle('empty',!d);
- if(!d){$('duoWho').innerHTML='<b>＋ 함께 싸울 영웅 고르기</b>';return}
- const c=CHR[d],cx=cxOf(d),h=`<i>${c.ic}</i><span><b>Lv.${cx.lv} ${c.nm}</b><small>${jobCan(d)?'전직 가능!':DUO[d][0]}</small></span>`;el.style.setProperty('--hc',c.c);if($('duoWho').dataset.h!==h||$('duoWho').innerHTML.startsWith('<b>')){$('duoWho').innerHTML=h;$('duoWho').dataset.h=h}
+ if($('duoOff'))$('duoOff').addEventListener('click',()=>{setDuo(null);end()});let arm=null;
+ for(const b of $('mbox').querySelectorAll('.chc:not(.lk)'))b.addEventListener('click',()=>{const k=b.dataset.c;if(ownH(k)){setDuo(k);end();return}
+  if(arm!==k){arm=k;for(const q of $('mbox').querySelectorAll('.nw')){q.classList.toggle('arm',q===b);q.querySelector('.rt').textContent=q===b?'한 번 더 누르면 영입!':`영입하기 · Lv.${rl(q.dataset.c)}부터`}snd('click');return}
+  end();recruit(k)});$('mbox').scrollTop=0;$('modal').classList.add('on')}
+function setDuo(k){if(k===duo())return;const h=hearts/maxHearts();st.ch2=k;hearts=Math.max(1,Math.round(maxHearts()*Math.min(1,h)));if(k){snd('pick');swapCd=SWCD;atkT2=.4;const c=cxOf(k);if(!c.du){c.du=1;c.lv=Math.max(c.lv,Math.floor(topLv()/2))}puff(PX,GY-20,CHR[k].c,22,true);$('log').textContent=`${CHR[k].ic} ${CHR[k].nm} 합류! ${DUO[k][0]}`}save();ui()}
+function duoUi(){const el=$('duoBar');if(!el)return;const d=duo(),L0k=st.ch,L0=CHR[L0k];el.style.display=L0?'':'none';if(!L0)return;el.classList.toggle('empty',!d);
+ const tk=recTk(),any=Object.keys(CHR).some(k=>k!==L0k&&ownH(k));el.classList.toggle('tk',tk>0);el.classList.toggle('lock',!d&&!tk&&!any);
+ if(!d){const nx=recNext(),h=tk?'<b>🎟️ 영웅 한 명 영입하기!</b>':any?'<b>＋ 함께 싸울 영웅 고르기</b>':`<b>🔒 영웅 Lv.${nx}이 되면 한 명 더 영입해요</b>`;el.style.setProperty('--lp',Math.min(1,topLv()/(nx||1)));if($('duoWho').dataset.h!==h){$('duoWho').innerHTML=h;$('duoWho').dataset.h=h}return}
+ const c=CHR[d],cx=cxOf(d),h=`<i>${c.ic}</i><span><b>Lv.${cx.lv} ${c.nm}</b><small>${tk?'🎟️ 새 영웅 영입 가능!':jobCan(d)?'전직 가능!':DUO[d][0]}</small></span>`;el.style.setProperty('--hc',c.c);if($('duoWho').dataset.h!==h||$('duoWho').innerHTML.startsWith('<b>')){$('duoWho').innerHTML=h;$('duoWho').dataset.h=h}
  $('duoAim').lastChild.textContent=(AIMS.find(a=>a[0]===st.aim)||AIMS[0])[1];
  const sb=$('duoSwap'),r=swapCd<=0&&ultT<=0;sb.classList.toggle('ready',r);sb.disabled=!r;sb.style.setProperty('--p',swapCd/SWCD);sb.lastChild.textContent=swapCd>0?Math.ceil(swapCd)+'초':DUO[d][1]}
 const cxOf=k=>{st.cx=st.cx||{};return st.cx[k]||(st.cx[k]={lv:1,xp:0,jt:0})};
@@ -2244,7 +2262,7 @@ $('nick').value=st.nick||'';$('nickBtn').addEventListener('click',()=>{st.nick=$
 rankInit();$('field').append($('eras'),$('log'));
 {document.querySelector('.topbar').append(document.querySelector('.qbar'));document.querySelector('.topbar .qbar').before($('eraName'));const hr=document.createElement('div');hr.className='herorow';$('field').after(hr);hr.append($('heroBar'),$('hsk'));$('field').after($('log'));
  hr.insertAdjacentHTML('afterend','<div class="duob" id="duoBar" style="display:none"><button id="duoWho" aria-label="함께 싸우는 영웅"></button><button id="duoAim"><small>조준</small><b></b></button><button id="duoSwap"><small>교대</small><b></b></button></div>');
- $('duoWho').addEventListener('click',()=>duo()?showJob(duo()):showDuo());$('duoSwap').addEventListener('click',swapHero);
+ $('duoWho').addEventListener('click',()=>duo()&&!recTk()?showJob(duo()):showDuo());$('duoSwap').addEventListener('click',swapHero);
  $('duoAim').addEventListener('click',()=>{const j=AIMS.findIndex(a=>a[0]===(st.aim||'front'));st.aim=AIMS[(j+1)%3][0];snd('click');$('log').textContent=`함께 싸우는 영웅이 ${AIMS[(j+1)%3][1]}을(를) 먼저 노려요`.replace('적을(를)','적을').replace('치유사을(를)','치유사를');save();ui()})}
 if(st.lives===0){phase='over';showRetreat()}
 if(st.mig9note){delete st.mig9note;save();setTimeout(()=>{$('log').textContent='업데이트! 몬스터가 강해지고 전직을 고를 수 있게 됐어요 · 지금 무기에 맞는 웨이브로 옮겼어요'},400)}
