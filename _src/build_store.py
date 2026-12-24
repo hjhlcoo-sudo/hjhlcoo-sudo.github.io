@@ -2,13 +2,13 @@
 사용: python3 build_store.py fish-bread   (광고 ID는 play/<slug>/onestore-config.js 에 직접 넣고, 다시 빌드해도 유지됨)"""
 import re, sys, shutil
 from pathlib import Path
-R = Path(__file__).parent; slug = sys.argv[1]
-src = next(f for f in [*(R/'store').glob('*.html'), *(R/'src/games').glob('*.html')] if f'slug: {slug}\n' in f.read_text('utf-8'))
+R = Path(__file__).parent; slug = sys.argv[1]; wip = '--wip' in sys.argv  # --wip: 만드는 중인 게임을 _src/preview/play/ 에만 만들어 본다
+src = next(f for f in [*(R/'wip' if wip else R/'store').glob('*.html'), *(R/'src/games').glob('*.html')] if f'slug: {slug}\n' in f.read_text('utf-8'))
 head, rest = src.read_text('utf-8').split('\n---\n', 1)
 m = dict(l.split(': ', 1) for l in head.splitlines() if ': ' in l)
 body, tail = rest.split('<!--info-->', 1); script = tail.split('<!--script-->', 1)[1]
 A = R/'src/assets'; css = (A/'game.css').read_text('utf-8'); js = (A/'game.js').read_text('utf-8')
-out = R.parent/'play'/slug; out.mkdir(parents=True, exist_ok=True)
+out = (R/'preview' if wip else R.parent)/'play'/slug; out.mkdir(parents=True, exist_ok=True)
 html = f'''<!doctype html>
 <html lang="ko">
 <head>
