@@ -1,0 +1,18 @@
+/* 쭉쭉 청개구리 난이도 점검. node _src/wip/tune-frog.js [단계마다 판 수] [마지막 단계]  SKILL=0.3(초보) 0.6(보통) 0.9(잘함), UPS=0이면 키우지 않고, DAILY=1이면 오늘의 소나기 높이 */
+const fs = require('fs'), path = require('path'), f = ['../store/130-frog.html', '130-frog.html'].map(p => path.join(__dirname, p)).find(p => fs.existsSync(p));
+const src = fs.readFileSync(f, 'utf8'), make = fix => new Function(src.split('/*CORE*/')[1].split('/*END*/')[0].replace(/var FIX = '.*?';/, "var FIX = '" + (fix === undefined ? src.match(/var FIX = '(.*?)';/)[1] : fix) + "';") + ';return {newStage,step,bot,press,release,UP}')(); let A = make();
+const N = +process.argv[2] || 20, LAST = +process.argv[3] || 40, SK = { v: +(process.env.SKILL || .6) };
+function run(n, s, up, daily) { const g = A.newStage(n, up, daily), me = { skill: SK.v, seed: s }; while (!/win|lose/.test(g.st) && g.t < 400) { const a = A.bot(g, me, 1 / 60); if (a === 'up') A.release(g); else if (a) A.press(g, a[0], a[1]); A.step(g, 1 / 120); A.step(g, 1 / 120); g.ev = []; } if (g.t >= 400) console.log('끝나지 않음', n, s, g.p, g.water); return g; }
+const avg = (L, h) => L.reduce((s, g) => s + h(g), 0) / L.length;
+if (process.env.DAILY) { const L = []; for (let i = 0; i < N; i++) L.push(run(1, i + 1, { len: 2, leaf: 1, zing: 1, fun: 1, mag: 2 }, 20261200 + i)); const h = L.map(g => g.top).sort((a, b) => a - b); console.log('높이 중앙값', h[N >> 1].toFixed(0), '최저', h[0].toFixed(0), '최고', h[N - 1].toFixed(0), '시간', avg(L, g => g.t).toFixed(0), '초'); process.exit(); }
+const grow = n => ({ len: Math.min(5, n / 8 | 0), leaf: n > 12 ? n > 45 ? 2 : 1 : 0, zing: Math.min(4, n / 11 | 0), fun: Math.min(4, n / 11 | 0), mag: Math.min(4, n / 9 | 0) });
+if (process.argv.includes('--fit')) { // 단계마다 길 24가지를 돌려 보고 난이도가 알맞은 것을 골라 원본에 쓴다 (약 5분, 뒤에서 돌릴 것)
+  let fix = ''; for (let n = 1; n <= 80; n++) { const k = (n - 1) % 40, T = n < 6 ? 1 : .96 - k * .007 - (n > 40 ? .05 : 0) - (k % 10 === 9 ? .06 : 0); let best = 0, bs = 1e9, info = ''; for (let c = 0; c < 24 && bs > .03; c++) { A = make(fix + c.toString(36)); const rate = (sk, m) => { let w = 0, d = 0; for (let i = 0; i < m; i++) { const g = run(n, i * 77 + 5, grow(n)); if (g.st === 'win') w++; d += g.dew; } return [w / m, d / m]; }; const at = (v, m) => { SK.v = v; return rate(v, m); }, L = [at(.15, 24)]; if (Math.abs(L[0][0] - T) * 2 >= bs) continue; L.push(at(.5, 14), at(.9, 10)); const s = Math.abs(L[0][0] - T) * 2 + Math.max(0, .95 - L[1][0]) * 5 + (1 - L[2][0]) * 8 + Math.max(0, .8 - L[1][1]) * .3; if (s < bs) { bs = s; best = c; info = L.map(a => a[0].toFixed(2)).join(' '); } } fix += best.toString(36); console.log(n, '목표', T.toFixed(2), '서툼·보통·잘함', info); }
+  fs.writeFileSync(f, src.replace(/var FIX = '.*?';/, "var FIX = '" + fix + "';")); process.exit();
+}
+let up = {}, coin = 0;
+for (let n = 1; n <= LAST; n++) {
+  const L = []; for (let i = 0; i < N; i++) L.push(run(n, i * 77 + 5, up)); const w = L.filter(g => g.st === 'win'), inc = avg(L, g => g.st === 'win' ? g.got + 20 + n : g.got / 2);
+  console.log(`${n}단계 ${L[0].goal}m 성공 ${Math.round(w.length / N * 100)}% 별 ${w.length ? avg(w, g => g.star).toFixed(1) : '-'} ${avg(L, g => g.t).toFixed(0)}초 쌩 ${avg(L, g => g.zing).toFixed(0)} 빠짐 ${avg(L, g => g.falls).toFixed(1)} 맞음 ${avg(L, g => g.hits).toFixed(1)} 이슬 ${avg(L, g => g.dew).toFixed(1)} 수입 ${inc.toFixed(0)} ${JSON.stringify(up)}`);
+  coin += inc; for (;;) { const k = process.env.UPS === '0' ? null : Object.keys(A.UP).filter(k => A.UP[k].day <= n + 1 && (up[k] || 0) < A.UP[k].max).sort((a, b) => A.UP[a].c(up[a] || 0) - A.UP[b].c(up[b] || 0))[0]; if (!k || A.UP[k].c(up[k] || 0) > coin) break; coin -= A.UP[k].c(up[k] || 0); up[k] = (up[k] || 0) + 1; }
+}
