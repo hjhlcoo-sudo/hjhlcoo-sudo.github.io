@@ -1,0 +1,33 @@
+// 달밤 강강술래 등록용 그림: FONT=<black-han-sans korean woff2> node _src/wip/test/ganggang-art.js → play/ganggang/store/
+// 실제 게임을 실제 터치로 하다가 장면이 나오면 찍는다. N=1i 처럼 골라서 만들 수 있음(i는 아이콘과 대표 그림)
+const { open, HOOK, E, run, wait } = require('./ganggang-lib'), { FULL } = require('./ganggang'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const OUT = path.join(__dirname, '../../../play/ganggang/store/'); fs.mkdirSync(OUT, { recursive: true }); const F = fs.readFileSync(process.env.FONT).toString('base64'), FL = fs.readFileSync(process.env.FONT.replace('korean', 'latin')).toString('base64');
+const css = `@font-face{font-family:H;src:url(data:font/woff2;base64,${F})}@font-face{font-family:L;src:url(data:font/woff2;base64,${FL})}*{margin:0}body{font-family:H,L,"Black Han Sans"}`, clean = 'g.t>4&&g.inv<=0&&!g.end&&g.fr.filter(f=>f.lost).length<2';
+const SHOTS = [['손잡고 빙 둘러 강강술래!', 9, '#3f7a70', `(()=>{const g=__t.g;return ${clean}&&(g.hh===g.hits||(g.hh=g.hits,g.ht=g.t,0))&&g.t-g.ht>1.6&&g.ring&&g.ring.n>=2&&g.ring.t>.08&&g.ring.t<.4&&g.ch.length>11&&g.y>45&&g.y<115})()`, 0], ['달이 차면 달맞이 한 방!', 13, '#2f6f86', `(()=>{const g=__t.g;return g.glow>0&&g.glow<g.glowD-.3&&g.glow>g.glowD-1.2&&g.y>50&&g.y<115&&g.x>25&&g.x<75&&g.ch.length>11&&g.es.length>=4&&g.fr.filter(f=>f.lost).length<2})()`, 2], ['구슬 여우와 한판!', 20, '#5b4fc7', `(()=>{const g=__t.g;return ${clean}&&(g.boss.st==='aim'&&g.boss.t>.7||g.pj.length>3&&g.pj[0].t<.5)&&g.ch.length>10&&g.boss.y>35&&g.boss.y<110&&g.boss.x>25&&g.boss.x<75})()`, 0], ['어둠에 갇힌 동무 구하기', 28, '#a3503c', `(()=>{const g=__t.g;return g.t>3&&!g.end&&g.fr.filter(f=>f.lost).length<2&&g.ring&&g.ring.n&&g.ring.t>.1&&g.ring.t<.4&&g.moon>=1&&g.moon<4&&g.ch.length>11})()`, 3], ['눈꽃 언덕, 더 큰 동그라미!', 35, '#4a5fa8', `(()=>{const g=__t.g;return g.ring&&g.ring.n>=3&&g.ring.k>10&&g.ring.t>.08&&g.ring.t<.45&&g.ch.length>14&&!g.end})()`, 4]];
+(async () => {
+  const only = process.env.N, b2 = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  await Promise.all(SHOTS.map(async ([t, n, col, until, lt], i) => {
+    if (only && !only.includes(i + 1)) return; const p = await open('ganggang', { width: 400, height: 640 }, { hook: HOOK, dpr: 1.8, ls: FULL(41, { lt, up: { spd: 3, pal: 5, hp: 1, sp: 3 } }) }); let r;
+    for (let z = 0; z < 10; z++) { await E(p, n => __t.start(n), n); await wait(p, 400); await p.tap('#sb [data-a="res"]'); r = await run(p, 60000, `(${until})?(__t.hold=true):false`, .9); if (r === 2) break; await wait(p, 700); }
+    await E(p, () => { __t.notoast(); }); await wait(p, 80); const im = (await p.screenshot()).toString('base64'), errs = p.errs; await p.b.close();
+    const q = await b2.newPage({ viewport: { width: 720, height: 1280 } }); await q.setContent(`<style>${css}h1{height:128px;width:720px;background:${col};color:#fff;font-size:54px;font-weight:400;display:flex;align-items:center;justify-content:center;white-space:nowrap}img{display:block;width:720px;height:1152px}</style><h1>${t}</h1><img src="data:image/png;base64,${im}">`); await q.evaluate(() => document.fonts.ready); await q.screenshot({ path: OUT + 'shot' + (i + 1) + '.png' }); await q.close(); console.log(i + 1, r, errs);
+  }));
+  if (!only || only.includes('i')) {
+    const p = await open('ganggang', { width: 1024, height: 578 }, { hook: HOOK }); await p.addStyleTag({ content: css });
+    const art = kind => p.evaluate(async kind => {
+      await document.fonts.load('60px H', '달밤강강술래'); await document.fonts.load('60px L', '!'); const T = __t, el = T.el, icon = kind === 'icon', w = icon ? 512 : 1024, h = icon ? 512 : 578, o = document.createElement('canvas'), INK = '#2a2140'; o.width = w; o.height = h; const c = o.getContext('2d'); c.lineCap = c.lineJoin = 'round';
+      c.fillStyle = T.lg(c, 0, 0, 0, h, ['#1d1a4a', '#4a429a', '#8f6cc0']); c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) T.star5(c, (i * 173.7) % w, (i * 97.3) % (h * .55), 2 + i % 3 * 1.4, 'rgba(255,255,255,.75)');
+      const moon = (x, y, r) => { const q = c.createRadialGradient(x, y, r * .8, x, y, r * 1.7); q.addColorStop(0, 'rgba(255,236,160,.75)'); q.addColorStop(1, 'rgba(255,236,160,0)'); c.fillStyle = q; c.fillRect(0, 0, w, h); el(c, x, y, r, r, '#ffe58a', '#fff6cf', r * .04); [[-.4, -.35, .17], [.5, -.3, .2], [.05, -.7, .1]].forEach(m => el(c, x + m[0] * r, y + m[1] * r, m[2] * r, m[2] * r * .85, '#f5d272')); };
+      const ring = (cx, cy, rx, ry, n, z, inner, off) => { const A = [...Array(n)].map((_, i) => { const a = i * Math.PI * 2 / n + off; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, i, a]; }), half = f => { [[INK, 1.9 * z + 6], ['#fff1d6', 1.7 * z]].forEach(s => { c.beginPath(); A.forEach((p, i) => { const q = A[(i + 1) % n], m = (p[1] + q[1]) / 2; if (f ? m < cy : m >= cy) return; c.moveTo(p[0], p[1] - 7.4 * z); c.lineTo(q[0], q[1] - 7.4 * z); }); c.strokeStyle = s[0]; c.lineWidth = s[1]; c.stroke(); }); A.filter(p => f ? p[1] >= cy : p[1] < cy).sort((a, b) => a[1] - b[1]).forEach(p => { el(c, p[0], p[1], z * 4.6, z * 1.8, 'rgba(20,14,50,.3)'); const front = Math.abs(p[1] - cy - ry) < 2; T.kidP(c, p[0], p[1], z * (front ? 1.12 : 1), front ? T.lead() : T.pal(p[2]), { f: p[0] < cx ? 1 : -1, m: 'happy', boy: !front && p[2] % 2, s: 1 + p[2] % 2 }); }); }; el(c, cx, cy, rx * 1.02, ry * 1.05, 'rgba(255,236,160,.55)'); half(0); inner(); half(1); };
+      if (icon) {
+        moon(256, 190, 172); el(c, 256, 520, 420, 210, '#3f7a70', INK, 9); ring(256, 396, 182, 92, 6, 9.4, () => { T.enP(c, 0, 256, 352, 60, 1, { d: 0 }); }, 0);
+      } else {
+        moon(690, 210, 190); c.beginPath(); c.moveTo(0, 578); for (let x = 0; x <= 1030; x += 10) c.lineTo(x, 372 + Math.sin(x * .009) * 24 + Math.sin(x * .023) * 9); c.lineTo(1024, 578); c.fillStyle = '#393679'; c.fill(); el(c, 560, 700, 820, 290, '#3f7a70', INK, 6); ring(690, 432, 262, 100, 10, 7.8, () => { T.enP(c, 1, 582, 418, 32, 1, {}); T.enP(c, 0, 690, 404, 50, 1, { d: 0 }); T.enP(c, 8, 796, 410, 36, 2, { d: -1 }); }, 0);
+        const txt = (s, x, y, z, col, st) => { c.font = z + 'px H, L'; c.textAlign = 'left'; c.lineWidth = z * .3; c.strokeStyle = INK; c.strokeText(s, x, y); c.lineWidth = z * .15; c.strokeStyle = st; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }; txt('달밤', 38, 122, 92, '#fff', '#5b4fc7'); txt('강강술래', 38, 246, 116, '#e8483f', '#fff6e0'); txt('손잡고 달려', 44, 326, 34, '#ffe58a', '#393679'); txt('어둠을 빙!', 44, 372, 34, '#ffe58a', '#393679');
+      }
+      return o.toDataURL('image/png').split(',')[1];
+    }, kind);
+    for (const [k, f] of [['icon', 'icon.png'], ['feature', 'feature.png']]) fs.writeFileSync(OUT + f, Buffer.from(await art(k), 'base64')); await p.b.close(); console.log('icon, feature');
+  }
+  await b2.close();
+})();
