@@ -1,0 +1,13 @@
+// 꿀꺽 요술항아리 점검: node _src/wip/tune-jar.js [횟수] [첫] [끝]  SKILL=0.5, NOUP=1. --fit: 보통 봇이 걸린 시간으로 별 시간(TS)과 제한 시간(TM) 표를 다시 쓴다
+const fs = require('fs'), path = require('path'); const F = [path.join(__dirname, '../store/260-jar.html'), path.join(__dirname, '260-jar.html')].find(f => fs.existsSync(f));
+const src = fs.readFileSync(F, 'utf8'), core = src.split('/*CORE*/')[1].split('/*END*/')[0];
+const C = new Function(core + ';return{spec,dailySpec,newRun,tick,bot,sz,KD,TXP,NX,sizeFor,TM}')();
+const A = process.argv.slice(2).filter(a => a[0] !== '-'), N = +A[0] || 20, a = +A[1] || 1, b = +A[2] || 40, fit = process.argv.includes('--fit'), sk = +(process.env.SKILL || .5);
+const med = q => q.slice().sort((x, y) => x - y)[q.length >> 1];
+function play(s, sk, up, T) { const g = C.newRun(s, up); if (T) g.t = g.T = T; let n = 0; while (g.st === 'go' && n++ < 60 * 400) { C.bot(g, sk, 1 / 60); C.tick(g, 1 / 60); g.ev.length = 0; } return g; }
+if (process.env.DAILY) { for (let d = 1; d < 9; d++) { const q = []; let z = 0; for (let i = 0; i < N; i++) { const g = play(C.dailySpec(20270100 + d), sk, {}); q.push(g.score); z = g.z; } console.log(d, C.dailySpec(20270100 + d).p, '점수', med(q), Math.min(...q), Math.max(...q), '크기', z + 1); } process.exit(); }
+const out = [], TS = [];
+for (let n = a; n <= b; n++) { const s = C.spec(n), p = Math.floor((n - 1) / 5), up = process.env.NOUP || fit ? {} : { size: Math.min(4, p >> 1), spd: Math.min(4, p + 1 >> 1), time: Math.min(4, p >> 1) };
+  if (fit) { const el = [], bn = []; let r = 0; for (let i = 0; i < N; i++) { const g = play(s, .5, up, 300); if (g.st === 'win') { el.push(g.el); bn.push(g.t + g.el - 300); } else r++; } const m = med(el); TS.push(Math.round(m)); out.push(Math.max(28, Math.round(m * (n < 6 ? 1.95 : n < 16 ? 1.6 : n < 31 ? 1.45 : 1.35) + 7 - med(bn) * .6))); console.log(n, '걸린 시간', m.toFixed(0), '덤', med(bn).toFixed(0), '→', out[out.length - 1], r ? '못 끝냄 ' + r : ''); }
+  else { let w = 0; const st = [0, 0, 0, 0], el = [], zz = []; for (let i = 0; i < N; i++) { const g = play(s, sk, up); zz.push(g.z + 1); if (g.st === 'win') { w++; el.push(g.el); st[g.el <= s.s3 ? 3 : g.el <= s.s2 ? 2 : 1]++; } } const g = C.newRun(s, up), tx = g.its.reduce((q, o) => q + C.TXP[C.KD[o.k][2]], 0); console.log(n, 'T' + s.T.toFixed(0), (w / N * 100).toFixed(0) + '%', '별', st.slice(1).join('/'), '시간', el.length ? med(el).toFixed(0) : '-', '크기', med(zz), '물건', g.its.length, 'xp', tx, g.need.map(q => C.KD[q.k][0] + q.n + '/' + (g.all[q.k] || 0)).join(' ')); } }
+if (fit) { fs.writeFileSync(F, src.replace(/var TS = \[[^\]]*\], TM = \[[^\]]*\]/, 'var TS = [' + TS.join(', ') + '], TM = [' + out.join(', ') + ']')); console.log('썼음', F); }
