@@ -1,0 +1,9 @@
+/* 와르르 짐꾼 곰 첫 점검(360x640): WIP=1 OUT=<폴더> node _src/wip/test/porter-bear.js. 완성 단계에서 두 화면 크기·전체 창·뒤쪽 길까지 늘릴 것 */
+const L=require('./porter-bear-lib');(async()=>{const O=process.env.OUT;
+const p=await L.open('porter-bear',{width:360,height:640},{hook:L.HOOK});const sh=n=>p.screenshot({path:O+`/n${n}.png`});await sh(0);console.log('home back',await p.back());
+await p.tap('#sbb [data-a=nx]');await L.wait(p,300);await sh(1);console.log('intro back',await p.back());await p.tap('#sbb [data-a=nx]');await L.wait(p,200);await p.tap('#sbb [data-a=res]');await L.wait(p,500);await sh(2);
+console.log('win',await L.run(p,90000,{until:()=>__t.g.st==='go'&&__t.g.x>40}));await sh(3);console.log('pause',await p.back());await L.wait(p,300);await sh(4);console.log('resume',await p.back());console.log(await L.run(p,90000));await L.wait(p,600);await sh(5);
+let c0=await L.E(p,()=>__t.sv.coin);await p.tap('#sbb [data-a=dbl]');await L.wait(p,600);console.log('dbl',c0,await L.E(p,()=>__t.sv.coin),await p.locator('.coin').textContent());
+await L.E(p,()=>__t.start(33));await L.wait(p,200);await p.tap('#sbb [data-a=res]');console.log('idle',await L.run(p,120000,{idle:1}));await L.wait(p,600);await sh(6);const x0=await L.E(p,()=>[__t.g.st,__t.g.x|0,__t.g.took]);
+if(x0[0]==='fail'){await p.evaluate(()=>__sdk.mode='no');await p.tap('#sbb [data-a=rev]');await L.wait(p,500);console.log('cancel',await p.locator('[data-a=rev]').textContent());await L.wait(p,2300);await p.evaluate(()=>__sdk.mode='ok');await p.tap('#sbb [data-a=rev]');await L.wait(p,700);await sh(7);console.log('revive',x0,await L.E(p,()=>[__t.g.st,__t.g.x|0,__t.count(__t.g)]));console.log(await L.run(p,60000));await L.wait(p,600);await sh(8);console.log(await L.E(p,()=>[__t.g.st,__t.g.x|0,__t.g.got]))}
+await L.E(p,()=>__t.home());await p.tap('#sbb [data-a=log]');await L.wait(p,300);await sh(9);console.log('err',p.errs);await p.b.close()})().catch(e=>{console.error(e);process.exit(1)})
