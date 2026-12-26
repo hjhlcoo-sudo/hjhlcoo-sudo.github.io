@@ -342,7 +342,7 @@ h1: 실 푸는 고양이 — 뜨개 그림 풀기 퍼즐
   };
 
   // ---- 진행 ----
-  function begin(i, d) {
+  function begin(i, d) { if (G.play) G.play();
     epoch++; daily = !!d; no = i; load(); playing = true; hidePanel(); conts = 0; turns = 0;
     sim.cols.forEach(function (q, a) { q.forEach(function (o, n) { var p = queuePos(a, n); o.x = p[0]; o.y = p[1] + 90 + n * 40; o.r = qr(n); }); });
     G.noise(.25, .03, 'highpass', 2500, .5); news();
@@ -374,7 +374,7 @@ h1: 실 푸는 고양이 — 뜨개 그림 풀기 퍼즐
   }
   function swap(id, e, w, h) { var o = document.getElementById(id); if (!o) return; e.style.width = w + 'px'; e.style.height = (h || w) + 'px'; e.id = id; o.replaceWith(e); }
 
-  function ended() {
+  function ended() { if (G.done) G.done();
     playing = false; var win = sim.state === 'win', mine = epoch;
     if (win) {
       reward(); SND.win(); G.vibrate([30, 40, 60]); var n = sim.all.length, per = Math.min(5, Math.ceil(Math.sqrt(n * 1.2))), rows = Math.ceil(n / per);
@@ -444,9 +444,9 @@ h1: 실 푸는 고양이 — 뜨개 그림 풀기 퍼즐
   }
   function lost() {
     var left = Math.ceil(sim.left / sim.total * 100), mine = epoch;
-    var more = function () { hidePanel(); conts++; sim.more(); playing = true; var o = sim.seats[sim.seats.length - 1]; o.land = 1; SND.seat(); hint('방석 하나를 더 놓았어요!'); };
+    var more = function () { if (G.play) G.play(); hidePanel(); conts++; sim.more(); playing = true; var o = sim.seats[sim.seats.length - 1]; o.land = 1; SND.seat(); hint('방석 하나를 더 놓았어요!'); };
     panel('<h3>앉을 방석이 없어요</h3><p>' + (left <= 40 ? '거의 다 왔어요! <b>' + left + '%</b> 남았어요.<br>' : '') + (conts ? '바깥에 많이 보이는 색부터 보내 보세요.' : '방석을 하나 더 놓고 이어갈 수 있어요.') + '</p>' +
-      (conts < 2 && sv.pad ? btn('go', 'pad', '비상 방석 쓰기 (' + sv.pad + '개 있음)') : '') + (conts < 2 ? adBtn('ad', '광고 보고 방석 하나 더') : '') + btn(conts < 2 && sv.pad ? 'sub' : 'go', 're', '다시 하기') + btn('sub', 'home', '첫 화면으로'),
+      (conts < 2 && sv.pad ? btn('go keep', 'pad', '비상 방석 쓰기 (' + sv.pad + '개 있음)') : '') + (conts < 2 ? adBtn('ad', '광고 보고 방석 하나 더') : '') + btn(conts < 2 && sv.pad ? 'sub' : 'go', 're', '다시 하기') + btn('sub', 'home', '첫 화면으로'),
       { pad: function () { if (!sv.pad) return; sv.pad--; save(); more(); }, ad: function (b) { watch(b, function (here) { if (here && mine === epoch) more(); else { sv.pad = Math.min(9, sv.pad + 1); save(); } }); }, re: function () { begin(no, daily); }, home: home }, 'home');
   }
   var kFrom = null, note = '';

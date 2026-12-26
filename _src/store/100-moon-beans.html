@@ -522,7 +522,7 @@ h1: 달토끼 콩대포 — 콩을 튕겨 막는 게임
     banner = g.rule ? { s: (day ? '오늘의 밤' : ch + '번째 밤') + ' · ' + RULE[g.rule].n, sub: RULE[g.rule].d, t: 2.8, d: 2.8 } : { s: ch + '번째 밤', t: 1.7 };
     g.en.concat(g.it).forEach(function (e) { view[e.id] = { y: e.y - 5, hit: 0, s: Math.random() * 6 }; });
   }
-  function enter() { g.ev = []; view = {}; fx = []; pops = []; rings = []; bolts = []; meteors = []; rx = g.x; combo = 0; endT = 0; aim = null; banner = null; cheer = 0; slow = 0; beanKind(); scene(); hide(); playing = true; }
+  function enter() { if (G.play) G.play(); g.ev = []; view = {}; fx = []; pops = []; rings = []; bolts = []; meteors = []; rx = g.x; combo = 0; endT = 0; aim = null; banner = null; cheer = 0; slow = 0; beanKind(); scene(); hide(); playing = true; }
   function cont(r) { g = r; g.nx = null; enter(); banner = { s: '이어서 막아요!', t: 1.2, d: 1.2 }; }
   function burst(x, y) { var k = [['#ffd34d', '#fff3b0'], ['#ff9ad0', '#fff'], ['#9adcff', '#e8f8ff'], ['#b8f08a', '#fff']][Math.random() * 4 | 0]; for (var i = 0; i < 44 && fx.length < 420; i++) { var a = i * .2856, z = S * (i % 2 ? 3.3 : 2) * (.92 + Math.random() * .16); fx.push({ x: x, y: y, vx: Math.cos(a) * z, vy: Math.sin(a) * z, g: 60, dr: 1.5, t: 1 + Math.random() * .35, r: i % 2 ? 3 : 3.6, col: k[i % 2] }); } rings.push({ x: x, y: y, r: S * 1.1, t: .35, col: k[0] }); G.noise(.16, .06, 'lowpass', 1300, .4); G.tone(700 + Math.random() * 500, .1, 'sine', .05, 1.4); }
   function tick(dt) {
@@ -609,7 +609,7 @@ h1: 달토끼 콩대포 — 콩을 튕겨 막는 게임
     panel(h, { pick: function (b, k) { if (b.dataset.done) return; b.dataset.done = 1; if (g.free) g.free--; choose(g, k); beanKind(); saveRun(); G.sfx('good'); G.vibrate(20); cheer = .8; hide(); playing = true; }, roll: function () { g.rr--; redo(); }, ad: function (b) { var r = g, o = g.offer; ad(b, function () { if (g === r && g.offer === o) { g.adr = (g.adr || 0) + 1; redo(); } else r.rr++; }); } }, function () { });
     if (!again) G.sfx('win'); draws(g.offer, function (q, k, z) { q.scale(z / 56, z / 56); icon(q, k); });
   }
-  function result() {
+  function result() { if (G.done) G.done();
     var win = g.st === 'win', ch = g.ch, r = g, first = false, fresh = sv.best;
     if (!g.done) { g.done = 1; dropRun(g.day);
       if (g.day) { first = win && sv.day !== g.day; if (first) { sv.streak = streak() + 1; sv.day = g.day; } } else if (win) { if (ch === sv.ch) { sv.ch++; sv.best = 0; } } else if (ch === sv.ch) sv.best = Math.max(sv.best, g.wave);

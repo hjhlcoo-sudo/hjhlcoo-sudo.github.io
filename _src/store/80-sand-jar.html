@@ -350,7 +350,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     return { x: b.x + b.w / 2 + (i < 0 ? 0 : (i - (l.length - 1) / 2) * w), y: b.y + 39, w: w, l: l };
   }
 
-  function start(d, s) {
+  function start(d, s) { if (G.play) G.play();
     var lucky = sv.luck && !d && !s; if (lucky) { sv.luck = 0; keep(); } rescue = false;
     daily = !!d; s = s || null; G.store.set(runKey(daily), s ? s.pack() : '');
     if (!s) { s = daily ? new Sim(today(), null, 36, 20) : new Sim(Math.random() * 1e9 | 0); s.old = daily ? 0 : G.best('sandjar') || 0; if (lucky) s.tray[1].c = RAIN; }
@@ -407,7 +407,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
     turn = 0; saved = false; sim.flip(rescue ? POUR * 2 : 0); rescue = false; cork = 0; jolt = .5; G.tone(520, .09, 'sine', .2, .35); G.noise(.8, .1, 'bandpass', 2200, .5); G.vibrate([25, 20, 60]); // 뽁!
     parts.push({ x: J.x + J.w / 2, y: J.y - 14, vx: 70, vy: -260, t: .9, cork: true, r: 0 });
   }
-  function over() {
+  function over() { if (G.done) G.done();
     playing = false; drag = null; dead = .001; jolt = 1; G.store.set(runKey(daily), ''); G.sfx('hit'); G.noise(.9, .08, 'lowpass', 900, .3); G.vibrate([60, 40, 160]);
     var s = sim; setTimeout(function () { if (sim !== s || playing) return; if (window.GAME_ADS && !sim.cont) offer(); else result(false); }, 1300);
   }
@@ -440,7 +440,7 @@ h1: 색모래 유리병 — 붓고 잇는 모래 퍼즐
   }; }
   function lucky(b) { sv.luck = 1; keep(); b.disabled = true; b.textContent = '다음 판에 무지개 블록이 나와요!'; G.sfx('win'); }
   function shareBtn() { return window.IN_STORE ? '' : btn('sub', 'share', '자랑하기'); }
-  function finish() { // 오늘의 병을 다 부음
+  function finish() { if (G.done) G.done(); // 오늘의 병을 다 부음
     playing = false; drag = null; msg = null; G.store.set(runKey(true), ''); glow = 1;
     if (sim.flips) { sim.score += sim.flips * 100; pops.push({ x: J.x + J.w / 2, y: J.y + J.h * .4, t: 0, s: '+' + sim.flips * 100, m: '남은 뒤집기', big: 1.1 }); }
     setTimeout(function () { result(true); }, 1000);
