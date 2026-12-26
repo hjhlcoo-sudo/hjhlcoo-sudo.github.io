@@ -1,6 +1,6 @@
 /* 졸졸 두더지 시험 도우미: 판에 적힌 정답 길을 실제 터치로 판다 */
 const { open } = require('./store-lib');
-const HOOK = 'window.__t={get g(){return g},sv:sv,start:start,step:step,dig:dig,punch:punch,home:home,LV:LV,mole:mole,crop:crop,flower:flower,drop:drop,txt:txt,world:world,layers:layers,get V(){return [S,OX,OY]},set hold(v){paused=v},set toast(v){toastT=v}};';
+const HOOK = 'window.__t={get g(){return g},sv:sv,start:start,step:step,dig:dig,punch:punch,home:home,LV:LV,mole:mole,decoP:decoP,lose:function(){g.end=1;g.shown=1;g.why="dry";g.lack=g.need;over()},WD:WD,start2:function(n){start(n,1)},crop:crop,flower:flower,drop:drop,txt:txt,world:world,layers:layers,get V(){return [S,OX,OY]},set hold(v){paused=v},set toast(v){toastT=v}};';
 const E = (p, f, a) => p.evaluate(f, a), wait = (p, n) => p.waitForTimeout(n);
 async function stroke(p, pts, sp = 70) { // pts: 판 좌표 [x,y,...]
   const cdp = p.cdp || (p.cdp = await p.context().newCDPSession(p)), [S, ox, oy, l, t] = await E(p, () => { const r = document.getElementById('cv').getBoundingClientRect(); return [...__t.V, r.left, r.top]; }), P = (x, y) => [{ x: l + ox + x * S, y: t + oy + y * S }];
