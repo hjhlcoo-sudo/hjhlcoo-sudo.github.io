@@ -753,7 +753,7 @@ body.game-page{background:var(--bg)}
     open('<button class="go" data-a="go">' + (r ? r.day + '일째 영업 이어하기' : sv.day + '일째 영업 시작') + '</button><small>' + brName(r ? r.day : sv.day) + (ev && !r ? ' · ' + DAYS[ev].n : '') + '</small><div class="row"><button class="sub' + (sv.day > 3 && !dn ? ' dot' : '') + '" data-a="day">' + (dn ? '오늘의 영업 완료' : '오늘의 영업') + '</button><button class="sub' + (big ? ' dot' : '') + '" data-a="up">가게 키우기</button></div><div class="row"><button class="sub" data-a="log">일지</button><button class="sub" data-a="fan">단골</button><button class="sub" data-a="deco">꾸미기</button><button class="sub" data-a="snd">' + snd() + '</button></div>',
       { go: function () { if (r) cont(r); else begin(sv.day); }, day: daily, up: function () { shop(home); }, log: function () { log(Math.floor((sv.day - 1) / 10)); }, fan: fanBook, deco: function () { deco(home); }, snd: function () { flipSnd(); home(); } }, true);
   }
-  function enter() { playing = true; fx = []; pops = []; banner = null; endT = 0; saveT = 2; close(); last = performance.now(); }
+  function enter() { if (G.play) G.play(); playing = true; fx = []; pops = []; banner = null; endT = 0; saveT = 2; close(); last = performance.now(); }
   function start(d, o) { g = newDay(d, (Date.now() * 7 + d * 991) & 0x7fffffff, sv.up, o); g.v = VER; g.fans = fans(); shownCoin = 0; enter(); }
   function begin(d) { // 새 지점이면 소개부터
     var z = Math.floor((d - 1) / 10) + 1; if (z <= sv.seen || bday(d) !== 1) { start(d); return; }
@@ -793,7 +793,7 @@ body.game-page{background:var(--bg)}
     else if (win) { var s0 = starSum(); if (d < sv.day) n = Math.floor(n / 2); sv.star[d] = Math.max(sv.star[d] || 0, st); if (d === sv.day) sv.day++; var s1 = starSum(); Object.keys(HAT).forEach(function (k) { if (s0 < HAT[k][1] && s1 >= HAT[k][1]) g.neu = HAT[k][0]; }); }
     g.got = Math.max(0, n - (g.owe || 0)); sv.coin += g.got; save();
   }
-  function result() {
+  function result() { if (G.done) G.done();
     pay(); var win = g.st === 'win', st = stars(g), d = g.day, self = result, V = g, news = [];
     if (win && !g.daily && d + 1 === sv.day) { var a = dayDef(d + 1), b = g.d, nk = Object.keys(FIRST).filter(function (k) { return FIRST[k] === d + 1; })[0]; if (bday(d) === 10) news.push('내일부터 <b>' + brName(d + 1) + '</b>에서 영업해요!'); else { if (a.ev) news.push('내일은 <b>' + DAYS[a.ev].n + '</b>'); if (nk) news.push('내일은 새 손님이 와요!'); if (a.asks.length > b.asks.length) news.push('내일부터 새 부탁: ' + { scrub: '등 밀기', milk: '바나나 우유', egg: '삶은 달걀', potato: '군고구마', bun: '호빵', gimbap: '김밥' }[a.asks[a.asks.length - 1]]); else if (a.tubs > b.tubs) news.push('내일은 욕조가 하나 늘어요'); } }
     if (g.neu) news.unshift('꾸미기에 <b>' + g.neu + '</b> 도착!'); if (g.up2) news.unshift('<b>' + KIND[g.up2[g.up2.length - 1]].n + '</b> 단골 하트가 늘었어요');
