@@ -487,7 +487,7 @@ h1: 어흥 떡집 — 떡을 똑같이 써는 한 손 게임
     playing = false; paused = true; g = null; drag = null; toast = null; backFn = null; var r = runOf(), done = sv.dday === dkey();
     open('<button class="go" data-a="go">' + (r ? r.n + '일째 이어하기' : sv.n + '일째 장사하기') + '</button><div class="row"><button class="sub' + (canUp() ? ' dot' : '') + '" data-a="up">가게</button><button class="sub" data-a="dog">떡 도감</button><button class="sub" data-a="day">오늘의 떡' + (done ? ' ✓' : '') + '</button></div><div class="row"><button class="sub" data-a="log">일지</button><button class="sub" data-a="deco">꾸미기</button><button class="sub" data-a="set">설정</button></div><small>⭐ ' + stars() + ' · 엽전 ' + sv.coin + '냥' + (sv.dstreak && (done || sv.dday === dkey(-1)) ? ' · ' + sv.dstreak + '일 연속' : '') + '</small>', 1);
   }
-  function begin(f) { close(); backFn = null; playing = true; paused = false; fx = []; toast = null; f(); }
+  function begin(f) { if (G.play) G.play(); close(); backFn = null; playing = true; paused = false; fx = []; toast = null; f(); }
   function start(n) { dropRun(); var w = worldOf(n); begin(function () { newRun(n); }); if (n <= 40 && sv.seen < Math.floor((n - 1) / 10) + 1) { sv.seen = Math.floor((n - 1) / 10) + 1; save(); intro(w); } }
   function intro(w) { paused = true; open('<h3>' + WD[w][0] + '</h3><canvas class="big" data-w="' + w + '"></canvas><p>' + WD[w][1] + '</p>' + (w ? '' : '<p>떡을 쭉 그어 똑같이 나눠 주세요.<br>몫이 다르면 호랑이가 화나요!</p>') + '<button class="go" data-a="res">떡 썰기</button>'); backFn = resume; paint('w', function (x) { tiger(x, 26, 27, 19, { fur: w, hat: [2, 1, 4, 3][w], mood: 'happy', t: .15 }); }); }
   function resume() { close(); backFn = null; paused = false; last = performance.now(); }
@@ -497,13 +497,13 @@ h1: 어흥 떡집 — 떡을 똑같이 써는 한 손 게임
   ACT.go = function () { var r = runOf(); if (r) begin(function () { g = r; next(); }); else start(sv.n); };
   ACT.nx = function (b, v) { start(+v); };
   function starRow(n) { return '<span class="st">' + '★★★'.slice(0, n) + '<span style="color:#e4d3b8">' + '★★★'.slice(n) + '</span></span>'; }
-  function win() {
+  function win() { if (G.done) G.done();
     var N = ordersOf(g.n), sum = g.st.reduce(function (a, b) { return a + b; }, 0) / (3 * N), s = sum >= .8 ? 3 : sum >= .55 ? 2 : 1, ok = g.st.filter(Boolean).length, first = g.n === sv.n, was = sv.star[g.n] || 0; sv.star[g.n] = Math.max(was, s); sv.coin += g.got; if (first) sv.n++; save(); dropRun(); paused = true; G.sfx('win'); buzz(40); var n = g.n, got = g.got, before = stars() - sv.star[n] + was, un = KN.concat(BD).filter(function (k) { return k[1] > before && k[1] <= stars(); })[0]; dblGot = got;
     var S = function (from) { open('<h3>' + n + '일째 장사 끝!</h3>' + starRow(s) + '<p>평균 정확도 <b>' + (g.acc / ok).toFixed(1) + '%</b><br>칼같이 ' + g.perf + '번 · 손님 ' + ok + '/' + N + '</p><span class="coin">+ 엽전 ' + got + '냥</span>' + (un ? '<small>새 꾸미기가 열렸어요: ' + un[0] + '</small>' : '') + (dblGot ? adBtn('dbl', '엽전 한 번 더 받기') : '') + '<button class="go" data-a="nx" data-v="' + (n + 1) + '">' + (n + 1) + '일째로</button><div class="row"><button class="sub' + (canUp() ? ' dot' : '') + '" data-a="up">가게</button><button class="sub" data-a="nx" data-v="' + n + '">다시</button><button class="sub" data-a="home">처음으로</button></div>'); backFn = home; ret = S; }; S();
   }
   var dblGot = 0, ret = null;
   ACT.dbl = function (b) { var n = dblGot; ad(b, function (live) { if (!dblGot && live) return; dblGot = 0; sv.coin += n; save(); G.sfx('good'); if (live) { b.textContent = '엽전 ' + n + '냥을 더 받았어요'; b.disabled = true; } }); };
-  function over() {
+  function over() { if (G.done) G.done();
     paused = true; if (g.daily) return dayEnd(); G.sfx('over'); var S = function () { open('<h3>호랑이들이 삐졌어요</h3><canvas class="big" data-w="1"></canvas><p>' + g.n + '일째 · 손님 ' + g.st.filter(Boolean).length + '/' + ordersOf(g.n) + '</p>' + (g.rev || g.i >= ordersOf(g.n) ? '' : adBtn('rev', '달래고 이어하기 (하트 +1)')) + '<button class="go" data-a="nx" data-v="' + g.n + '">다시 도전</button><div class="row"><button class="sub' + (canUp() ? ' dot' : '') + '" data-a="up">가게</button><button class="sub" data-a="home">처음으로</button></div>'); backFn = home; ret = S; paint('w', function (x) { tiger(x, 17, 27, 13, { fur: 0, hat: 1, mood: 'angry', t: .4 }); tiger(x, 38, 30, 11, { fur: 1, hat: 2, mood: 'sad', t: .5 }); }); }; S(); dropRun();
   }
   function revive() { g.rev = 1; g.hp = 1; close(); backFn = null; paused = false; playing = true; G.sfx('good'); if (!g.daily && g.i >= ordersOf(g.n)) return win(); next(); say('한 번만 더 봐줄게, 어흥!', '#ffe36a'); }

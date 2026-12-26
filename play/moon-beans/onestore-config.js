@@ -1,2 +1,2 @@
-/* 원스토어 보상형 광고 ID. 비어 있으면 광고 버튼이 숨겨져요 */
-window.ONE_CFG={rewarded:''};
+/* 원스토어 광고 ID (rewarded 보상형, interstitial 전면). 비어 있으면 그 광고는 꺼져 있어요 */
+window.ONE_CFG={rewarded:'',interstitial:''};

@@ -493,7 +493,7 @@ h1: 쭉쭉 청개구리 — 혀로 날아오르는 한 손 게임
   function set() { open('<h3>설정</h3><button class="sub" data-a="snd">' + snd() + '</button><button class="sub" data-a="vib">' + vib() + '</button><small>기록은 이 기기에만 저장돼요</small><button class="go" data-a="x">돌아가기</button>', { x: home, snd: flipS, vib: flipV }, false, home); }
   function flipS(v, b) { document.getElementById('gmute').click(); b.textContent = snd(); }
   function flipV(v, b) { sv.vib = sv.vib ? 0 : 1; save(); b.textContent = vib(); buzz(30); }
-  function enter() { playing = true; fx = []; pops = []; trail = []; tip = ''; tipT = 0; endT = 0; banner = 2.2; cam = 3.2; acc = 0; shake = flash = zoom = missT = stretch = 0; close(); }
+  function enter() { if (G.play) G.play(); playing = true; fx = []; pops = []; trail = []; tip = ''; tipT = 0; endT = 0; banner = 2.2; cam = 3.2; acc = 0; shake = flash = zoom = missT = stretch = 0; close(); }
   function start(n) { g = newStage(n, sv.up); enter(); }
   function begin(n) { var z = Math.floor((n - 1) / 10) + 1; if (z <= sv.seen || (n - 1) % 10) { start(n); return; } var w = worldOf(n); open('<canvas class="big" data-i="w" data-m="' + w + '"></canvas><h3>' + WD[w].n + (lap(n) ? ' ' + (lap(n) + 1) + '바퀴째' : '') + '</h3><p>' + (lap(n) && !w ? '또 비가 와요! 이번엔 더 높고 물도 빨라요' : WD[w].d) + '</p><button class="go" data-a="go">출발!</button>', { go: function () { sv.seen = z; save(); start(n); } }, false, home); }
   function dseed() { var d = today(), n = 7; for (var i = 0; i < d.length; i++) n = (n * 31 + d.charCodeAt(i)) & 0x7fffffff; return n || 1; }
@@ -525,7 +525,7 @@ h1: 쭉쭉 청개구리 — 혀로 날아오르는 한 손 게임
     else g.won = Math.floor(g.got / 2); sv.coin += g.won; save();
   }
   function news(b) { return HT.concat(SK).filter(function (o) { return o.s > b && o.s <= stars(); }).map(function (o) { return o.n; }); }
-  function result() {
+  function result() { if (G.done) G.done();
     var b = stars(); pay(); var V = g, win = g.st === 'win', nw = news(b), dbl = V.won > 0 && !V.dbl ? adBtn('dbl', '반디 ' + V.won + '개 한 번 더') : '', A = { home: home, up: function () { shop(function () { result2(V, nw); }); }, dbl: function (v, b) { ad(b, function (here) { if (V.dbl) return; V.dbl = 1; sv.coin += V.won; save(); G.sfx('win'); if (here) { b.textContent = '반디 ' + V.won + '개를 더 받았어요'; b.dataset.busy = 1; } }); }, rev: function (v, b) { ad(b, function (here) { if (!here || g !== V || V.rev) { sv.coin += 40; save(); return; } V.paid = 0; V.dbl = 0; sv.coin -= V.daily ? 0 : V.won; save(); revive(V); close(); events(); endT = 0; }); }, re: function () { if (V.daily) goDay(); else start(V.n); }, go: function () { if (V.daily) goDay(); else begin(win ? V.n + 1 : V.n); } }; V.A = A; V.dblH = dbl; result2(V, nw);
   }
   function result2(V, nw) {

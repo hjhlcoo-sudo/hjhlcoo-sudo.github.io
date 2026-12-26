@@ -357,7 +357,7 @@ h1: 붕어빵 포장마차 — 쏙 빼서 담는 퍼즐
   function pay(i) { if (sv.tool[i] > 0) sv.tool[i]--; else sv.coin -= TOOL[i].p; save(); }
   function canPay(i) { return sv.tool[i] > 0 || sv.coin >= TOOL[i].p; }
 
-  function start(fresh) { if (fresh) { dropRun(); begin(); SND.sizzle(); } else resume(); intro(); }
+  function start(fresh) { if (G.play) G.play(); if (fresh) { dropRun(); begin(); SND.sizzle(); } else resume(); intro(); }
   function intro() { // 처음 보는 요소 설명. 여러 개면 하나씩 차례로
     if (toolsOn() && !sv.met.tool) { sv.met.tool = 1; save(); return card('도구가 생겼어요', '막히면 아래쪽 도구를 써 보세요.<br><b>되돌리기</b> 한 수 무르기<br><b>쟁반 +1</b> 이번 판만 한 칸 추가<br><b>집게</b> 막혔거나 언 붕어빵도 쏙<br>두 개씩 넣어 뒀어요!'); }
     if (L.cells.some(function (q) { return q && q.lid; }) && !sv.met.lid) { sv.met.lid = 1; save(); return card('비밀 붕어빵 등장', '물음표 붕어빵은 무슨 맛인지 몰라요.<br><b>바로 옆 붕어빵</b>을 빼면 맛이 보여요.', 'lid'); }
@@ -426,7 +426,7 @@ h1: 붕어빵 포장마차 — 쏙 빼서 담는 퍼즐
   function trayIndex(fish) { for (var i = 0; i < st.tray.length; i++) if (st.tray[i].tag === fish) return i; return -1; }
 
   function win() {
-    if (ended) return; ended = true; playing = false; tong = false; dropRun(); G.sfx('win'); G.vibrate([30, 40, 60]);
+    if (ended) return; if (G.done) G.done(); ended = true; playing = false; tong = false; dropRun(); G.sfx('win'); G.vibrate([30, 40, 60]);
     for (var i = 0; i < 70; i++) parts.push({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 520, vy: -160 - Math.random() * 420, t: 1.6, k: 'c', col: FL[i % 6].b, r: Math.random() * 6 });
     var n = bumps ? bumps < 3 ? 2 : 1 : 3, r0 = rankOf(stars()), coin = 0, gift = -1, first, had = 0;
     if (daily) {
@@ -495,7 +495,7 @@ h1: 붕어빵 포장마차 — 쏙 빼서 담는 퍼즐
     if (i && !sv.own[id]) { if (sv.coin < d.p) { G.sfx('tick'); return shop('동전이 ' + (d.p - sv.coin) + '개 모자라요'); } sv.coin -= d.p; sv.own[id] = 1; G.sfx('win'); G.vibrate(30); msg = d.n + ' 장만 완료!'; } else G.sfx('tap');
     sv.use[k] = i; save(); buildScene(); shop(msg);
   }
-  function goOn() { // 진 자리에서 이어하기
+  function goOn() { if (G.play) G.play(); // 진 자리에서 이어하기
     var i = st.tray.length >= cap && cap < CAP + 2 ? 1 : 2; if (!canPay(i)) return; pay(i); ended = false; playing = true; folk.forEach(function (a) { a.sad = false; });
     if (i === 1) { cap++; G.sfx('good'); hint('쟁반이 한 칸 늘었어요'); } else { sv.tool[2]++; save(); tong = true; hint('꺼낼 붕어빵을 고르세요'); tipT = 3; }
     saveRun();
@@ -532,13 +532,13 @@ h1: 붕어빵 포장마차 — 쏙 빼서 담는 퍼즐
       trayShake = .8; SND.bump(); G.vibrate(150); folk.forEach(function (a) { a.sad = a.mode !== 'leave'; });
     }
     losing -= dt; if (losing > 0) return;
-    losing = 0; G.sfx('over');
+    losing = 0; G.sfx('over'); if (G.done) G.done();
     var full = st.tray.length >= cap, i = full && cap < CAP + 2 ? 1 : 2, ok = canPay(i);
     // 집게로도 풀 수 없는 상황이면 이어하기를 권하지 않음
     var fix = !(i === 2 && full && !cells.some(function (q) { return q && wanted(q.f); })); if (!fix) ok = false; contI = i;
     panel('<h3>' + (full ? '쟁반이 꽉 찼어요' : '꺼낼 붕어빵이 없어요') + '</h3><p>남은 손님 <b>' + (st.total - st.done) + '</b>명<br>' + (full ? '줄 선 손님의 맛을 먼저 확인해 보세요' : '언 붕어빵은 다른 걸 빼야 녹아요') + '</p>' +
-      (ok ? '<button class="go" data-a="go">' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기 (' + (sv.tool[i] > 0 ? sv.tool[i] + '개 있음' : '동전 ' + TOOL[i].p) + ')</button>' : '') +
-      (fix && window.GAME_ADS ? '<button class="' + (ok ? 'sub' : 'go') + '" data-a="adgo">📺 광고 보고 ' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기</button>' : '') +
+      (ok ? '<button class="go keep" data-a="go">' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기 (' + (sv.tool[i] > 0 ? sv.tool[i] + '개 있음' : '동전 ' + TOOL[i].p) + ')</button>' : '') +
+      (fix && window.GAME_ADS ? '<button class="' + (ok ? 'sub' : 'go keep') + '" data-a="adgo">📺 광고 보고 ' + (i === 1 ? '쟁반 한 칸 늘려' : '집게로') + ' 이어하기</button>' : '') +
       '<div class="row"><button class="' + (ok ? 'sub' : 'go') + '" data-a="again">처음부터 다시</button>' + (ok ? '<button class="sub" data-a="home">가게</button>' : '') + '</div>' + (ok ? '' : '<button class="sub" data-a="home">가게로 돌아가기</button>'));
   }
 
