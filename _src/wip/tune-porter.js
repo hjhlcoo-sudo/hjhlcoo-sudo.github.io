@@ -1,6 +1,6 @@
 /* 와르르 짐꾼 곰 점검 봇: [D=.2 늦음] [E=.1 손 오차] [G=1 욕심] [IDLE=1] [NOUP=1] [DAILY=1] node _src/wip/tune-porter.js [번수] [첫] [끝] */
 const fs = require('fs'), path = require('path'), f = ['../store/230-porter.html', '230-porter.html'].map(x => path.join(__dirname, x)).find(x => fs.existsSync(x));
-const src = fs.readFileSync(f, 'utf8').split('/*CORE*/')[1].split('/*END*/')[0], C = new Function(src + ';return{spec,newRun,step,bot,dailySpec,GD,count,topY,TOP}')(), e = process.env;
+const src = fs.readFileSync(f, 'utf8').split('/*CORE*/')[1].split('/*END*/')[0], C = new Function("var sv={};"+src + ';return{spec,newRun,step,bot,dailySpec,GD,count,topY,TOP}')(), e = process.env;
 const N = +process.argv[2] || 12, A = +process.argv[3] || 1, B = +process.argv[4] || 40, o = { d: +(e.D || .2), e: +(e.E || .1), g: +(e.G || 0), idle: +(e.IDLE || 0) };
 const up = n => { if (e.NOUP) return {}; const l = Math.min(4, n / 9 | 0); return { wide: l, mat: l, leg: l, arm: l, grip: Math.min(2, l), bell: Math.min(2, l) }; };
 function play(s, seed, u) { const g = C.newRun(s, seed, u); g.why = {}; let last = ''; while (!(g.end && g.endT > .3) && g.t < 400) { C.bot(g, o, 1 / 60); C.step(g, 1 / 60); g.ev.forEach(v => { if (v[0] === 'warn') last = v[3]; if (v[0] === 'fall' && g.st !== 'load') g.why[last || '-'] = (g.why[last || '-'] || 0) + 1; }); g.ev = []; g.bs.forEach(b => { if (!isFinite(b.x + b.y + b.a)) throw Error('NaN ' + s.n); }); } return g; }
