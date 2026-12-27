@@ -1,7 +1,7 @@
 // 옹기종기 모닥불 시험 도우미: 봇이 페이지 안에서 각도를 정하고, 겨누고 떼는 것은 실제 터치로 한다
 const { open } = require('./store-lib.js'), fs = require('fs'), path = require('path');
 const pick = fs.readFileSync(path.join(__dirname, '../tune-fire.js'), 'utf8').match(/function pick\([\s\S]*?\n s\+=[^\n]*\n/)[0].replace(/C\.KT/g, 'KT').replace(/C\.aim/g, 'aim');
-const HOOK = ';window.Q={get g(){return g},sv,spec,KT,TH,BS,AN,AN2:icon,SK,start,begin,body,big,flame,scenery,home,rad,dkey,nut,pa,el,rr,INK,rng,can,get paused(){return paused},get cx(){return CX*S},get cy(){return CY*S},get s(){return S},get vh(){return VH},get dpr(){return DPR},set hr(v){HR=v}};' + pick + 'window.brain=function(sk){return pick(g,Math.random,sk)};';
+const HOOK = ';window.Q={get g(){return g},get fx(){return fx},sv,spec,KT,TH,BS,AN,AN2:icon,SK,start,begin,body,big,flame,scenery,home,rad,dkey,nut,pa,el,rr,INK,rng,can,get paused(){return paused},get cx(){return CX*S},get cy(){return CY*S},get s(){return S},get vh(){return VH},get dpr(){return DPR},set hr(v){HR=v}};' + pick + 'window.brain=function(sk){return pick(g,Math.random,sk)};';
 exports.go = async (vp, o = {}) => {
   const p = await open('cozy-fire', vp, { ...o, hook: HOOK, ls: o.save ? { ttg_fire_save: JSON.stringify(o.save), ...(o.ls || {}) } : o.ls }); p.setDefaultTimeout(8000);
   const cdp = await p.context().newCDPSession(p), T = p.T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
