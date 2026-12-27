@@ -1,6 +1,6 @@
 /* 바가지 쓴 서생원 시험 도우미: 봇이 정한 쪽으로 실제 터치로 끌고, 멈출 때는 손을 뗀다 */
 const { open } = require('./store-lib');
-const HOOK = 'window.__t={get g(){return g},sv:sv,start:start,spec:spec,bot:bot,step:step,mouse:mouse,gourd:gourd,drawG:drawG,beast:beast,food:food,bellP:bellP,bundle:bundle,el:el,rr:rr,qd:qd,pl:pl,poly:poly,star5:star5,lg:lg,adiff:adiff,cellOf:cellOf,get paused(){return paused},set hold(v){paused=v},get help(){return help},notoast:function(){toast=null},get stick(){return stick}};';
+const HOOK = 'window.__t={get g(){return g},sv:sv,start:start,spec:spec,bot:bot,step:step,mouse:mouse,gourd:gourd,drawG:drawG,beast:beast,food:food,bellP:bellP,bundle:bundle,el:el,rr:rr,qd:qd,pl:pl,poly:poly,star5:star5,lg:lg,adiff:adiff,cellOf:cellOf,booAt:booAt,get Z(){return Z},get paused(){return paused},set hold(v){paused=v},get help(){return help},notoast:function(){toast=null},get stick(){return stick}};';
 const E = (p, f, a) => p.evaluate(f, a), wait = (p, n) => p.waitForTimeout(n);
 // until: 멈출 조건, skill: 봇 솜씨. 1 창이 뜸, 2 조건, -1 시간
 async function run(p, ms, until, skill, keep) {

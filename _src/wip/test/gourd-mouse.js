@@ -1,4 +1,4 @@
-/* 바가지 쓴 서생원: 실제 터치로 진행. [WIP=1] [EXTRA=1] [ONE=1] [W=390] [PART=1|2] OUT=<폴더> node _src/wip/test/gourd-mouse.js */
+/* 바가지 쓴 서생원: 실제 터치로 진행. [WIP=1] [EXTRA=1] [ONE=1] [W=390] [PART=1|2|3] [NS=8,20] OUT=<폴더> node _src/wip/test/gourd-mouse.js */
 const { open, HOOK, E, wait, run } = require('./gourd-mouse-lib'), OUT = process.env.OUT || '.', SL = 'gourd-mouse';
 let bad = 0; const ok = (v, s) => { console.log(v ? '  ok ' : '  실패 ', s); if (!v) { bad++; process.exitCode = 1; } };
 const ALL = ['up', 'nest', 'day', 'log', 'dex', 'deco', 'ach', 'set'], TIP = { go: 1, stop: 1, fish: 1, home: 1, stare: 1, chase: 1, nest: 9 };
@@ -30,10 +30,20 @@ async function main(vp) {
   await p.back(); await tap('home'); await E(p, () => __t.start(1)); await tap('res'); await run(p, 60000); await wait(p, 600); await E(p, () => { __sdk.wait = 1200; }); c = await coin(); await tap('dbl'); await p.back(); await wait(p, 1700); ok(await coin() > c, '창을 떠난 뒤 늦게 온 보상도 지급'); await E(p, () => { __sdk.wait = 0; });
   const n = await E(p, () => __t.sv.n + ':' + __t.sv.coin); await p.reload(); await wait(p, 700); ok(await E(p, () => __t.sv.n + ':' + __t.sv.coin) === n, '새로고침해도 기록 유지 ' + n); ok(!p.errs.length, '콘솔 오류 없음 ' + p.errs.join('|')); await p.b.close();
 }
+// 까꿍: 실제로 눈길에 들어가 손을 떼고, 코앞까지 온 상대를 끌어서 놀래킨다
+async function peekaboo(vp) {
+  const w = vp[0], h = vp[1], p = await open(SL, { width: w, height: h }, { hook: HOOK, ls: FULL(9) }), { tap } = tools(p), any = 'g.es.some(e=>__t.booAt(g,e))'; let hit = 0, c, z; console.log(vp.join('x') + ' 까꿍'); const cdp = p.cdp = await p.context().newCDPSession(p), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await E(p, () => __t.start(7)); await tap('res'); await wait(p, 900); z = await E(p, () => __t.Z); await T('touchStart', w / 2, h * .5); await T('touchMove', w / 2, h * .5 - 30); await wait(p, 900); ok(z < .85 && await E(p, () => __t.Z) > .97, '쥐구멍에서는 방 전체, 움직이면 가까이 ' + z.toFixed(2)); await T('touchEnd');
+  for (let k = 0; k < 14 && !hit; k++) {
+    await E(p, () => __t.start(7)); await tap('res'); if (!await toward(p, 'g.es.some(e=>e.v&&e.k===0&&e.det>.12&&Math.hypot(e.x-g.p.x,e.y-g.p.y)<27&&["pat","go","look"].includes(e.st))')) continue;
+    if (!await p.waitForFunction(u => { const g = __t.g; return eval(u); }, any, { timeout: 2500, polling: 16 }).catch(() => 0)) continue;
+    await p.screenshot({ path: `${OUT}/m${w}-boo1.png` }); c = await E(p, () => __t.sv.boo); if (!await E(p, u => { const g = __t.g; return eval(u); }, any)) continue; await T('touchStart', w / 2, h * .5); await T('touchMove', w / 2, h * .5 + 30); await wait(p, 160); await p.screenshot({ path: `${OUT}/m${w}-boo2.png` }); hit = await E(p, c => __t.sv.boo > c && __t.g.boo > 0 && __t.g.es.some(e => e.st === 'shock' && e.t > 1.5), c); await T('touchEnd');
+  } ok(hit, '코앞에서 끌면 까꿍, 상대가 놀라 자빠짐'); ok(!p.errs.length, '콘솔 오류 없음 ' + p.errs.join('|')); await p.b.close();
+}
 async function late(vp) { // 진행이 많이 된 상태의 창들과 뒤쪽 밤
   const w = vp[0], f = await open(SL, { width: w, height: vp[1] }, { hook: HOOK, ls: FULL(41) }), F = tools(f); let c, r; console.log(vp.join('x') + ' 뒤쪽'); for (const a of ALL) { await wait(f, 60); await F.tap(a); await wait(f, 80); ok(await fit(f), a + ' 창'); await f.screenshot({ path: `${OUT}/m${w}-${a}.png` }); await f.back(); }
   await F.tap('dex'); await f.tap('[data-a="dex"][data-v="1"]'); ok(await fit(f), '수첩 둘째 쪽'); await f.back(); await F.tap('up'); c = await F.coin(); await F.tap('bup'); ok(await F.coin() < c && await E(f, () => __t.sv.up.run === 4), '가게에서 사기'); await f.back(); await F.tap('deco'); await f.tap('[data-a="pick"][data-v="3"]'); ok(await E(f, () => __t.sv.sk === 3), '바가지 바꾸기'); await f.tap('[data-a="deco"][data-v="fr"]'); await f.tap('[data-a="pick"][data-v="2"]'); ok(await E(f, () => __t.sv.fr === 2), '털빛 바꾸기'); await f.back(); await F.tap('ach'); c = await F.coin(); await f.tap('[data-a="cl"]:not([disabled])'); ok(await F.coin() === c + 60, '도전 보상'); await f.back();
-  for (const n of process.env.ONE ? [8, 20, 31] : [4, 5, 6, 8, 10, 12, 15, 20, 21, 23, 28, 30, 31, 33, 38, 40, 41]) { await E(f, n => __t.start(n), n); ok(await fit(f), n + '번 안내'); await F.tap('res'); r = await run(f, 200000, null, .6); await wait(f, 650); const s = await F.txt(); ok(/성공|잔칫날!|달았어요|돌아왔|여기까지/.test(s), n + '번째 끝까지 진행: ' + s.slice(0, 44)); ok(await fit(f), '결과 창'); await f.back(); }
+  for (const n of process.env.ONE ? [8, 20, 31] : process.env.NS ? process.env.NS.split(',').map(Number) : [4, 5, 6, 8, 10, 12, 15, 20, 21, 23, 28, 30, 31, 33, 38, 40, 41]) { await E(f, n => __t.start(n), n); ok(await fit(f), n + '번 안내'); await F.tap('res'); r = await run(f, 200000, null, .6); await wait(f, 650); const s = await F.txt(); ok(/성공|잔칫날!|달았어요|돌아왔|여기까지/.test(s), n + '번째 끝까지 진행: ' + s.slice(0, 44)); ok(await fit(f), '결과 창'); await f.back(); }
   ok(!f.errs.length, '콘솔 오류 없음 ' + f.errs.join('|')); await f.b.close();
 }
 async function extra() {
@@ -44,5 +54,5 @@ async function extra() {
   for (const n of [36, 24, 40]) { const s = await open(SL, { width: 390, height: 844 }, { hook: HOOK, dpr: 2, ls: FULL(41) }), cdp = await s.context().newCDPSession(s); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await E(s, n => __t.start(n), n); await s.tap('#sb [data-a="res"]'); await run(s, 8000); const f = await E(s, () => new Promise(r => { let n = 0, t = performance.now(); (function f() { n++; performance.now() - t < 3000 ? requestAnimationFrame(f) : r(n / 3); })(); })); console.log('  CPU 4배 느리게', n + '번째: 초당', f.toFixed(0)); await s.b.close(); }
 }
 const day = o => { const d = new Date(Date.now() + o * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-if (require.main === module) (async () => { const V = process.env.W ? [[390, 844], [360, 720]].filter(v => v[0] == process.env.W) : process.env.ONE ? [[360, 720]] : [[390, 844], [360, 720]]; if (process.env.EXTRA) await extra(); else for (const v of V) { if (process.env.PART !== '2') await main(v); if (process.env.PART !== '1') await late(v); } console.log(bad ? '실패 ' + bad : '모두 통과'); })().catch(e => { console.log('ERR', e); process.exit(1); });
+if (require.main === module) (async () => { const V = process.env.W ? [[390, 844], [360, 720]].filter(v => v[0] == process.env.W) : process.env.ONE ? [[360, 720]] : [[390, 844], [360, 720]]; if (process.env.EXTRA) await extra(); else for (const v of V) { if (!'23'.includes(process.env.PART || 'x')) await main(v); if (!process.env.PART || process.env.PART === '3') await peekaboo(v); if (process.env.PART === '3') continue; if (process.env.PART !== '1') await late(v); } console.log(bad ? '실패 ' + bad : '모두 통과'); })().catch(e => { console.log('ERR', e); process.exit(1); });
 module.exports = { FULL, toward };
