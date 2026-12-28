@@ -91,7 +91,7 @@ ME.visible=mm>.3;ME.position.set(cx,hg(z)-(bz-z)*(bz-z)*.0011,z);face+=((Math.at
 bg.position.set(cam.position.x+54,cam.position.y+(690/2-600+0)*-1*k*1-0,cam.position.z-D);bg.position.y=cam.position.y+(667-512)*k-D*.012;cam.updateMatrixWorld();HI=PP.frame(dt,{z,x,v,bz,mm,y:ME.position.y});FL.visible=SEA[SN].fall>0;FL.material.uniforms.am.value=SEA[SN].fall;FL.material.uniforms.pr.value=Q*H()/844*3.2;FL.material.uniforms.co.value.set(...(SN===3?[1,1,1]:[1,.8,.86]));r.render(sc,cam);window.__w={z,x,v,calls:r.info.render.calls,tri:r.info.render.triangles,Q,yw,far,au:AC?[AC.state,Object.keys(LP).length,Object.keys(BF).length]:0};}
 // 다른 여행자
 function dress(l){if(ME)free(ME);ME=person(outfit(l,NOWS===3));}
-const PP=people({T,sc,cam,person,gait,free,pth,hg:q=>hg(q),LOOP,ZL,PLC,winter:NOWS===3,el,one,setMe:dress});dress(PP.me());x=(Math.random()-.5)*.7;window.__pp=PP;
+const PP=people({T:{Vector3:T.Vector3},sc,cam,person,gait,free,pth,hg:q=>hg(q),LOOP,ZL,PLC,winter:NOWS===3,el,one,setMe:dress});dress(PP.me());x=(Math.random()-.5)*.7;window.__pp=PP;
 requestAnimationFrame(fr);
 
 const tb=document.getElementById('tm'),tt=()=>{tb.textContent='시간: '+(TM<0?'저절로':DAY[TM][0]);};tt();tb.onclick=()=>{TM=TM>=3?-1:TM+1;tt();};window.__tm=i=>{TM=i;clock().forEach((w,q)=>TW[q]=w);};
