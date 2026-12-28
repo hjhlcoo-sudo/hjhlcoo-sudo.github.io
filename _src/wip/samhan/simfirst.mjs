@@ -1,0 +1,17 @@
+// 처음 5분 재기: 안내(할 일)를 따라 하는 서툰 사람. node simfirst.mjs [난이도] [전장] [손놀림 간격 초] [1 난전] [판]
+import{Game,dist}from'./game.js';import{PF,FAC,UNIT}from'./data.js';const[lv=0,map=4,gap=4,all=0,n=5]=process.argv.slice(2).map(Number);
+const F=v=>v===undefined?'  -  ':(v/60|0)+':'+String(v%60|0).padStart(2,'0');const S={};
+for(let q=0;q<n;q++){const me=PF[q%5],o=PF.filter(x=>x!==me),e=me===3?0:3,f=all?[me,...o.slice(0,map===4?4:3)]:[me,e];const g=new Game({seed:q*31+3,map,first:1,players:f.map((x,i)=>({f:x,ai:i>0,lv,start:map===4?PF.indexOf(x):all?i:i*2}))});const p=g.pl[0],T={},E=[],set=k=>{if(T[k]===undefined)T[k]=g.t;};let na=2,peak=0,lost=0;
+const near=L=>{const h=g.b.find(b=>b.o===0&&b.k==='hall');return h&&L.sort((a,b)=>dist(a,h)-dist(b,h))[0];};
+while(!g.over&&g.t<(+process.argv[7]||600)){g.step(.05);for(const[k,a,b]of g.ev){if(k==='loot'&&b[0]===0&&b[3]===1){set('소굴');E.push(g.t);}if(k==='pick'){set('군령');E.push(g.t);}if(k==='beacon'&&a.o===0){set('봉수');E.push(g.t);}if(k==='built'&&a.o===0&&g.t>1){set(a.k);E.push(g.t);}if(k==='tech'&&a.o===0){set('도성');E.push(g.t);}if(k==='march'&&b.o===0)set('적 출발');if(k==='die'&&a.o!==0&&g.pl[a.o]&&!g.pl[a.o].neu&&b===0){set('첫 적');E.push(g.t);}if(k==='op'){set({scout:'척후',scoutwin:'척후 이김',cart:'수레',gone:'수레 놓침'}[a]);if(a!=='gone')E.push(g.t);}if(k==='loot'&&b[3]===2)set('수레 얻음');if(k==='die'&&a.o===0&&!a.un){set('우리 건물 잃음');}if(k==='hurt'&&g.t>20)E.push(g.t);if(k==='born'&&a.o===0&&a.k[0]==='h')E.push(g.t);}g.ev.length=0;
+if(g.t<na)continue;na=g.t+gap;const U=g.u.filter(u=>u.o===0),W=U.filter(u=>u.k==='worker'),A=U.filter(u=>u.k!=='worker'),H=g.b.find(b=>b.o===0&&b.k==='hall'),ok=k=>g.b.filter(b=>b.o===0&&b.k===k&&b.pr>=1),any=k=>g.b.filter(b=>b.o===0&&b.k===k).length;peak=Math.max(peak,A.length);if(!H)continue;
+if(p.pick){g.perk(0,p.pick[0]);continue;}const id=W.find(w=>w.or.t==='idle');if(id){g.auto(id,0);continue;}
+if(W.length+H.q.length<9&&g.train(H,'worker'))continue;const L0=g.camps.filter(c=>c.L.length&&(!c.big||A.length>9));const free=A.filter(a=>a.or.t==='idle'&&!a.tg);
+if(!any('house')){const m=p.g;g.place(p,'house');if(p.g<m)continue;}if(!any('camp')){const m=p.g;g.place(p,'camp');if(p.g<m)continue;}
+const at=g.op&&g.op.at;if(at&&A.length>=3&&Math.hypot(at[0]-H.x,at[1]-H.z)<50){g.order(A,at[0],at[1],null);continue;}
+if(free.length>=Math.max(3,A.length*.6)&&!g.u.some(u=>u.o>0&&!g.pl[u.o].neu&&dist(u,H)<26)&&A.length>=(T['소굴']?6:4)){const c=T['소굴']&&!T['봉수']?near(g.bea.filter(b=>b.o!==0)):A.length>=32?near(g.b.filter(b=>b.o>0)):near([...L0]);if(c){g.order(A,c.x,c.z,null);continue;}}
+if(p.cap-p.pop<10&&p.g>80){const m=p.g;g.place(p,'house');if(p.g<m)continue;}
+const c=ok('camp').find(b=>b.q.length<2);if(c&&(g.train(c,Math.random()<.5?'bow':'spear')||g.train(c,p.f===2?'nang':'spear')))continue;
+if(!p.up.cap&&A.length>=12&&g.tech(H,'cap'))continue;if(p.up.cap&&!A.some(u=>u.k[0]==='h'&&u.k.length===3)&&g.train(H,'h'+p.f+'0'))continue;if(W.length+H.q.length<14&&g.train(H,'worker'))continue;if(ok('camp').length&&any('camp')<2&&g.t>150){g.place(p,'camp');}}
+let mg=0,ma=0,pv=0;for(const t of E.sort((a,b)=>a-b)){if(t>300)break;if(t-pv>mg){mg=t-pv;ma=pv;}pv=t;}
+console.log(FAC[me].n.padEnd(3,'　'),['house','camp','소굴','군령','봉수','도성','적 출발','첫 적','척후','척후 이김','수레','수레 얻음','수레 놓침','우리 건물 잃음'].map(k=>k+' '+F(T[k])).join(' | '),'| 심심 '+F(ma)+'부터 '+(mg|0)+'초 | 부대 최대',peak,g.over?(g.over.win?'이김 ':'짐 ')+F(g.t):'10분 넘김');}
