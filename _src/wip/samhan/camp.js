@@ -92,7 +92,7 @@ function base(g,ob){const h=g.b.find(b=>b.o===1&&b.k==='hall'),M=g.ms,f=g.pl[1].
 M.tot=g.b.filter(b=>b.o===1).length;const F=g.field(...g.map.START[0]);g.b.filter(b=>b.o===1).forEach((b,i)=>{if(i%2)return;squad(g,1,troopList(f,4.4*M.df+(b.k==='hall'?6:2),i>5?3:1),b.x-b.x/(hy(b.x,b.z)||1)*6,b.z-b.z/(hy(b.x,b.z)||1)*6,F,u=>u.gd=1);});}
 // 호위: 수레는 부대가 곁에 있을 때만 굴러간다
 function carts(g,ob,x,z){const M=g.ms,D=g.map.START[2],d=hy(...D);M.D=open(g,D[0]-D[0]/d*4,D[1]-D[1]/d*4);const F=g.field(...M.D);squad(g,0,Array(ob.of).fill('cart'),x+2,z+7,F,u=>u.nc=1);M.amb=0;M.F0=F[cell(z)*N+cell(x)];}
-function sweep(g){for(const u of g.u){if(u.o!==1||u.gd||u.k==='cart'||u.hp<=0)continue;if(isH(u.k)&&u.sk<=0&&g.near(u.x,u.z,12,q=>q.o===0))g.skill(u);if(u.or.t==='idle'&&!u.tg&&!u.esc)march(g,u);}}
+function sweep(g){for(const u of g.u){if(u.o!==1||u.gd||u.k==='cart'||u.hp<=0)continue;if(isH(u.k)&&u.sk<=0&&g.near(u.x,u.z,12,q=>q.o===0))g.skill(u);const q=hy(u.x-(u.lx??1e3),u.z-(u.lz??1e3))<.4&&!u.act;u.lx=u.x;u.lz=u.z;if(q&&u.tg){u.tg=null;u.or={t:'idle'};}if(u.or.t==='idle'&&!u.tg&&!u.esc)march(g,u);}}
 const win=g=>{g.over={win:1};},lose=(g,why)=>{g.ms.why=why;g.over={win:0};};
 export function msStep(g,dt){const M=g.ms,o=g.o.ms,ob=ROAD[o.f][o.i].ob,k=M.k,t=g.t;M.tt-=dt;if(M.tt>0||g.over)return;M.tt=.5;if((M.j=(M.j+1)%4)===0&&g.pl[1].scr)sweep(g);const foes=g.pl.filter(p=>p.i&&!p.neu);
 if(k==='kill'){if(foes.every(p=>p.dead))win(g);const T=foes.filter(p=>!p.dead);M.N=foes.length;M.n=foes.length-T.length;return;}
