@@ -14,7 +14,7 @@ await B.click('#mi');await wt(B,400);await shot(B,'p5');await B.click('#mw butto
 await A.bringToFront();await A.click('#sy');await A.fill('#ci','시발 010-1234-5678 안녕 w a s d');await shot(A,'p7');await A.press('#ci','Enter');await wt(A,500);await B.bringToFront();await wt(B,500);q=await d(B);ok('말이 거르고 보임',q.pe[0].bb&&!/시발|1234/.test(q.pe[0].bb)&&/안녕/.test(q.pe[0].bb),q.pe[0]);console.log(q.pe[0].bb);await shot(B,'p8');
 ok('B가 A를 누름',await sel(B,()=>__pp.dbg().pe[0].sc));await B.click('#cd button:has-text("같이 걷기")');await wt(B,800);ok('A에게 알림',/같이 걸어요/.test(await A.textContent('#ms')),await A.textContent('#ms'));
 await B.evaluate(()=>{});const z0=await B.evaluate(()=>__w.z);await drag(A,-100,7000);await wt(A,300);await B.bringToFront();ok('B가 A 옆까지 따라 걸음',await till(B,async()=>Math.abs((await d(B)).pe[0].d)<1&&await B.evaluate(()=>__w.z)<z0-2,30000),{z0,q:await d(B)});await shot(B,'p9');
-await drag(B,-90,500);ok('내가 끌면 따로 걸음',!(await d(B)).fo);
+await drag(B,-90,2500);ok('내가 끌면 따로 걸음',!(await d(B)).fo);
 ok('숨기려고 누름',await sel(B,()=>__pp.dbg().pe[0].sc));await B.click('#cd button:has-text("숨기기")');await A.bringToFront();await A.click('#sy');await A.click('#cq button');await wt(A,500);await B.bringToFront();await wt(B,500);q=await d(B);ok('숨긴 사람 말은 안 보임',q.pe[0].bb!=='안녕하세요',q.pe[0]);
 // 내 모습 바꾸기
 await A.bringToFront();ok('나를 누름',await sel(A,()=>__pp.dbg().me2));const l0=await A.evaluate(()=>__pp.me().c);await A.click('#cd button:has-text("옷 바꾸기")');await A.click('#cd button:has-text("머리 바꾸기")');await wt(A,500);await shot(A,'p10');ok('옷이 바뀜',l0!==await A.evaluate(()=>__pp.me().c));

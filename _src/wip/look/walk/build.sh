@@ -4,9 +4,9 @@ set -e; D=$(cd "$(dirname "$0")" && pwd); O=$(mkdir -p "$1" && cd "$1" && pwd); 
 O=$O M=$D/../../../media/jeju-together python3 - <<'P'
 import base64,os,json
 O=os.environ['O'];M=os.environ['M'];b=lambda f:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()
-S='wave_0 bird_0 cric_0 foot_0 foot_1 foot_2 gull_0 gull_1 m1 m2 hello friend pop_0'.split()
+S='wave_0 bird_0 cric_0 foot_0 foot_1 foot_2 gull_0 gull_1 m1 m2 hello friend pop_0 pick_0 eat_0 eat_1'.split()
 open(O+'/snd.js','w').write('window.SND='+json.dumps({n:base64.b64encode(open(M+'/'+n+'.ogg','rb').read()).decode() for n in S}))
 sk={n:b(n+'.webp') for n in('morning','day','night') if os.path.exists(n+'.webp')}
-open(O+'/sky.js','w').write('window.SKY="%s";window.GRASS="%s";window.STONE="%s";window.SKIES=%s'%(b('sky.webp'),b('grass2.webp'),b('stone.webp'),json.dumps(sk))+';window.TEX='+json.dumps({n:b(n+'.webp') for n in('path','lawn','plants','wtree','wmandarin','wplants','roadside','tall','far','house') if os.path.exists(n+'.webp')}))
+open(O+'/sky.js','w').write('window.SKY="%s";window.GRASS="%s";window.STONE="%s";window.SKIES=%s'%(b('sky.webp'),b('grass2.webp'),b('stone.webp'),json.dumps(sk))+';window.TEX='+json.dumps({n:b(n+'.webp') for n in('path','lawn','plants','wtree','wmandarin','wplants','roadside','tall','far','house','house_in','foods','empty','folk','folk_eat') if os.path.exists(n+'.webp')}))
 P
-cp index.html "$O/"; NODE_PATH=$PK/node_modules "$PK/node_modules/.bin/esbuild" walk.js --bundle --minify --format=iife --outfile="$O/lib.js" --log-level=warning
+cp index.html dine.js "$O/"; NODE_PATH=$PK/node_modules "$PK/node_modules/.bin/esbuild" walk.js --bundle --minify --format=iife --outfile="$O/lib.js" --log-level=warning

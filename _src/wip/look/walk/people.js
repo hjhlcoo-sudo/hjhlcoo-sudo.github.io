@@ -59,7 +59,7 @@ AI.forEach(o=>{let w;o.nx-=dt;if(o.with){const d=wrap(o.z-z);w=cl(v+d*1.4,-1,4.6
 o.v+=(w-o.v)*(1-Math.exp(-4*dt));o.z-=o.v*dt;if(o.tx!==undefined)o.x+=(o.tx-o.x)*(1-Math.exp(-2*dt));});}
 let first=1;const V=new T.Vector3();
 function put(o,wx,wy,wz,H0,W0){V.set(wx,wy+1.78,wz).project(cam);const a=(V.x+1)/2*W0,b=(1-V.y)/2*H0,in1=V.z<1&&a>-60&&a<W0+60;V.set(wx,wy+.85,wz).project(cam);const c=(1-V.y)/2*H0;return in1?[a,b,c]:null;}
-return{me:()=>me.l,peers:()=>PE,nameOf,
+return{me:()=>me.l,rest(){if(FO)walk(null,1);shut();if(!box.hidden)cx();v=0;push(1);},peers:()=>PE,nameOf,
 steer(cz,cx,busy){if(!FO||FO.ai)return null;if(busy){walk(null);return null;}const d=wrap(FO.z-cz);if(Math.abs(d)>70){say(nameOf(FO.l)+' 님이 버스를 타고 멀리 갔어요');walk(null,1);return null;}let q=cl((FO.v||0)-d*1.3,-1.2,4.6);if(Math.abs(q)<.1)q=0;return{v:q,x:cl(FO.x>0?FO.x-.74:FO.x+.74,-.6,.6)};},
 frame(dt,s){z=s.z;x=s.x;v=s.v;t+=dt;const n=performance.now(),W0=innerWidth,H0=innerHeight;if(n-last>120){last=n;push();}bots(dt);hi=Math.max(0,hi-dt);
 PE.forEach(o=>{const age=(n-o.at)/1000;if(age<1.2)o.tz-=o.s*dt;const d=wrap(o.tz-o.z);if(Math.abs(d)>12)o.z=o.tz;else o.z+=d*(1-Math.exp(-6*dt));o.v+=((age<1.2?o.s:0)-o.v)*(1-Math.exp(-6*dt));o.x+=(o.tx-o.x)*(1-Math.exp(-5*dt));});
