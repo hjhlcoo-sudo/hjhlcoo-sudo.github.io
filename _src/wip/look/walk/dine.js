@@ -1,9 +1,9 @@
 /* 돌집 식당: 문 앞에 서면 들어가고, 음식을 골라 한 입씩 먹는다. 음식을 맞은편 사람 쪽으로 끌면 나눠 준다.
    그림: house_in(1024x1536, 상 끝 1048), foods·empty(2x2), folk·folk_eat(좌우 두 사람). 없는 그림은 건너뛴다 */
 (() => {
-  const $ = i => document.getElementById(i), J = window.JEJU, TX = window.TEX || {}, IM = {}, F = ['고기국수', '갈치조림', '전복죽', '흑돼지구이'], cv = $('dc'), c = cv.getContext('2d'), cl = (v, a, b) => Math.max(a, Math.min(b, v)), N = 9;
+  const $ = i => document.getElementById(i), J = window.JEJU, F = ['고기국수', '갈치조림', '전복죽', '흑돼지구이'], cv = $('dc'), c = cv.getContext('2d'), cl = (v, a, b) => Math.max(a, Math.min(b, v)), N = 9;
   let W = 1, H = 1, S = 1, ox = 0, oy = 0, on = 0, food = -1, cur = null, bites = [], drag = null, mate = null, PF = [], T = 0, last = 0, done = 0, spot = null;
-  const img = n => { if (!IM[n] && TX[n]) { IM[n] = new Image(); IM[n].src = TX[n]; } return IM[n] && IM[n].complete && IM[n].naturalWidth ? IM[n] : null; };
+  const img = n => PICN(n);
   const SAY = ['따뜻한 데 들어오니 좋네요', '혼자 왔는데, 같이 먹으니까 좋아요', '바다 보면서 먹으니 더 맛있네요', '천천히 드세요', '여기 오길 잘했어요'];
   // 대화 카드: 둘 다 고르면 서로의 답이 보인다. 나이·사는 곳·연락처처럼 개인을 알 수 있는 것은 묻지 않는다
   const QS = [['여행 가면 나는', '계획대로 착착', '발길 닿는 대로', '저는 늘 계획만 세우고 다르게 놀아요', '길 잃는 것도 재미있더라고요'], ['쉬는 날 아침에는', '일찍 일어나 산책', '이불 속이 최고', '아침 공기 마시면 하루가 길어져요', '겨울 이불은 못 이기죠'], ['지금 듣고 싶은 소리는', '파도 소리', '비 오는 소리', '그래서 창가 자리에 앉았어요', '빗소리 들으면 잠이 잘 와요'], ['더 좋아하는 하늘은', '해 뜨는 아침', '노을 지는 저녁', '하루가 새로 시작되는 느낌이죠', '저도 노을 보러 왔어요'], ['힘든 날 나를 달래는 것은', '맛있는 음식', '혼자 걷기', '따뜻한 국물이면 다 풀려요', '걷다 보면 생각이 가벼워져요'], ['같이 여행한다면', '말없이 풍경 보기', '밤새 이야기하기', '편한 침묵이 좋을 때가 있죠', '이야기하다 새벽 되는 거 좋아해요']];
@@ -20,7 +20,7 @@
   J.seat.heard = t => { if (on) line(t); };
   // 내 자리 상태를 알리고, 맞은편을 맞춘다
   const tell = () => { if (on && cur) J.seat.set({ h: cur.id, s: tell.s || '', f: food, b: bites.length, p: mine, e: gave }); }; let gave = 0;
-  function look() { if (!on) return; const o = J.seat.find(); tell.s = o ? o.id : (tell.s && !o ? '' : tell.s); const id = o ? o.id : 'ai'; if (!mate || mate.id !== id) { const real = !!o; if (mate && mate.o && !real) line(mate.name + ' 님이 자리에서 일어났어요'); mate = TX.folk && { id, o, k: o ? (o.l.h % 2 ? 0 : 1) : Math.random() * 2 | 0, eat: 0, y: 1, say: 5, p: '', b: o ? o.d.b : 0, e: o ? o.d.e : 0, name: o ? J.nameOf(o.l) : '' }; seq = shuffle(real ? [J.seat.id(), o.id].sort().join() : String(Math.random())); mine = ''; card = null; box.hidden = true; wait = real ? 14 : 9; tag(); if (real) { line(mate.name + ' 님과 마주 앉았어요'); J.meet(o, 'eat'); J.one('friend', .35); } tell(); } if (o) { mate.o = o; mate.p = o.d.p; if (o.d.b > mate.b) mate.eat = 2; mate.b = o.d.b; if (o.d.e > mate.e) { mate.e = o.d.e; line(mate.name + ' 님이 한 입 나눠 줬어요'); puff(512, 1100, 8); J.one('eat_0', .4); } if (mate.p.length > mine.length && !card) nextCard(); settle(); } }
+  function look() { if (!on) return; const o = J.seat.find(); tell.s = o ? o.id : (tell.s && !o ? '' : tell.s); const id = o ? o.id : 'ai'; if (!mate || mate.id !== id) { const real = !!o; if (mate && mate.o && !real) line(mate.name + ' 님이 자리에서 일어났어요'); mate = HAVE.folk && { id, o, k: o ? (o.l.h % 2 ? 0 : 1) : Math.random() * 2 | 0, eat: 0, y: 1, say: 5, p: '', b: o ? o.d.b : 0, e: o ? o.d.e : 0, name: o ? J.nameOf(o.l) : '' }; seq = shuffle(real ? [J.seat.id(), o.id].sort().join() : String(Math.random())); mine = ''; card = null; box.hidden = true; wait = real ? 14 : 9; tag(); if (real) { line(mate.name + ' 님과 마주 앉았어요'); J.meet(o, 'eat'); J.one('friend', .35); } tell(); } if (o) { mate.o = o; mate.p = o.d.p; if (o.d.b > mate.b) mate.eat = 2; mate.b = o.d.b; if (o.d.e > mate.e) { mate.e = o.d.e; line(mate.name + ' 님이 한 입 나눠 줬어요'); puff(512, 1100, 8); J.one('eat_0', .4); } if (mate.p.length > mine.length && !card) nextCard(); settle(); } }
   function tag() { $('dg').textContent = !mate ? '' : mate.o ? mate.name : '컴퓨터 여행자'; $('dh').hidden = !(mate && mate.o); }
   $('dh').onclick = () => { if (!mate || !mate.o) return; J.seat.hide(mate.o); line('이 사람과는 이제 만나지 않아요'); };
   setInterval(() => { look(); if (on && food >= 0 && (wait -= .3) < 0) { wait = mate && mate.o ? 40 : 22; nextCard(); } }, 300);

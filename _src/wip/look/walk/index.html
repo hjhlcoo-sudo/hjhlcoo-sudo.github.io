@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>제주 억새길 걷기</title>
-<meta name="claude:search" content="겨울 제주의 길을 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
+<meta name="claude:search" content="겨울 제주의 길을 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 바닷가 돌탑에 번갈아 돌을 올려 소원 탑을 쌓고, 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#d9a08c;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -106,15 +106,18 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 #hc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#3d2a3ac8;color:#fff8ee;font:500 16px system-ui,sans-serif}
 #ht{position:absolute;left:0;right:0;top:max(76px,calc(env(safe-area-inset-top) + 62px));text-align:center;color:#4a3426;font:600 22px system-ui,sans-serif;pointer-events:none}
-#gi{position:fixed;white-space:nowrap;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#2f5f72;color:#fff;font:600 17px system-ui,sans-serif;z-index:3}
-#gh{position:fixed;inset:0;z-index:4;background:#17202e;font-family:system-ui,sans-serif;opacity:0;transition:opacity .6s}
-#gh.on{opacity:1}
-#gc{position:absolute;inset:0;width:100%;height:100%}
-#go{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1d1826c8;color:#fff6e8;font:500 16px system-ui,sans-serif}
-#gn{position:absolute;right:16px;top:max(27px,calc(env(safe-area-inset-top) + 13px));color:#fff6e8;font-size:15px;text-shadow:0 1px 6px #000}
+#gi,#tw{position:fixed;white-space:nowrap;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#2f5f72;color:#fff;font:600 17px system-ui,sans-serif;z-index:3}
+#gh,#tv{position:fixed;inset:0;z-index:4;background:#17202e;font-family:system-ui,sans-serif;opacity:0;transition:opacity .6s}
+#gh.on,#tv.on{opacity:1}
+#gc,#tc{position:absolute;inset:0;width:100%;height:100%}
+#go,#tx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1d1826c8;color:#fff6e8;font:500 16px system-ui,sans-serif}
+#gn,#tn{position:absolute;right:16px;top:max(27px,calc(env(safe-area-inset-top) + 13px));color:#fff6e8;font-size:15px;text-shadow:0 1px 6px #000}
 #gl{position:absolute;left:14px;right:14px;top:max(76px,calc(env(safe-area-inset-top) + 62px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 #gl div{max-width:80%;padding:8px 14px;border-radius:17px 17px 17px 5px;background:#fffaf2f0;color:#3a3040;font-size:16px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .4s}
 #gl .me{align-self:flex-end;border-radius:17px 17px 5px 17px;background:#f6dfb8}
+#tc{touch-action:none}
+#th{position:absolute;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 60px));white-space:pre-line;text-align:center;color:#fffaf0;font:500 17px/1.5 system-ui,sans-serif;text-shadow:0 1px 8px #2a1a30,0 0 3px #2a1a3099;pointer-events:none}
+#th::first-line{font-size:28px;font-weight:700}
 #gb{position:absolute;left:0;right:0;bottom:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#17202ee8}
 #gk{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:9px}
 #gk button{height:62px;border:0;border-radius:16px;background:#d9a45c;touch-action:none}
@@ -259,6 +262,16 @@ body.st #so{top:max(224px,calc(env(safe-area-inset-top) + 210px))}
 </div>
 <button id="gi" hidden>
 </button>
+<button id="tw" hidden>소원 돌탑 쌓기</button>
+<div id="tv" hidden>
+<canvas id="tc">
+</canvas>
+<button id="tx">나가기</button>
+<div id="tn">
+</div>
+<div id="th" role="status">
+</div>
+</div>
 <div id="gh" hidden>
 <canvas id="gc">
 </canvas>
@@ -317,20 +330,19 @@ body.st #so{top:max(224px,calc(env(safe-area-inset-top) + 210px))}
 <button id="ig">같이 먹기</button>
 <button id="ix" aria-label="닫기">✕</button>
 </div>
-<div id="fd">
-</div>
+<div id="fd" class="on">제주로 가는 중</div>
 <div id="pl">
 </div>
 <div id="tip">화면을 누른 채 위로 끌면 걸어요<br>더 멀리 끌면 빨리 가요</div>
-<script src="snd.js">
-</script>
-<script src="sky.js">
+<script src="pic.js">
 </script>
 <script src="lib.js">
 </script>
 <script src="dine.js">
 </script>
 <script src="guest.js">
+</script>
+<script src="tower.js">
 </script>
 </body>
 </html>
