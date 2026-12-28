@@ -45,10 +45,10 @@ mat2 rt(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 void pose(inout vec3 p,inout vec3 n){float q=pp.x,a=0.,ph=a2.x,mv=a2.y,act=a2.z;float w=sin(ph);
 if(q>.5&&q<1.5)a=w*.62*mv;else if(q>1.5&&q<2.5)a=-w*.62*mv;else if(q>4.5&&q<5.5)a=w*.75*mv;else if(q>5.5&&q<6.5)a=-w*.75*mv;else if(q>6.5)a=.25*sin(ph*.5+tm)+.4*mv;
 float hit=pow(max(0.,sin(tm*5.2+a3*40.)),3.);
-if(q>3.5&&q<4.5){a=.05*sin(tm*1.4+a3*9.);if(act>.5&&act<1.5)a=1.25-.75*hit;else if(act>1.5)a=1.1-.35*hit;else a+=mv*.12*w;}
-if(q>2.5&&q<3.5){if(act>1.5)a=1.05;else if(act>.5)a=.45+.2*hit;else a=mv*-.14*w;}
+if(q>3.5&&q<4.5){a=.05*sin(tm*1.4+a3*9.);if(act>2.5)a=2.55+.3*sin(tm*9.+a3*20.);else if(act>.5&&act<1.5)a=1.25-.75*hit;else if(act>1.5)a=1.1-.35*hit;else a+=mv*.12*w;}
+if(q>2.5&&q<3.5){if(act>2.5)a=2.3+.35*sin(tm*8.+a3*30.);else if(act>1.5)a=1.05;else if(act>.5)a=.45+.2*hit;else a=mv*-.14*w;}
 if(a!=0.){vec2 c=vec2(pp.y,pp.z);p.yz-=c;p.yz=rt(-a)*p.yz;p.yz+=c;n.yz=rt(-a)*n.yz;}
-float ln=act>.5&&act<1.5?-.16*hit:-.07*mv;p.yz=rt(ln)*p.yz;p.y+=abs(cos(ph))*.05*mv;
+float ln=act>.5&&act<1.5?-.16*hit:-.07*mv;p.yz=rt(ln)*p.yz;p.y+=abs(cos(ph))*.05*mv;if(act>2.5)p.y+=.26*max(0.,sin(tm*9.+a3*25.));
 if(a2.w>0.){float f=min(1.,a2.w);f=f*f*(3.-2.*f);float s=a3>.5?1.:-1.;p.yz=rt(s*1.5*f)*p.yz;n.yz=rt(s*1.5*f)*n.yz;p.y+=.16*f-max(0.,a2.w-2.5)*.22;}
 float k=.94+.12*fract(a3*7.3);p*=k;float c=cos(a1.w),s=sin(a1.w);p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c)+a1.xyz;n=vec3(n.x*c-n.z*s,n.y,n.x*s+n.z*c);}`;
 export function troopMat(U){const patch=(m,dep)=>{m.onBeforeCompile=s=>{s.uniforms.tm=U.tm;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+POSE);if(dep)s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position,nn=vec3(0.,1.,0.);pose(transformed,nn);');else{s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normal,tp=position;vM=pp.w;vY=position.y;vX=atan(position.x,position.z);pose(tp,objectNormal);').replace('#include <begin_vertex>','vec3 transformed=tp;');
