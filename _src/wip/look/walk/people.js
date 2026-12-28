@@ -50,7 +50,7 @@ if(window.claude&&claude.use)claude.use('room').then(r=>r?linkRoom(r):linkTabs()
 document.addEventListener('visibilitychange',()=>push(1));
 // 같이 걷기: 사람이면 내가 옆을 따라가고, 컴퓨터면 내 걸음에 맞춰 온다
 function walk(o,quiet){if(FO&&FO.ai&&FO!==o)FO.with=0;FO=o;if(o){if(o.ai){o.with=1;o.dir=1;talk(o,'좋아요, 같이 가요');}if(!quiet)say(nameOf(o.l)+' 님과 같이 걸어요');g.one('friend',.35);}else if(!quiet)say('혼자 천천히 걸어요');$('wk').hidden=!o;if(o)$('wk').querySelector('span').textContent=nameOf(o.l)+(o.ai?'(컴퓨터)':'')+' 님과 걷는 중';push();}
-function wave(o){hi=2.4;an++;talk(SELF,'손을 흔들었어요');at=['hi',o&&!o.ai?o.id:''];g.one('hello',.35);const w=o?[o]:AI.filter(q=>Math.abs(wrap(q.z-z))<14);w.forEach(q=>{if(q.ai){q.tn=3.2;setTimeout(()=>{q.hi=2.2;talk(q,['안녕하세요','반가워요','좋은 날이에요'][R()*3|0]);},500);}});push();}
+function wave(o){if(g.ev)g.ev('hi');hi=2.4;an++;talk(SELF,'손을 흔들었어요');at=['hi',o&&!o.ai?o.id:''];g.one('hello',.35);const w=o?[o]:AI.filter(q=>Math.abs(wrap(q.z-z))<14);w.forEach(q=>{if(q.ai){q.tn=3.2;setTimeout(()=>{q.hi=2.2;talk(q,['안녕하세요','반가워요','좋은 날이에요'][R()*3|0]);},500);}});push();}
 let ctm=0;function speak(s){s=clean(s);if(!s||performance.now()-ctm<700)return;ctm=performance.now();cn++;ct=s;talk(SELF,s);g.one('pop_0',.3);push();setTimeout(()=>{if(performance.now()-ctm>11000){ct='';push();}},12000);if(!PE.some(o=>Math.abs(wrap(o.z-z))<45)){const q=AI.filter(o=>Math.abs(wrap(o.z-z))<12)[0];if(q){q.tn=3;setTimeout(()=>AI.includes(q)&&talk(q,BACK[R()*BACK.length|0]),1500);}}}
 // 누른 사람 카드
 let SEL=null;const cd=$('pc');function shut(){SEL=null;cd.hidden=true;}
@@ -69,7 +69,7 @@ AI.forEach(o=>{let w;o.nx-=dt;if(o.with){const d=wrap(o.z-z);w=cl(v+d*1.4,-1,16)
 o.v+=(w-o.v)*(1-Math.exp(-4*dt));o.z-=o.v*dt;if(o.tx!==undefined)o.x+=(o.tx-o.x)*(1-Math.exp(-2*dt));});}
 let first=1;const V=new T.Vector3();
 function put(o,wx,wy,wz,H0,W0){V.set(wx,wy+1.78,wz).project(cam);const a=(V.x+1)/2*W0,b=(1-V.y)/2*H0,in1=V.z<1&&a>-60&&a<W0+60;V.set(wx,wy+.85,wz).project(cam);const c=(1-V.y)/2*H0;return in1?[a,b,c]:null;}
-return{me:()=>me.l,push:()=>push(1),say,stay:STAY,
+return{near:()=>PE.filter(o=>o.sc&&!hush[o.u]&&Math.abs(wrap(o.z-z))<16),me:()=>me.l,push:()=>push(1),say,stay:STAY,
 // 동행: 내가 따라가거나 나를 따라오는, 가까이 있는 진짜 여행자
 mate:()=>PE.find(o=>((FO===o)||o.w===NET.me)&&!hush[o.u]&&Math.abs(wrap(o.tz-z))<30)||null,riding:()=>!!(FO&&!FO.ai&&FO.r===3&&Math.abs(wrap(FO.z-z))<6),rider:()=>PE.some(o=>o.w===NET.me&&o.r===4&&Math.abs(wrap(o.z-z))<8),seat:SEAT,rest(){if(FO)walk(null,1);shut();if(!box.hidden)cx();v=0;push(1);},peers:()=>PE,nameOf,
 steer(cz,cx,busy){if(!FO||FO.ai)return null;if(busy){walk(null);return null;}const d=wrap(FO.z-cz);if(Math.abs(d)>70){say(nameOf(FO.l)+' 님이 버스를 타고 멀리 갔어요');walk(null,1);return null;}const car=FO.r===3;let q=cl((FO.v||0)-d*(car?4:1.3),-1.2,car?20:Math.max(4.6,g.vmax()));if(Math.abs(q)<.1)q=0;return{v:q,x:car?FO.x:cl(FO.x>0?FO.x-.74:FO.x+.74,-.6,.6)};},

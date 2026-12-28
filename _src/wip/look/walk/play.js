@@ -3,7 +3,7 @@
 // 탈것: 1 자전거 2 스쿠터 3 자동차(한 명을 옆자리에 태움), 4는 남의 차 옆자리. 그림 rides.webp 3x2칸
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random;
 export const RIDE=[{n:'걷기',v:4.4,c:0},{n:'자전거',v:6.5,c:120,t:'바람을 가르며 달려요'},{n:'스쿠터',v:10,c:400,t:'해안 도로가 금방이에요'},{n:'자동차',v:14,c:1200,t:'옆자리에 한 명을 태워요'},{n:'옆자리',v:4.4,c:0}];
-export function play(g){const{PLC,ZL,LOOP,one,say}=g,TX=window.TEX||{},pm=(a,b)=>((a%b)+b)%b;
+export function play(g){const ev=(k,n)=>g.ev&&g.ev(k,n);const{PLC,ZL,LOOP,one,say}=g,TX=window.TEX||{},pm=(a,b)=>((a%b)+b)%b;
 let S={c:0,own:[0],job:null,done:0,pick:0};try{const q=JSON.parse(localStorage.getItem('jeju_play')||'{}');S.c=cl(q.c|0,0,1e7);S.own=[0,1,2,3].filter(i=>!i||(q.own||[]).includes(i));S.done=q.done|0;S.pick=q.pick|0;if(q.job&&PLC[q.job.to]&&q.job.d>0)S.job={to:q.job.to|0,d:cl(q.job.d|0,1,4),pay:cl(q.job.pay|0,0,400)};}catch(e){}
 const save=()=>{try{localStorage.setItem('jeju_play',JSON.stringify(S));}catch(e){}};let ride=0,zn=0,z=0,offers=[],offerAt=-1,dn=S.done,hv=null,tab=0;
 const show=()=>{$('mo').textContent='귤 '+S.c+'개';$('jb').hidden=!S.job;};
@@ -19,7 +19,7 @@ else RIDE.slice(0,4).forEach((q,i)=>{if(i&&!TX.rides)return;const own=S.own.incl
 $('mo').onclick=()=>open(0);$('wx').onclick=close;document.querySelectorAll('#wt button').forEach((b,i)=>b.onclick=()=>open(i));
 // 귤 따기: 나무에 열리는 귤을 누른다. 동행도 따는 중이면 둘이 딴 수를 함께 보여 준다
 const cv=$('hc'),c=cv.getContext('2d');let im=null,gd=null;function harvest(){close();g.busy(1);im=im||Object.assign(new Image(),{src:TX.wmandarin||''});gd=gd||Object.assign(new Image(),{src:TX.goods||''});hv={t:40,n:0,F:[],P:[],nx:0,last:0,mate:0};$('hv').hidden=false;const q=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*q;cv.height=innerHeight*q;c.setTransform(q,0,0,q,0,0);g.push();requestAnimationFrame(tick);}
-function endH(){const h=hv;if(!h)return;const m=h.mate>0;hv=null;$('hv').hidden=true;g.busy(0);S.pick+=h.n;const w=Math.round(h.n*(m?1.5:1));g.push();if(w)earn(w,m?'둘이 같이 따서':'귤을 따서');else save();}
+function endH(){const h=hv;if(!h)return;const m=h.mate>0;hv=null;$('hv').hidden=true;g.busy(0);S.pick+=h.n;if(h.n)ev('pick',h.n);const w=Math.round(h.n*(m?1.5:1));g.push();if(w)earn(w,m?'둘이 같이 따서':'귤을 따서');else save();}
 $('hx').onclick=endH;cv.addEventListener('pointerdown',e=>{if(!hv)return;let b=null,m=46;hv.F.forEach(f=>{const d=Math.hypot(f.x-e.clientX,f.y-e.clientY);if(!f.k&&d<m){m=d;b=f;}});if(b){b.k=1;b.vy=-120;b.vx=(innerWidth/2-b.x)*1.1;hv.n+=b.g?3:1;hv.b=1;one('pick_0',b.g?.5:.35,b.g?1.3:.9+R()*.2);hv.P.push({x:b.x,y:b.y,t:0,s:b.g?'+3':'+1'});if(hv.n%5===0)g.push();}});
 function fruit(x,y,r,gold){const q=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);q.addColorStop(0,gold?'#fff3b0':'#ffc069');q.addColorStop(.6,gold?'#f2c040':'#ee8a2c');q.addColorStop(1,gold?'#b98420':'#b85c1c');c.fillStyle=q;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#4f7040';c.beginPath();c.ellipse(x+r*.3,y-r*.95,r*.5,r*.2,-.5,0,7);c.fill();}
 function tick(n){if(!hv)return;requestAnimationFrame(tick);const h=hv,W=innerWidth,H=innerHeight,dt=Math.min(.05,(n-h.last)/1000||.016);h.last=n;h.t-=dt;if(h.t<=0){endH();return;}const G=c.createLinearGradient(0,0,0,H);[[0,'#bcd4ea'],[.6,'#f3e4d6'],[.72,'#c9b88e'],[1,'#a98f62']].forEach(s=>G.addColorStop(...s));c.fillStyle=G;c.fillRect(0,0,W,H);const s=Math.max(W*1.5,H*.62),tw=s*.75,tx=W/2-tw/2,ty=H*.8-s*.93;if(im.complete&&im.naturalWidth)c.drawImage(im,im.naturalWidth/2,0,im.naturalWidth/2,im.naturalHeight,tx,ty,tw,s);
@@ -30,6 +30,6 @@ if(gd&&gd.complete&&gd.naturalWidth){const w=gd.naturalWidth/2,q=Math.min(190,H*
 const m=g.mate();h.mate=m&&m.hv?m.hv:h.mate;$('ht').textContent=Math.ceil(h.t)+'초 · 귤 '+h.n+'개'+(h.mate?' · 동행 '+h.mate+'개':'');}
 let md=null;show();
 return{ride:()=>g.riding()?4:ride,own:()=>S.own,earn,vmax:()=>RIDE[ride].v,hv:()=>hv?hv.n+1:0,jobs:()=>dn,open,bus(){if(!S.job)return true;say('배달 상자는 버스에 실을 수 없어요');return false;},off(){ride=0;},
-frame(nz,k){z=nz;zn=k;if(S.job){const d=left();$('jb').textContent='상자 배달 · '+PLC[S.job.to][0]+'까지 '+(d<LOOP-ZL*2?Math.ceil(d):0)+'m';if(zn===S.job.to){const j=S.job,m=g.mate(),n=Math.round(j.pay*(m?1.5:1));S.job=null;S.done++;dn=S.done;earn(n,m?'같이 배달해서':'배달을 마치고');g.push();}}
+frame(nz,k){z=nz;zn=k;if(S.job){const d=left();$('jb').textContent='상자 배달 · '+PLC[S.job.to][0]+'까지 '+(d<LOOP-ZL*2?Math.ceil(d):0)+'m';if(zn===S.job.to){const j=S.job,m=g.mate(),n=Math.round(j.pay*(m?1.5:1));S.job=null;S.done++;dn=S.done;earn(n,m?'같이 배달해서':'배달을 마치고');ev('deliver');g.push();}}
 // 동행이 배달을 마치면 나도 조금 받는다
 const m=g.mate();if(m){if(md&&md.id===m.id&&m.jb>md.n&&m.jb-md.n<3)earn(14,'동행의 배달을 도와서');md={id:m.id,n:m.jb};}else md=null;},dbg:()=>({c:S.c,job:S.job,ride,own:S.own,hv:hv&&{n:hv.n,F:hv.F.filter(f=>!f.k&&f.r>12).map(f=>[f.x,f.y])}}),cheat(n){S.c=n;save();show();}};}
