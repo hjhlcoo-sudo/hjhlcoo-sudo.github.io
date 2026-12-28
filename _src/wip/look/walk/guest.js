@@ -6,7 +6,7 @@ let on=0,spot=null,cur=null,W=1,H=1,S=1,ox=0,oy=0,T=0,last=0,n=0,k='',fire=0,got
 // 자리: 뒤쪽 둘, 앞쪽 둘. 0은 나
 const SEAT=[[174,1245,335],[850,1245,335],[373,1050,300],[672,1050,300]],NOTE=[196,220,261.6,293.7,329.6,392],X=x=>ox+x*S,Y=y=>oy+y*S;
 setInterval(()=>{spot=!on&&!J.dining()&&J.nearStay();$('gi').hidden=!spot;if(spot)$('gi').textContent=spot.name+' 들어가기';if(on)look();},300);
-function fit(){const q=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*q;cv.height=H*q;c.setTransform(q,0,0,q,0,0);S=Math.max(W/1024,(H-150)/1536);ox=(W-1024*S)/2;oy=H-150-1420*S;if(oy>0)oy=0;const e=(W/S)/2,q=Math.min(338,e-172);SEAT[0][0]=512-q;SEAT[1][0]=512+q;SEAT[2][0]=512-Math.min(140,q);SEAT[3][0]=512+Math.min(160,q);}addEventListener('resize',()=>on&&fit());
+function fit(){const q=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*q;cv.height=H*q;c.setTransform(q,0,0,q,0,0);S=Math.max(W/1024,(H-150)/1536);ox=(W-1024*S)/2;oy=H-150-1420*S;if(oy>0)oy=0;const a=Math.min(338,W/S/2-172);SEAT[0][0]=512-a;SEAT[1][0]=512+a;SEAT[2][0]=512-Math.min(140,a);SEAT[3][0]=512+Math.min(160,a);}addEventListener('resize',()=>on&&fit());
 const face=l=>l.h%2?(l.a%2?0:2):(l.a%2?1:3);
 function line(t,me,nm){const e=document.createElement('div');e.textContent=(nm?nm+': ':'')+t;if(me)e.className='me';$('gl').append(e);while($('gl').children.length>4)$('gl').firstChild.remove();setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),500);},14000);}
 function tell(){if(on)J.stay.set({h:cur.id,n,k});}

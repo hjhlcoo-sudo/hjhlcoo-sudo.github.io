@@ -9,4 +9,4 @@ open(O+'/snd.js','w').write('window.SND='+json.dumps({n:base64.b64encode(open(M+
 sk={n:b(n+'.webp') for n in('morning','day','night') if os.path.exists(n+'.webp')}
 open(O+'/sky.js','w').write('window.SKY="%s";window.GRASS="%s";window.STONE="%s";window.SKIES=%s'%(b('sky.webp'),b('grass2.webp'),b('stone.webp'),json.dumps(sk))+';window.TEX='+json.dumps({n:b(n+'.webp') for n in('path','lawn','plants','wtree','wmandarin','wplants','roadside','tall','far','house','house_in','foods','empty','folk','folk_eat','rides','goods','stay','lounge','guests') if os.path.exists(n+'.webp')}))
 P
-cp index.html dine.js guest.js "$O/"; NODE_PATH=$PK/node_modules "$PK/node_modules/.bin/esbuild" walk.js --bundle --minify --format=iife --outfile="$O/lib.js" --log-level=warning
+for f in dine.js guest.js; do node --check $f; done; cp index.html dine.js guest.js "$O/"; NODE_PATH=$PK/node_modules "$PK/node_modules/.bin/esbuild" walk.js --bundle --minify --format=iife --outfile="$O/lib.js" --log-level=warning
