@@ -1,0 +1,18 @@
+{
+ "font": "jua",
+ "music": { "bgm1": 0.2, "bgm2": 0.24 },
+ "vol": { "dig": 0.5, "drip": 0.55, "blub": 0.5, "flow": 0.5, "siz": 0.28, "rock": 0.95, "thud": 1, "gate": 0.5, "sp": 0.35, "tap": 0.45, "flower1": 0.42, "flower2": 0.42, "flower3": 0.5, "full": 0.5, "jar": 0.45, "jarx": 0.5, "win": 0.55, "over": 0.5, "good": 0.4, "buy": 0.42, "coin": 0.6 },
+ "cut": {
+  "dig": [["opengameart/dig-1", 0, 0.3], ["impact-sounds/footstep_grass_001", 0.05, 0.26, {"v": 2.2}], ["impact-sounds/footstep_grass_002", 0.05, 0.26, {"v": 2.2}], ["impact-sounds/footstep_snow_000", 0.03, 0.24, {"v": 1.5}]],
+  "drip": [["freesound/drip-1", 0.54, 0.3], ["freesound/drip-2", 1.54, 0.3], ["freesound/drip-2", 2.65, 0.3], ["freesound/drip-4", 1.43, 0.14]],
+  "blub": [["opengameart/bubbles-3", 0, 0.24], ["opengameart/bubbles-5", 0, 0.3], ["opengameart/bubbles-2", 0.04, 0.3]],
+  "flow": [["opengameart/water_flow-2", 1.5, 5, {"loop": 1, "b": "48k"}]],
+  "siz": [["freesound/frying_sizzle-1", 1.2, 0.5], ["freesound/frying_sizzle-1", 2.1, 0.5]],
+  "rock": [["impact-sounds/impactMining_001", 0.05, 0.8], ["impact-sounds/impactMining_000", 0.05, 0.85]],
+  "thud": [["impact-sounds/impactSoft_heavy_000", 0, 0.5]],
+  "gate": [["rpg-audio/doorOpen_1", 0.1, 0.8]],
+  "sp": [["opengameart/splash-2", 0, 0.4]],
+  "tap": [["opengameart/pop-2", 0, 0.16]],
+  "coin": [["rpg-audio/handleCoins2", 0, 0.5]]
+ }
+}
