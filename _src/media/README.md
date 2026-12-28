@@ -26,3 +26,4 @@
 - `G.sfx('tap'·'win'·'over'·'good')`은 같은 이름의 소리가 묶음에 있으면 그것으로 남
 - 채팅처럼 아무 글자나 나오는 게임은 media.json에 `"fontAll": 1`(한글 전부, 약 360KB)
 - 글꼴은 `GameFont`. 글꼴이 준비되면 `<html class="gf">`가 됨
+- 리듬 게임처럼 빠르기가 바뀌는 음악은 악기를 음 하나씩 굽고(`score.mjs`에 `trim: 1`), 게임이 `G.media().B['gaya63']`의 소리 조각을 가까운 음으로 골라 박자에 맞춰 예약한다. 예: `_src/media/dokkaebi-beat/score.mjs`와 `200-beat.html`의 `tone`
