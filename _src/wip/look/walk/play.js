@@ -29,7 +29,7 @@ c.textAlign='center';h.P.forEach(p=>{p.t+=dt;c.globalAlpha=cl(1-p.t*1.4,0,1);c.f
 if(gd&&gd.complete&&gd.naturalWidth){const w=gd.naturalWidth/2,q=Math.min(190,H*.21)*(1+(h.b=(h.b||0)*.88)*.08);c.drawImage(gd,0,0,w,w,W/2-q/2,H*.985-q,q,q);}
 const m=g.mate();h.mate=m&&m.hv?m.hv:h.mate;$('ht').textContent=Math.ceil(h.t)+'초 · 귤 '+h.n+'개'+(h.mate?' · 동행 '+h.mate+'개':'');}
 let md=null;show();
-return{ride:()=>g.riding()?4:ride,own:()=>S.own,vmax:()=>RIDE[ride].v,hv:()=>hv?hv.n+1:0,jobs:()=>dn,open,bus(){if(!S.job)return true;say('배달 상자는 버스에 실을 수 없어요');return false;},off(){ride=0;},
+return{ride:()=>g.riding()?4:ride,own:()=>S.own,earn,vmax:()=>RIDE[ride].v,hv:()=>hv?hv.n+1:0,jobs:()=>dn,open,bus(){if(!S.job)return true;say('배달 상자는 버스에 실을 수 없어요');return false;},off(){ride=0;},
 frame(nz,k){z=nz;zn=k;if(S.job){const d=left();$('jb').textContent='상자 배달 · '+PLC[S.job.to][0]+'까지 '+(d<LOOP-ZL*2?Math.ceil(d):0)+'m';if(zn===S.job.to){const j=S.job,m=g.mate(),n=Math.round(j.pay*(m?1.5:1));S.job=null;S.done++;dn=S.done;earn(n,m?'같이 배달해서':'배달을 마치고');g.push();}}
 // 동행이 배달을 마치면 나도 조금 받는다
 const m=g.mate();if(m){if(md&&md.id===m.id&&m.jb>md.n&&m.jb-md.n<3)earn(14,'동행의 배달을 도와서');md={id:m.id,n:m.jb};}else md=null;},dbg:()=>({c:S.c,job:S.job,ride,own:S.own,hv:hv&&{n:hv.n,F:hv.F.filter(f=>!f.k&&f.r>12).map(f=>[f.x,f.y])}}),cheat(n){S.c=n;save();show();}};}

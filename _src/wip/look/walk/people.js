@@ -27,15 +27,17 @@ let mt=0;function say(s){const e=$('ms');e.textContent=s;e.classList.add('on');c
 function drop(o){g.rideFor(o,0);if(o.G)g.free(o.G);if(o.tg)o.tg.remove();if(o.bb)o.bb.remove();o.G=o.tg=o.bb=null;}
 const SELF={me:1,l:me.l};
 // 받은 상태는 남이 보낸 것이라 하나하나 범위를 확인한다
-function read(p){if(!p||p.v!==3)return null;const l=okl(p.l);if(!l)return null;const c=Array.isArray(p.c)?p.c:[],a=Array.isArray(p.a)?p.a:[];return{l,u:String(p.u||'').replace(/[^a-z0-9]/g,'').slice(0,24),z:-cl(Math.abs(+p.z||0),0,LOOP),x:cl(+p.x||0,-.6,.6),s:cl(+p.s||0,-3,16),cn:c[0]|0,ct:clean(c[1]||''),an:a[0]|0,ak:String(a[1]||''),to:String(a[2]||''),w:String(p.w||''),d:seatIn(p.d),r:cl(p.r|0,0,4),jb:cl(p.jb|0,0,1e6),hv:cl(p.hv|0,0,999)};}
+function read(p){if(!p||p.v!==3)return null;const l=okl(p.l);if(!l)return null;const c=Array.isArray(p.c)?p.c:[],a=Array.isArray(p.a)?p.a:[];return{l,u:String(p.u||'').replace(/[^a-z0-9]/g,'').slice(0,24),z:-cl(Math.abs(+p.z||0),0,LOOP),x:cl(+p.x||0,-.6,.6),s:cl(+p.s||0,-3,16),cn:c[0]|0,ct:clean(c[1]||''),an:a[0]|0,ak:String(a[1]||''),to:String(a[2]||''),w:String(p.w||''),d:seatIn(p.d),q:p.q&&typeof p.q==='object'?{h:cl(p.q.h|0,0,99),n:cl(p.q.n|0,0,1e6),k:String(p.q.k||'').replace(/[^0-5]/g,'').slice(-6)}:null,r:cl(p.r|0,0,4),jb:cl(p.jb|0,0,1e6),hv:cl(p.hv|0,0,999)};}
 function seatIn(d){if(!d||typeof d!=='object')return null;return{h:cl(d.h|0,0,999),s:String(d.s||''),f:cl(d.f|0,-1,3),b:cl(d.b|0,0,99),p:String(d.p||'').replace(/[^01]/g,'').slice(0,12),e:cl(d.e|0,0,99)};}
 function sync(L){const ids={};L.slice(0,40).forEach(([id,raw])=>{const p=read(raw);if(!p)return;ids[id]=1;let o=PE.find(q=>q.id===id),nw=!o;if(nw){o={id,z:p.z,x:p.x,v:0,ph:R()*6,hi:0,cn:p.cn,an:p.an,w:p.w};PE.push(o);if(performance.now()-up0>4000)say(nameOf(p.l)+' 님이 제주에 왔어요');}
-if(o.l&&JSON.stringify(o.l)!==JSON.stringify(p.l))drop(o);o.l=p.l;o.u=p.u;o.r=p.r;o.jb=p.jb;o.hv=p.hv;{const w=o.d;o.d=p.d;if(!MY&&p.d&&!p.d.s&&(!w||w.h!==p.d.h||w.s)&&!hush[p.u])SEAT.call(o);}if(o.raw!==raw){o.raw=raw;o.tz=p.z;o.tx=p.x;o.s=p.s;o.at=performance.now();}
-const tab=!!(MY&&o.d&&MY.s===o.id&&o.d.s===NET.me),near=tab||!MY&&!o.d&&Math.abs(wrap(o.tz-z))<45,q=!hush[o.u];if(p.cn!==o.cn){o.cn=p.cn;if(p.ct&&near&&q&&performance.now()-(o.lt||0)>600){o.lt=performance.now();if(tab)SEAT.heard(p.ct);else talk(o,p.ct);g.one('pop_0',.3);}}
+if(o.l&&JSON.stringify(o.l)!==JSON.stringify(p.l))drop(o);o.l=p.l;o.u=p.u;o.r=p.r;o.q=p.q;o.jb=p.jb;o.hv=p.hv;{const w=o.d;o.d=p.d;if(!MY&&p.d&&!p.d.s&&(!w||w.h!==p.d.h||w.s)&&!hush[p.u])SEAT.call(o);}if(o.raw!==raw){o.raw=raw;o.tz=p.z;o.tx=p.x;o.s=p.s;o.at=performance.now();}
+const tab=!!(MY&&o.d&&MY.s===o.id&&o.d.s===NET.me),home=!!(MQ&&o.q&&MQ.h===o.q.h),near=tab||home||!MY&&!o.d&&!MQ&&!o.q&&Math.abs(wrap(o.tz-z))<45,q=!hush[o.u];if(p.cn!==o.cn){o.cn=p.cn;if(p.ct&&near&&q&&performance.now()-(o.lt||0)>600){o.lt=performance.now();if(tab)SEAT.heard(p.ct);else if(home)STAY.heard(o,p.ct);else talk(o,p.ct);g.one('pop_0',.3);}}
 if(p.an!==o.an){o.an=p.an;if(q&&p.ak==='hi'){o.hi=2.4;if(p.to===NET.me){o.tn=3;say(nameOf(o.l)+' 님이 인사했어요');g.one('hello',.4);}}}
 if(p.w!==o.w){const was=o.w;o.w=p.w;if(p.w===NET.me&&q){say(nameOf(o.l)+' 님이 옆에서 같이 걸어요');g.one('friend',.35);if(FO===o&&NET.me>o.id)walk(null,1);}else if(was===NET.me)say(nameOf(o.l)+' 님이 다른 길로 갔어요');}});
 PE=PE.filter(o=>{if(ids[o.id])return true;drop(o);if(FO===o)walk(null,1);if(SEL===o)shut();say(nameOf(o.l)+' 님이 여행을 떠났어요');return false;});}
-const mine=()=>({v:3,l:me.l,u:me.u,z:Math.round((((-z)%LOOP+LOOP)%LOOP)*100)/100,x:Math.round(x*100)/100,s:document.hidden?0:Math.round(v*10)/10,c:[cn,ct],a:[an,at[0],at[1]],w:FO&&!FO.ai?FO.id:'',...g.extra(),...(MY?{d:MY}:{})});
+const mine=()=>({v:3,l:me.l,u:me.u,z:Math.round((((-z)%LOOP+LOOP)%LOOP)*100)/100,x:Math.round(x*100)/100,s:document.hidden?0:Math.round(v*10)/10,c:[cn,ct],a:[an,at[0],at[1]],w:FO&&!FO.ai?FO.id:'',...g.extra(),...(MY?{d:MY}:{}),...(MQ?{q:MQ}:{})});
+// 게스트하우스 거실(guest.js가 쓴다)
+let MQ=null;const STAY={heard(){},set(q){MQ=q;push(1);},list:h=>PE.filter(o=>o.q&&o.q.h===h&&!hush[o.u]).sort((a,b)=>a.id<b.id?-1:1)};
 let MY=null;const SEAT={heard(){},call(){},
 set(d){MY=d;push(1);},id:()=>NET.me,
 // 빈자리에 앉은 사람과 마주 앉는다. 서로가 서로를 골라야 짝이 되고, 번호가 작은 사람부터 고른다
@@ -67,7 +69,7 @@ AI.forEach(o=>{let w;o.nx-=dt;if(o.with){const d=wrap(o.z-z);w=cl(v+d*1.4,-1,16)
 o.v+=(w-o.v)*(1-Math.exp(-4*dt));o.z-=o.v*dt;if(o.tx!==undefined)o.x+=(o.tx-o.x)*(1-Math.exp(-2*dt));});}
 let first=1;const V=new T.Vector3();
 function put(o,wx,wy,wz,H0,W0){V.set(wx,wy+1.78,wz).project(cam);const a=(V.x+1)/2*W0,b=(1-V.y)/2*H0,in1=V.z<1&&a>-60&&a<W0+60;V.set(wx,wy+.85,wz).project(cam);const c=(1-V.y)/2*H0;return in1?[a,b,c]:null;}
-return{me:()=>me.l,push:()=>push(1),say,
+return{me:()=>me.l,push:()=>push(1),say,stay:STAY,
 // 동행: 내가 따라가거나 나를 따라오는, 가까이 있는 진짜 여행자
 mate:()=>PE.find(o=>((FO===o)||o.w===NET.me)&&!hush[o.u]&&Math.abs(wrap(o.tz-z))<30)||null,riding:()=>!!(FO&&!FO.ai&&FO.r===3&&Math.abs(wrap(FO.z-z))<6),rider:()=>PE.some(o=>o.w===NET.me&&o.r===4&&Math.abs(wrap(o.z-z))<8),seat:SEAT,rest(){if(FO)walk(null,1);shut();if(!box.hidden)cx();v=0;push(1);},peers:()=>PE,nameOf,
 steer(cz,cx,busy){if(!FO||FO.ai)return null;if(busy){walk(null);return null;}const d=wrap(FO.z-cz);if(Math.abs(d)>70){say(nameOf(FO.l)+' 님이 버스를 타고 멀리 갔어요');walk(null,1);return null;}const car=FO.r===3;let q=cl((FO.v||0)-d*(car?4:1.3),-1.2,car?20:Math.max(4.6,g.vmax()));if(Math.abs(q)<.1)q=0;return{v:q,x:car?FO.x:cl(FO.x>0?FO.x-.74:FO.x+.74,-.6,.6)};},

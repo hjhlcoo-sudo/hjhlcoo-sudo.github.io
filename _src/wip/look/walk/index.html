@@ -106,6 +106,27 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 #hc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#3d2a3ac8;color:#fff8ee;font:500 16px system-ui,sans-serif}
 #ht{position:absolute;left:0;right:0;top:max(76px,calc(env(safe-area-inset-top) + 62px));text-align:center;color:#4a3426;font:600 22px system-ui,sans-serif;pointer-events:none}
+#gi{position:fixed;white-space:nowrap;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#2f5f72;color:#fff;font:600 17px system-ui,sans-serif;z-index:3}
+#gh{position:fixed;inset:0;z-index:4;background:#17202e;font-family:system-ui,sans-serif;opacity:0;transition:opacity .6s}
+#gh.on{opacity:1}
+#gc{position:absolute;inset:0;width:100%;height:100%}
+#go{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1d1826c8;color:#fff6e8;font:500 16px system-ui,sans-serif}
+#gn{position:absolute;right:16px;top:max(27px,calc(env(safe-area-inset-top) + 13px));color:#fff6e8;font-size:15px;text-shadow:0 1px 6px #000}
+#gl{position:absolute;left:14px;right:14px;top:max(76px,calc(env(safe-area-inset-top) + 62px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#gl div{max-width:80%;padding:8px 14px;border-radius:17px 17px 17px 5px;background:#fffaf2f0;color:#3a3040;font-size:16px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .4s}
+#gl .me{align-self:flex-end;border-radius:17px 17px 5px 17px;background:#f6dfb8}
+#gb{position:absolute;left:0;right:0;bottom:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#17202ee8}
+#gk{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:9px}
+#gk button{height:62px;border:0;border-radius:16px;background:#d9a45c;touch-action:none}
+#gk button:nth-child(2){background:#d98f66}
+#gk button:nth-child(3){background:#cc7a78}
+#gk button:nth-child(4){background:#9d86bd}
+#gk button:nth-child(5){background:#6f98bd}
+#gk button:nth-child(6){background:#73ac90}
+#gk button:active{transform:scale(.93);filter:brightness(1.25)}
+#gf{display:flex;gap:8px;margin:0}
+#gt{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border:0;border-radius:24px;background:#fffaf2;color:#3a3040;font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+#gf button{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#2f5f72;color:#fff;font:500 16px system-ui,sans-serif}
 #dn .fo{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94%,380px)}
 </style>
 </head>
@@ -174,6 +195,25 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 <div id="ht">
 </div>
 </div>
+<button id="gi" hidden>
+</button>
+<div id="gh" hidden>
+<canvas id="gc">
+</canvas>
+<button id="go">나가기</button>
+<div id="gn">
+</div>
+<div id="gl">
+</div>
+<div id="gb">
+<div id="gk">
+</div>
+<form id="gf">
+<input id="gt" maxlength="40" placeholder="모두에게 말하기" aria-label="모두에게 말하기" autocomplete="off" enterkeyhint="send">
+<button>보내기</button>
+</form>
+</div>
+</div>
 <div id="mp" hidden>
 <div>
 <button id="mx">닫기</button>
@@ -227,6 +267,8 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 <script src="lib.js">
 </script>
 <script src="dine.js">
+</script>
+<script src="guest.js">
 </script>
 </body>
 </html>
