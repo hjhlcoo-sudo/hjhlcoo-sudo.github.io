@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>제주 억새길 걷기</title>
-<meta name="claude:search" content="겨울 제주의 길을 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 바닷가 돌탑에 번갈아 돌을 올려 소원 탑을 쌓고, 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
+<meta name="claude:search" content="겨울 제주를 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 길 밖 들판과 바닷가까지 어디로든 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 바닷가 돌탑에 번갈아 돌을 올려 소원 탑을 쌓고, 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#d9a08c;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -23,6 +23,9 @@ canvas{display:block}
 100%{opacity:0}
 }
 [hidden]{display:none!important}
+#jy{position:fixed;left:-62px;top:-62px;width:124px;height:124px;box-sizing:border-box;border:2px solid #fff8ee90;border-radius:50%;background:#3d2a3a2e;pointer-events:none}
+#jy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fff8eed0}
+#jy.run i{background:#ffc987}
 #pp{position:fixed;inset:0;overflow:hidden;pointer-events:none;font-family:system-ui,sans-serif}
 .nm,.bb{position:absolute;left:0;top:0;will-change:transform}
 .nm{padding:2px 9px;border-radius:11px;background:#3d2a3a80;color:#fff8ee;font-size:13px;white-space:nowrap}
@@ -191,6 +194,10 @@ body.nc :is(#sy,#gf,#df){display:none}
 </button>
 <div id="pp">
 </div>
+<div id="jy" hidden>
+<i>
+</i>
+</div>
 <div id="ms" role="status">
 </div>
 <button id="hi">인사하기</button>
@@ -337,7 +344,7 @@ body.nc :is(#sy,#gf,#df){display:none}
 <div id="fd" class="on">제주로 가는 중</div>
 <div id="pl">
 </div>
-<div id="tip">화면을 누른 채 위로 끌면 걸어요<br>더 멀리 끌면 빨리 가요</div>
+<div id="tip">누른 채 가고 싶은 쪽으로 끌면 어디든 걸어가요<br>멀리 끌면 달리고, 두 손가락이면 둘러봐요</div>
 <script src="pic.js">
 </script>
 <script src="lib.js">
