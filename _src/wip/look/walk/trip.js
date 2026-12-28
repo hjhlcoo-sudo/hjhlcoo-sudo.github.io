@@ -1,7 +1,7 @@
 // 여행 수첩: 오늘 할 일(날마다 셋), 장소 사진 스무 장, 여행 친구. walk.js가 부른다.
 // 친구는 상대가 기기마다 갖는 번호(u)로 기억한다. 내 기기에만 저장된다
 const $=i=>document.getElementById(i);
-const POOL=[['deliver',1,'상자 배달하기',30],['pick',15,'귤 열다섯 개 따기',25],['photo',2,'서로 다른 곳에서 사진 찍기',30],['eat',1,'돌집 식당에서 한 그릇 비우기',20],['song',8,'게스트하우스에서 연주하기',20],['move',800,'800m 돌아다니기',25],['hi',3,'여행자에게 인사하기',15],['tower',5,'소원 돌탑에 돌 다섯 개 올리기',25]];
+const POOL=[['deliver',1,'상자 배달하기',30],['pick',15,'귤 열다섯 개 따기',25],['photo',2,'서로 다른 곳에서 사진 찍기',30],['eat',1,'돌집 식당에서 한 그릇 비우기',20],['song',8,'게스트하우스에서 연주하기',20],['move',800,'800m 돌아다니기',25],['hi',3,'여행자에게 인사하기',15],['tower',5,'소원 돌탑에 돌 다섯 개 올리기',25],['sit',40,'긴 의자에 앉아 40초 쉬기',15],['skip',12,'바닷가에서 물수제비 열두 번 튀기기',25]];
 const LV=[[8,'단짝 친구'],[3,'여행 친구'],[1,'아는 사이']];export const level=n=>(LV.find(q=>n>=q[0])||[0,''])[1];
 export function trip(g){const{PLC,say,one,earn}=g,day=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
 let S={d:'',q:{},ok:{},all:0,ph:{},fr:{}};try{const q=JSON.parse(localStorage.getItem('jeju_trip')||'{}');for(const k in S)if(q[k]!==undefined&&typeof q[k]===typeof S[k])S[k]=q[k];}catch(e){}

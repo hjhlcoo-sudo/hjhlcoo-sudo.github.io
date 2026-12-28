@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>제주 억새길 걷기</title>
-<meta name="claude:search" content="겨울 제주를 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 길 밖 들판과 바닷가까지 어디로든 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 바닷가 돌탑에 번갈아 돌을 올려 소원 탑을 쌓고, 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
+<meta name="claude:search" content="겨울 제주를 사람 눈높이로 걷는 차분한 산책 게임. 화면을 끌어 길 밖 들판과 바닷가까지 어디로든 걷고, 길에서 만난 여행자와 인사하고 말하고 나란히 걷는다. 긴 의자에 나란히 앉아 쉬고, 물수제비를 뜨고, 바닷가 돌탑에 번갈아 돌을 올려 소원 탑을 쌓고, 돌집 식당에 들어가 바다를 보며 제주 음식을 먹는다. 아침, 낮, 석양, 밤이 바뀌고 섬 지도에서 스무 곳으로 버스를 타고 간다. 힐링 산책 시뮬레이션.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#d9a08c;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -37,7 +37,7 @@ canvas{display:block}
 #hi{left:14px}
 #sy{right:14px}
 #wk{left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);max-width:92vw;font-size:15px;white-space:nowrap}
-body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 122px)}
+body:has(:is(#in,#gi,#tw,#be):not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 122px)}
 #wk b{margin-left:10px;font-weight:600;color:#ffd9a8}
 #pc,#ct{position:fixed;left:0;right:0;bottom:0;z-index:4;box-sizing:border-box;padding:16px 16px max(18px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#fffaf2;color:#4a3642;font-family:system-ui,sans-serif;box-shadow:0 -4px 24px #2a1a3030}
 #pc b{font-size:20px;font-weight:600}
@@ -109,7 +109,7 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 #hc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#3d2a3ac8;color:#fff8ee;font:500 16px system-ui,sans-serif}
 #ht{position:absolute;left:0;right:0;top:max(76px,calc(env(safe-area-inset-top) + 62px));text-align:center;color:#4a3426;font:600 22px system-ui,sans-serif;pointer-events:none}
-#gi,#tw{position:fixed;white-space:nowrap;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#2f5f72;color:#fff;font:600 17px system-ui,sans-serif;z-index:3}
+#gi,#tw,#be{position:fixed;white-space:nowrap;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#2f5f72;color:#fff;font:600 17px system-ui,sans-serif;z-index:3}
 #gh,#tv{position:fixed;inset:0;z-index:4;background:#17202e;font-family:system-ui,sans-serif;opacity:0;transition:opacity .6s}
 #gh.on,#tv.on{opacity:1}
 #gc,#tc{position:absolute;inset:0;width:100%;height:100%}
@@ -173,10 +173,21 @@ body.st #se{top:max(172px,calc(env(safe-area-inset-top) + 158px))}
 body.st #so{top:max(224px,calc(env(safe-area-inset-top) + 210px))}
 body.st #cs{top:max(276px,calc(env(safe-area-inset-top) + 262px))}
 body.nc :is(#sy,#gf,#df){display:none}
+body.sit :is(#nb,#mo,#jb,#wk),body.toss :is(#nb,#mo,#jb,#wk,#mi,#st,#ca,#be){display:none}
+body.sit #be{background:#3d2a3ac8;font-size:16px;min-height:48px}
+#sk{position:fixed;inset:0;touch-action:none}
+#sx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1d1826c8;color:#fff6e8;font:500 16px system-ui,sans-serif}
+#sh{position:absolute;left:14px;right:14px;top:max(84px,calc(env(safe-area-inset-top) + 70px));white-space:pre-line;text-align:center;color:#fffaf0;font:500 17px/1.5 system-ui,sans-serif;text-shadow:0 1px 8px #2a1a30,0 0 3px #2a1a3099;pointer-events:none}
+#sh::first-line{font-size:30px;font-weight:700}
 #dn .fo{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94%,380px)}
 @media(max-height:700px){#pl{top:222px}}</style>
 </head>
 <body>
+<div id="sk" hidden>
+<button id="sx">그만하기</button>
+<div id="sh" role="status">
+</div>
+</div>
 <button id="st" aria-expanded="false">설정</button>
 <button id="tm">
 </button>
@@ -272,6 +283,8 @@ body.nc :is(#sy,#gf,#df){display:none}
 </div>
 </div>
 <button id="gi" hidden>
+</button>
+<button id="be" hidden>
 </button>
 <button id="tw" hidden>소원 돌탑 쌓기</button>
 <div id="tv" hidden>
