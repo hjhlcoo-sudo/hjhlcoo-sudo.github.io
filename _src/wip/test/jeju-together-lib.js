@@ -1,0 +1,3 @@
+/* 혼저옵서 시험 도우미. 안쪽 값은 __t 로 본다 */
+const { open } = require('./store-lib'); const HOOK = 'window.__t={ME:ME,PL:PL,RS:RS,NPC:NPC,get PE(){return PE},get TB(){return TB},sit:sit,leave:leave,SV:SV,NET:NET,cam:cam,get DC(){return DC},get Q(){return Q},get U(){return U},get hour(){return hour},set hour(v){HF=v},step:step,talk:talk,speak:speak,clean:clean,mates:mates,photo:photo,inside:inside,LAND:LAND,SOL:SOL,roadd:roadd,get GO(){return GO},set GO(v){GO=v},needB:needB,total:total,map:map,book:book,OBJ:OBJ,go:function(x,y){ME.x=x;ME.y=y;ME.vx=ME.vy=0;cam.x=x;cam.y=y},lv:lv,get jy(){return jy},people:people,get TT(){return TT},peerIn:peerIn};';
+module.exports = { HOOK, open };

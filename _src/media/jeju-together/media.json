@@ -1,0 +1,22 @@
+{
+ "font": "jua",
+ "fontAll": 1,
+ "music": { "m1": 0.3, "m2": 0.3 },
+ "vol": { "wave": 0.32, "bird": 0.14, "cric": 0.1, "motor": 0.16, "sizz": 0.16, "foot": 0.3, "pick": 0.4, "eat": 0.5, "pop": 0.3, "tap": 0.35, "snap": 0.5, "horn": 0.4, "cup": 0.35, "clink": 0.5, "gull": 0.2, "neigh": 0.25, "good": 0.4, "hello": 0.4, "door": 0.45, "place": 0.4, "friend": 0.5, "feast": 0.55 },
+ "cut": {
+  "bird": [["opengameart/forest-1", 0.5, 11, {"loop": 1, "b": "32k"}]],
+  "cric": [["opengameart/crickets-1", 0.5, 8, {"loop": 1, "b": "28k"}]],
+  "sizz": [["freesound/frying_sizzle-1", 0.4, 3, {"loop": 1, "b": "32k"}]],
+  "foot": [["impact-sounds/footstep_grass_000", 0, 0.24], ["impact-sounds/footstep_grass_001", 0, 0.24], ["impact-sounds/footstep_grass_003", 0, 0.24]],
+  "pick": [["opengameart/pop-1", 0, 0.18]],
+  "eat": [["opengameart/eat-1", 0.08, 0.45], ["opengameart/eat-4", 0.3, 0.38]],
+  "pop": [["opengameart/pop-2", 0, 0.16]],
+  "tap": [["opengameart/pop-2", 0, 0.16]],
+  "snap": [["opengameart/camera-2", 0.11, 0.29]],
+  "horn": [["opengameart/bicycle_bell-1", 0, 0.9]],
+  "cup": [["freesound/porcelain-2", 0, 0.24]],
+  "clink": [["impact-sounds/impactGlass_light_000", 0, 0.26], ["impact-sounds/impactGlass_light_002", 0, 0.26]],
+  "gull": [["opengameart/seagull-2", 0, 1.4], ["opengameart/seagull-3", 0, 1.4]],
+  "neigh": [["opengameart/horse-1", 0, 1.45]]
+ }
+}

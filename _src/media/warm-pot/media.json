@@ -1,0 +1,23 @@
+{
+ "font": "jua",
+ "fontAll": 1,
+ "music": { "m1": 0.3, "m2": 0.3 },
+ "vol": { "plop": 0.6, "pick": 0.4, "slosh": 0.3, "scoop": 0.5, "pour": 0.5, "bowl": 0.35, "lid": 0.4, "eat": 0.5, "slurp": 0.45, "pop": 0.3, "tap": 0.35, "boil": 0.3, "snowy": 0.07, "clap": 0.3, "meow": 0.3, "done": 0.45, "feast": 0.55, "hello": 0.4, "door": 0.45, "good": 0.4 },
+ "cut": {
+  "plop": [["opengameart/splash-1", 0.02, 0.45], ["opengameart/splash-2", 0, 0.45], ["opengameart/bubbles-3", 0, 0.24, {"v": 1.3}]],
+  "pick": [["opengameart/pop-1", 0, 0.18]],
+  "slosh": [["opengameart/pour-1", 0.08, 0.42], ["opengameart/pour-1", 0.5, 0.45], ["opengameart/pour-2", 0.52, 0.45]],
+  "scoop": [["opengameart/pour-2", 1.0, 0.5]],
+  "pour": [["opengameart/pour-1", 0.05, 1.1]],
+  "bowl": [["freesound/porcelain-1", 0, 0.4], ["freesound/porcelain-2", 0, 0.4]],
+  "lid": [["rpg-audio/metalPot1", 0, 0.5]],
+  "eat": [["opengameart/eat-1", 0.08, 0.45], ["opengameart/eat-4", 0.3, 0.38]],
+  "slurp": [["opengameart/drink-2", 0, 0.42]],
+  "pop": [["opengameart/pop-2", 0, 0.16]],
+  "tap": [["opengameart/pop-2", 0, 0.16]],
+  "boil": [["opengameart/cooking-1", 0.2, 4, {"loop": 1, "b": "40k"}]],
+  "snowy": [["opengameart/wind-1", 0.5, 5, {"loop": 1, "b": "28k"}]],
+  "clap": [["opengameart/clap-1", 0, 0.5], ["opengameart/clap-2", 0, 0.5]],
+  "meow": [["opengameart/cat-1", 0, 0.9]]
+ }
+}
