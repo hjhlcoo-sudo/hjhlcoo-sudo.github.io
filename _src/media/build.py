@@ -7,9 +7,10 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 H = Path(__file__).parent; slug = sys.argv[1]; D = H/slug; R = H.parent.parent; O = (R/'_src/preview' if '--wip' in sys.argv else R)/'play'/slug; O.mkdir(parents=True, exist_ok=True); M = json.loads((D/'media.json').read_text('utf-8'))
 src = next(f for f in [*(H.parent/'store').glob('*.html'), *(H.parent/'wip').glob('*.html')] if f'slug: {slug}\n' in f.read_text('utf-8')); need = {ord(c) for c in src.read_text('utf-8')} | set(range(32, 127)) | {ord(c) for c in '·…×→'}
+if M.get('fontAll'): need |= set(range(0xAC00, 0xD7A4)) | set(range(0x3131, 0x3164))  # 채팅이 있는 게임은 한글 전부
 b64 = lambda b: base64.b64encode(b).decode(); font = ''
 if M.get('font'):
-    f = TTFont(H/'fonts'/(M['font'] + '.woff2')); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; s = subset.Subsetter(o); s.populate(unicodes=need); s.subset(f); f.flavor = 'woff2'; b = io.BytesIO(); f.save(b); font = b64(b.getvalue()); print('font', len(b.getvalue()), '없는 글자', ''.join(sorted(chr(c) for c in need if c not in f.getBestCmap() and 0xAC00 <= c < 0xD7A4)))
+    f = TTFont(H/'fonts'/(M['font'] + '.woff2')); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; s = subset.Subsetter(o); s.populate(unicodes=need); s.subset(f); f.flavor = 'woff2'; b = io.BytesIO(); f.save(b); font = b64(b.getvalue()); print('font', len(b.getvalue()), '없는 글자', '' if M.get('fontAll') else ''.join(sorted(chr(c) for c in need if c not in f.getBestCmap() and 0xAC00 <= c < 0xD7A4)))
 snd = {}
 for p in sorted(D.glob('*.ogg')):
     n = re.sub(r'_\d+$', '', p.stem)

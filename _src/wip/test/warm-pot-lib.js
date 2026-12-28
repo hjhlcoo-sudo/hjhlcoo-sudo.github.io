@@ -1,0 +1,3 @@
+/* 한 냄비 시험 도우미. 안쪽 값은 __t 로 본다 */
+const { open } = require('./store-lib'); const HOOK = 'window.__t={get PH(){return PH},phase:phase,get items(){return items},get tray(){return tray},get G2(){return G2},ME:ME,LD:LD,get boil(){return boil},set boil(v){boil=v},get spin(){return spin},step:step,NET:NET,seats:seats,all:all,sc2:sc2,get Q(){return Q},get RD(){return RD},isHost:isHost,clean:clean,speak:speak,SV:SV,get need(){return need},set need(v){need=v},toPot:toPot,item:item,PZ:PZ,people:people,talk:talk,give:give,target:target,share:share,get glow(){return glow}};';
+module.exports = { HOOK, open };
