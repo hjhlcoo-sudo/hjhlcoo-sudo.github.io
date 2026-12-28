@@ -9,6 +9,9 @@ m = dict(l.split(': ', 1) for l in head.splitlines() if ': ' in l)
 body, tail = rest.split('<!--info-->', 1); script = tail.split('<!--script-->', 1)[1]
 A = R/'src/assets'; css = (A/'game.css').read_text('utf-8'); js = (A/'game.js').read_text('utf-8')
 out = (R/'preview' if wip else R.parent)/'play'/slug; out.mkdir(parents=True, exist_ok=True)
+media = '<script src="media.js"></script>\n' if (out/'media.js').exists() else ''  # 소리·글꼴 묶음(_src/media/build.py)이 있는 게임만
+lib = R/'media'/slug/'lib.js'  # 게임이 쓰는 무료 라이브러리 묶음
+if lib.exists(): shutil.copy(lib, out/'lib.js'); media = '<script src="lib.js"></script>\n' + media
 html = f'''<!doctype html>
 <html lang="ko">
 <head>
@@ -32,7 +35,7 @@ body{{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Not
 </div>
 <script>window.IN_STORE=true</script>
 <script>{js}</script>
-{script}
+{media}{script}
 <script src="onestore-config.js"></script>
 <script type="module" src="onestore.js"></script>
 </body>

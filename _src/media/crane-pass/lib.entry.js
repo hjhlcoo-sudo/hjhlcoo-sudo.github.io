@@ -1,0 +1,2 @@
+// three.js(MIT)에서 쓰는 것만 골라 lib.js로 묶는다: README.md 참고
+export { WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, InstancedBufferGeometry, BufferAttribute, InstancedBufferAttribute, ShaderMaterial, Mesh, Points, Vector3, Color, DataTexture, CanvasTexture, HalfFloatType, FloatType, RedFormat, RGBAFormat, LinearFilter, RepeatWrapping, DoubleSide, BackSide, AdditiveBlending, NormalBlending, DynamicDrawUsage, DataUtils } from 'three';

@@ -1,0 +1,11 @@
+{
+ "font": "jua",
+ "music": { "m1": 0.42, "m2": 0.34, "m3": 0.36, "m4": 0.4 },
+ "vol": { "wind": 0.34, "wing": 0.5, "call": 0.32, "join": 0.42, "lift": 0.4, "crest": 0.62, "gust": 0.5, "good": 0.35, "tap": 0.35, "orb0": 0.3, "orb1": 0.3, "orb2": 0.3, "orb3": 0.3, "orb4": 0.3, "orb5": 0.28, "orb6": 0.27, "orb7": 0.26 },
+ "cut": {
+  "wind": [["opengameart/wind-1", 0.5, 5, {"loop": 1, "b": "40k"}]],
+  "wing": [["opengameart/wing_flap-1", 0, 0.3], ["opengameart/wing_flap-2", 0, 0.3]],
+  "gust": [["opengameart/wind-2", 0, 3, {"b": "32k"}]],
+  "tap": [["opengameart/pop-2", 0, 0.16]]
+ }
+}
