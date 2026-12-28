@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {people,outfit} from './people.js';import {play} from './play.js';import {trip} from './trip.js';
-const W=()=>innerWidth,H=()=>innerHeight,r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.LinearSRGBColorSpace;let Q=Math.min(devicePixelRatio||1,1.75);document.body.prepend(r.domElement);
+const W=()=>innerWidth,H=()=>innerHeight,r=(()=>{try{return new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){document.getElementById('fd').textContent='이 기기에서는 입체 화면을 켤 수 없어요';throw e;}})();r.outputColorSpace=T.LinearSRGBColorSpace;let Q=Math.min(devicePixelRatio||1,1.75);document.body.prepend(r.domElement);
 let R=Math.random;const sc=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.08,200),U={t:{value:0},cz:{value:0},tn:{value:new T.Vector3(1,1,1)},fg:{value:new T.Vector3(.8,.6,.53)},tw:{value:new T.Vector4(0,0,1,0)}};
 // 계절: 실제 날짜(한국)를 따른다. lawn 잔디 빛, blade 풀잎 빛, reed 억새 빛과 키, fw 들꽃 네 가지가 나올 비율, snow 눈
 const SEA=[{n:'봄',lawn:[1.06,.93,.86],blade:[.86,1.0,.82],reed:[.8,.88,.7,.62],fw:[.35,1,.2,1],snow:0,fall:.35},{n:'여름',lawn:[.88,.86,.78],blade:[.68,.88,.7],reed:[.6,.76,.55,.72],fw:[.3,.1,1,1],snow:0,fall:0},{n:'가을',lawn:[1.2,.92,.74],blade:[1,1,1],reed:[1,1,1,1],fw:[1,1,.35,.7],snow:0,fall:0},{n:'겨울',lawn:[1.36,1.1,.98],blade:[1.12,1.06,1.12],reed:[.98,.98,1.06,.9],fw:[0,0,1,.4],snow:1,fall:1}];
@@ -78,13 +78,13 @@ function gait(G,ph,b,t,hi){G.J.forEach(j=>{const s=Math.sin(ph+(j.d>0?Math.PI:0)
 let ME=null;
 let V3P=1,mm=1;try{V3P=localStorage.getItem('jeju_view')==='1st'?0:1;}catch(e){}mm=V3P;const vb=document.getElementById('vw'),vt=()=>{vb.textContent=V3P?'내 눈으로 보기':'뒤에서 보기';};vt();vb.onclick=()=>{V3P=V3P?0:1;vt();try{localStorage.setItem('jeju_view',V3P?'3rd':'1st');}catch(e){}};
 // 소리: 첫 손길에 켜진다. 파도와 바람은 늘 있고, 새와 풀벌레는 시간에 따라 바뀐다
-let AC=null,MG,BF={},LP={},mute=0,gullT=8;try{mute=localStorage.getItem('jeju_mute')==='1'?1:0;}catch(e){}const VOL={wave_0:.2,bird_0:.09,cric_0:.07,m1:.2,m2:.11};
-function snd0(){if(AC){if(AC.state==='suspended'&&!document.hidden)AC.resume();return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}MG=AC.createGain();MG.gain.value=mute?0:1;MG.connect(AC.destination);
+let AC=null,MG,BF={},LP={},mute=0,gullT=8,QUIET=0;try{mute=localStorage.getItem('jeju_mute')==='1'?1:0;}catch(e){}const VOL={wave_0:.2,bird_0:.09,cric_0:.07,m1:.2,m2:.11};
+function snd0(){if(AC){if(AC.state==='suspended'&&!document.hidden&&!QUIET)AC.resume();return;}if(QUIET)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}MG=AC.createGain();MG.gain.value=mute?0:1;MG.connect(AC.destination);
 const n=AC.sampleRate*4,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.02*((Math.random()*2-1)-y);d[i]=y*3;}for(let i=0;i<8000;i++){const k=i/8000;d[i]=d[i]*k+d[n-8000+i]*(1-k);}const w=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();w.buffer=b;w.loop=true;w.loopEnd=(n-8000)/AC.sampleRate;f.type='bandpass';f.frequency.value=520;f.Q.value=.5;g.gain.value=0;w.connect(f);f.connect(g);g.connect(MG);w.start();LP.wind={g,f};
-SNDS().then(A=>{const wait=[];Object.keys(A).forEach(k=>{const t=atob(A[k]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);wait.push(new Promise(ok=>AC.decodeAudioData(u.buffer,q=>{BF[k]=q;ok();},ok)));});Promise.all(wait).then(()=>{const at=AC.currentTime+.1;Object.keys(VOL).forEach(k=>{if(!BF[k])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BF[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(MG);s.start(at);LP[k]={g};});});});}
+SNDS().then(A=>{const wait=[];Object.keys(A).forEach(k=>{let u=A[k];if(typeof u==='string'){const t=atob(u);u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);}wait.push(new Promise(ok=>AC.decodeAudioData(u.buffer,q=>{BF[k]=q;ok();},ok)));});Promise.all(wait).then(()=>{const at=AC.currentTime+.1;Object.keys(VOL).forEach(k=>{if(!BF[k])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BF[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(MG);s.start(at);LP[k]={g};});});});}
 function one(k,v,rt){if(!AC||!BF[k]||AC.state!=='running')return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BF[k];s.playbackRate.value=rt||1;g.gain.value=v;s.connect(g);g.connect(MG);s.start();}
 function lvl(k,v,q){if(LP[k])LP[k].g.gain.setTargetAtTime(v,AC.currentTime,q||.8);}
-['pointerdown','keydown'].forEach(n=>addEventListener(n,snd0,true));addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume();});
+['pointerdown','keydown'].forEach(n=>addEventListener(n,snd0,true));addEventListener('visibilitychange',()=>{if(AC)document.hidden||QUIET?AC.suspend():AC.resume();});
 const sb=document.getElementById('so'),st=()=>{sb.textContent=mute?'소리 켜기':'소리 끄기';};st();sb.onclick=()=>{mute=mute?0:1;st();if(AC)MG.gain.setTargetAtTime(mute?0:1,AC.currentTime,.1);try{localStorage.setItem('jeju_mute',mute?'1':'0');}catch(e){}};
 let stp=0;function sound(b,dt){if(!AC)return;const t=U.t.value,g=.5+.5*Math.sin(t*.37)*Math.sin(t*.113+1);if(LP.wind){lvl('wind',.05+.07*g,.6);LP.wind.f.frequency.setTargetAtTime(420+260*g,AC.currentTime,.6);}const nt=TW[3];lvl('wave_0',VOL.wave_0);lvl('bird_0',VOL.bird_0*(1-nt)*(.55+.45*TW[0]));lvl('cric_0',SN===3?0:VOL.cric_0*nt);lvl('m1',VOL.m1*(1-.35*nt),2);lvl('m2',VOL.m2*(.25+.75*b),2.5);const k=Math.floor(ph/Math.PI);if(k!==stp){stp=k;if(b>.25)one('foot_'+(Math.random()*3|0),.1+.05*Math.random(),.85+Math.random()*.25);}gullT-=dt;if(gullT<0){gullT=14+Math.random()*22;if(nt<.4)one('gull_'+(Math.random()*2|0),.035+.03*Math.random(),.9+Math.random()*.15);}}
 // 걷기: 끌면 그쪽으로. 위로 끌면 앞으로, 옆으로 끌면 고개와 몸이 돌아간다
@@ -139,3 +139,13 @@ string(f,g){if(!AC||AC.state!=='running')return;const n=AC.sampleRate*1.6|0,b=AC
 visit(id){const p=PH[id];if(p)bus(-(p[0]*ZL+p[1])+2,'같이 밥 먹으러 가는 버스');},spot(id){const p=PH[id];return p&&{id,place:PLC[p[0]][0],food:[p[0],p[0]+1,p[0]+2,p[0]+3].map(x=>x%4)};}};
 
 {const b=document.getElementById('st');b.onclick=()=>{const o=document.body.classList.toggle('st');b.textContent=o?'설정 닫기':'설정';b.setAttribute('aria-expanded',o);};}
+
+// 채팅 끄기: 다른 사람의 글이 안 보이고 나도 쓰지 않는다. 인사와 같이 하는 놀이는 그대로 된다
+{const b=document.getElementById('cs'),f=()=>{const o=PP.chat();b.textContent=o?'채팅 끄기':'채팅 켜기';document.body.classList.toggle('nc',!o);};f();b.onclick=()=>{PP.chat(!PP.chat());f();PP.say(PP.chat()?'다른 여행자의 말이 보여요':'다른 여행자의 말이 안 보여요');};}
+// 뒤로 가기(휴대폰 단추, 자판 Esc): 맨 위에 열린 것부터 하나씩 닫는다. 다 닫혔으면 한 번 더 물어보고 나간다(false를 주면 앱이 닫힌다)
+{const $=i=>document.getElementById(i),vis=i=>!$(i).hidden;let at=-1e9;const back=()=>{if($('fd').classList.contains('on'))return true;
+for(const[i,x]of[['mp','mx'],['wo','wx'],['nt','nx'],['hv','hx'],['tv','tx'],['gh','go'],['dn','dx'],['ct','cx'],['iv','ix']])if(vis(i)&&!(['tv','gh','dn'].includes(i)&&!$(i).classList.contains('on'))){$(x).click();return true;}
+if(vis('pc')){$('pc').querySelector('div').lastChild.click();return true;}if(document.body.classList.contains('st')){$('st').click();return true;}return false;};
+window.GAME_BACK=()=>{if(back())return true;const t=performance.now();if(t-at<2600)return false;at=t;PP.say('한 번 더 누르면 게임을 나가요');return true;};addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)back();});}
+// 스토어 앱(store_bridge.js)이 쓰는 문: 광고나 다른 앱이 앞에 오면 조용히 한다
+window.G={store:{get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}},play(){},done(){},hush(q){QUIET=q?1:0;if(AC)QUIET||document.hidden?AC.suspend():AC.resume();}};
