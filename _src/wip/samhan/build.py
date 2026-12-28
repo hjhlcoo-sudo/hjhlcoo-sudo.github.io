@@ -1,0 +1,19 @@
+"""묶기: PK=<three, esbuild, @fontsource/song-myung, gowun-dodum이 든 폴더> python3 build.py 나갈폴더 → index.html, lib.js (저장소에는 넣지 않는다)"""
+import os,sys,re,base64,subprocess,io,glob
+from pathlib import Path
+from fontTools.ttLib import TTFont
+from fontTools.subset import Subsetter,Options
+from fontTools.merge import Merger
+D=Path(__file__).resolve().parent;O=Path(sys.argv[1]).resolve();O.mkdir(parents=True,exist_ok=True);PK=Path(os.environ['PK']).resolve()
+src=''.join((D/f).read_text('utf-8') for f in('data.js','game.js','main.js','index.src.html'));chars=set(src)|set(map(chr,range(32,127)))
+def font(pkg,nm):
+    # 조각난 웹글꼴에서 쓰는 글자만 골라 조각마다 @font-face로 넣는다
+    css=''
+    fs=sorted(set(glob.glob(str(PK/'node_modules/@fontsource'/pkg/'files'/'*-400-normal.woff2'))));seen=set()
+    for f in sorted(fs,key=lambda f:-os.path.getsize(f)):
+        t=TTFont(f);have=[c for c in chars if ord(c) in t.getBestCmap() and c not in seen]
+        if not have:continue
+        seen|=set(have);o=Options();o.flavor='woff2';o.layout_features=[];s=Subsetter(o);s.populate(text=''.join(have));s.subset(t);t.flavor='woff2';b=io.BytesIO();t.save(b);css+="@font-face{font-family:'%s';src:url(data:font/woff2;base64,%s);unicode-range:%s}\n"%(nm,base64.b64encode(b.getvalue()).decode(),','.join('U+%x'%ord(c) for c in sorted(have)))
+    print(nm,len(css)//1024,'KB 조각',css.count('@font-face'));return css
+h=(D/'index.src.html').read_text('utf-8').replace('/*FONT*/',font('song-myung','SM')+font('gowun-dodum','GD'));(O/'index.html').write_text(h,'utf-8')
+subprocess.run([str(PK/'node_modules/.bin/esbuild'),'main.js','--bundle','--minify','--format=iife','--outfile='+str(O/'lib.js'),'--log-level=warning'],check=True,cwd=D,env={**os.environ,'NODE_PATH':str(PK/'node_modules')});print({p.name:p.stat().st_size//1024 for p in O.glob('*.*')})
