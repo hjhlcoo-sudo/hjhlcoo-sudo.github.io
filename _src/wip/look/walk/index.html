@@ -83,6 +83,29 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 #iv span{flex:1}
 #iv button{min-height:46px;padding:0 15px;border:0;border-radius:23px;background:#a9443c;color:#fff;font:500 15px system-ui,sans-serif}
 #iv #ix{background:#e9dfd6;color:#4a3642}
+#mo{position:fixed;right:14px;top:max(122px,calc(env(safe-area-inset-top) + 108px));min-height:46px;padding:0 17px;border:0;border-radius:23px;background:#b85c1c;color:#fff;font:600 16px system-ui,sans-serif;touch-action:manipulation}
+#mo.up{animation:mo .7s ease}
+@keyframes mo{30%{transform:scale(1.18)}
+}
+#jb{position:fixed;left:50%;transform:translateX(-50%);top:max(248px,calc(env(safe-area-inset-top) + 234px));width:max-content;max-width:88vw;padding:8px 16px;border-radius:19px;background:#fffaf2ea;color:#4a3642;font:600 15px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none}
+#wo{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;background:#2a1a3070;color:#4a3642;font-family:system-ui,sans-serif}
+#wo>div{width:100%;max-height:84%;overflow:auto;box-sizing:border-box;padding:18px 16px max(20px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#fffaf2}
+#wo h2{margin:8px 0 16px;font-size:21px;font-weight:600}
+#wo button{min-height:46px;padding:0 16px;border:1px solid #d9c8bb;border-radius:14px;background:#fff;color:#4a3642;font:500 16px system-ui,sans-serif}
+#wx{float:right}
+#wt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+#wo #wt .on{background:#7a4a44;border-color:#7a4a44;color:#fff}
+#wl>div{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eadfd4}
+#wl p{flex:1;margin:0}
+#wl b{display:block;font-size:17px;font-weight:600}
+#wl span,#wl .nt{font-size:14.5px;color:#75606a}
+#wl .nt{padding-top:12px}
+#wl>div button{background:#b85c1c;border-color:#b85c1c;color:#fff;font-weight:600}
+#wl>div button:disabled{background:#ece4da;border-color:#ece4da;color:#75606a}
+#hv{position:fixed;inset:0;z-index:6}
+#hc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hx{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#3d2a3ac8;color:#fff8ee;font:500 16px system-ui,sans-serif}
+#ht{position:absolute;left:0;right:0;top:max(76px,calc(env(safe-area-inset-top) + 62px));text-align:center;color:#4a3426;font:600 22px system-ui,sans-serif;pointer-events:none}
 #dn .fo{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(94%,380px)}
 </style>
 </head>
@@ -126,6 +149,30 @@ body:has(#in:not([hidden])) #wk{bottom:calc(max(20px,env(safe-area-inset-bottom)
 <button id="cg">보내기</button>
 <button type="button" id="cx">닫기</button>
 </form>
+</div>
+<button id="mo" aria-label="일거리와 탈것">
+</button>
+<div id="jb" hidden>
+</div>
+<div id="wo" hidden>
+<div>
+<button id="wx">닫기</button>
+<h2 id="wc">
+</h2>
+<div id="wt">
+<button>일거리</button>
+<button>탈것</button>
+</div>
+<div id="wl">
+</div>
+</div>
+</div>
+<div id="hv" hidden>
+<canvas id="hc">
+</canvas>
+<button id="hx">그만 따기</button>
+<div id="ht">
+</div>
 </div>
 <div id="mp" hidden>
 <div>
