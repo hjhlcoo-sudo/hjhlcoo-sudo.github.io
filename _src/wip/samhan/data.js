@@ -3,7 +3,7 @@ export const FAC=[
 {n:'고구려',h:'高句麗',c:'#c23f2e',lead:'연개소문',sp:'개마무사',t:'산성에 버티다 기마대로 휩쓸어요.',U:['worker','h00','h01','h02','spear','shield','bow','el0','harc','sp0','medic','drum','ram'],B:['house','camp','stable','clinic','smith','tower','works','hall'],S:['spear','spear','bow','harc'],
 f:[['말 위의 활','기병 대신 달리며 쏘는 궁기병을 부려요'],['산성','관아가 스스로 화살을 쏘고 망루가 싸고 단단해요'],['철의 나라','쇠를 25% 더 캐고, 마구간을 처음부터 지어요']]},
 {n:'백제',h:'百濟',c:'#23909c',lead:'계백',sp:'환두무사',t:'장사로 부자가 되어 건물을 태워 버려요.',U:['worker','h10','h11','h12','spear','shield','bow','sp1','el1','cav','medic','drum','fcart'],B:['house','camp','trade','stable','clinic','smith','tower','works','hall'],S:['spear','spear','bow','bow'],
-f:[['교역소','가만히 있어도 곡식과 쇠가 들어와요'],['불수레','적진에 뛰어들어 둘레를 불바다로 만들어요'],['부지런한 백성','백성이 싸고 빨리 늘고 곡식을 15% 더 거둬요']]},
+f:[['교역소','가만히 있어도 곡식과 쇠가 들어와요'],['불수레','적진에 뛰어들어 둘레를 불바다로 만들어요'],['부지런한 백성','백성이 싸고 빨리 늘고 곡식을 10% 더 거둬요']]},
 {n:'신라',h:'新羅',c:'#d9a527',lead:'김유신',sp:'쇠뇌병',t:'빠르게 뭉쳐 몰려다니며 군령을 먼저 얻어요.',U:['worker','h20','h21','h22','nang','shield','bow','sp2','el2','cav','medic','drum','bal'],B:['house','camp','star','stable','clinic','smith','tower','works','hall'],S:['nang','nang','nang','nang','bow'],
 f:[['낭도','창병 대신 재빠른 낭도가 싸고 빠르게 불어나요'],['화랑도','셋이 모이면 공격이 14% 세져요'],['첨성대','멀리 내다보고 연구와 군령이 빨라져요']]},
 {n:'당',h:'唐',c:'#8059b0',lead:'이세적',sp:'맥도병',t:'끝없는 대군과 투석기로 천천히 짓눌러요.',U:['worker','h30','h31','h32','spear','shield','bow','sp3','el3','tcav','medic','drum','treb'],B:['house','camp','depot','stable','clinic','smith','tower','works','hall'],S:['spear','spear','bow','tcav'],
