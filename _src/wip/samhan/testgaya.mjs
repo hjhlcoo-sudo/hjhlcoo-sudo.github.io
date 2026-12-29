@@ -1,0 +1,8 @@
+// 가야만의 규칙이 맞는지: node testgaya.mjs
+import{Game}from'./game.js';let bad=0;const ok=(n,c,v='')=>{console.log(c?'통과':'실패',n,v);if(!c)bad++;};
+const mk=()=>{const g=new Game({seed:9,map:0,players:[{f:6,ai:0,start:0},{f:0,ai:0,start:2}]});return g;};
+{const g=mk(),p=g.pl[0],h=g.b[0];ok('처음 부대는 덧갑옷을 입고 나온다',g.u.filter(u=>u.o===0&&u.k==='spear').every(u=>u.pl>0));p.g=20;p.ir=200;ok('곡식이 모자라면 쇠로 산다',g.train(h,'worker')&&p.g===0&&p.ir===170,p.g+' '+p.ir);p.g=0;p.ir=10;ok('쇠도 모자라면 못 산다',g.whyU(0,'worker',h)==='곡식과 쇠가 모자라요');const q=g.pl[1];q.g=20;q.ir=999;ok('다른 나라는 쇠로 못 산다',!g.train(g.b[1],'worker'));}
+{const g=mk(),u=g.u.find(u=>u.o===0&&u.k==='spear'),e=g.u.find(u=>u.o===1&&u.k==='spear'),h0=u.hp,p0=u.pl;g.dmg(e,u,20,'spear');ok('덧갑옷이 먼저 깎인다',u.hp===h0&&u.pl<p0);g.dmg(e,u,500,'spear');ok('덧갑옷이 깨지면 체력이 깎인다',u.pl===0&&u.hp<h0);}
+{const g=mk(),p=g.pl[0],h=g.b[0];p.ir=300;g.addB('forge',0,h.x+9,h.z-9,1);const u=g.addU('spear',0,h.x+9,h.z-14);u.pl=0;const i0=p.ir;for(let i=0;i<200;i++)g.step(.05);ok('야철장 곁에서 다시 입는다',u.pl>u.mx*.29,u.pl.toFixed(1));ok('야철장에서 쇠가 나온다',p.ir>i0,(p.ir-i0).toFixed(1));}
+{const g=mk();g.u=g.u.filter(u=>u.o<2&&u.k==='worker');g.camps.forEach(c=>c.L=[]);const L=['h60','h61','h62'].map((k,i)=>g.addU(k,0,i*3,20)),E=[0,1,2,3].map(i=>g.addU(i<2?'cav':'spear',1,i*2,26));ok('거북 껍질',g.skill(L[0])&&L[1].pl>L[1].mx*.4);ok('홀리는 가락',g.skill(L[1])&&E.every(e=>e.zz>3));const hp=E.map(e=>e.hp);ok('마름쇠',g.skill(L[2])&&g.fx.length===1&&g.fx[0].m===1);L.forEach(u=>u.hp=0);for(let i=0;i<30;i++)g.step(.05);ok('마름쇠에 다치고 느려진다',E.every((e,i)=>e.hp<hp[i]&&e.sl>0),E.map((e,i)=>(hp[i]-e.hp).toFixed(0)).join());}
+console.log(bad?'실패 '+bad:'모두 통과');process.exit(bad?1:0);
