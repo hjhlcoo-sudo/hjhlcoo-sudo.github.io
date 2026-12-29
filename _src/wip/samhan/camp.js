@@ -82,7 +82,7 @@ cap:{n:'도성의 기틀',d:'처음부터 도성이라 정예를 바로 길러�
 export function offer(b,st,R=Math.random){const c={};b.forEach(k=>c[k]=(c[k]||0)+1);const L=Object.keys(BOON).filter(k=>(c[k]||0)<BOON[k].mx&&(k!=='cap'||st>=3)),O=[];while(O.length<3&&L.length)O.push(L.splice(R()*L.length|0,1)[0]);return O;}
 // 한 판을 여는 값
 export function stageOpt(f,i,lv,b,seed){const s=ROAD[f][i],w=s.m===4,F=[f,...s.e],one=['bea','raid','boss','flood','hold','tow','cut','conv'].includes(s.ob.k);return{seed,map:s.m,players:F.map((q,j)=>({f:q,ai:j>0,lv,start:w?PF.indexOf(q):j?(one?2:j):0})),ms:{f,i,lv,b:[...b]}};}
-const hy=DM.hypot,DF=[.7,1.32,2.05],DN=[.66,1,1.4],GR=[.22,.42,.6];
+const hy=DM.hypot,DF=[.7,1.32,2.05],DN=[.56,1,1.4],GR=[.22,.42,.6];
 // 덤 목표: 별 하나를 더 받는다. vil 갇힌 사람들 구하기, less 잃은 부대 줄이기, bea 거점 모으기
 export const SIDE={vil:{n:()=>'갇힌 마을 사람들을 구해요'},less:{n:q=>`잃은 부대를 ${q} 이하로 막아요`},bea:{n:q=>`이름난 거점 ${q}곳을 한꺼번에 쥐어요`}};
 // 싸움마다 별 셋: 이기기, 빠르게(버티는 싸움은 관아 지키기), 덤 목표
@@ -100,7 +100,7 @@ function squad(g,o,L,x,z,F,f){return L.map((k,i)=>{const p=open(g,x+(i%5-2)*2.8,
 function troopList(f,pw,k){const B=k=>UNIT[k].at,U=FAC[f].U,cv=U.find(q=>B(q)==='stable'),sg=U.find(q=>B(q)==='works'),el=U.filter(q=>/^(sp|el)\d/.test(q)),a=FAC[f].S[0],L=[];if(k>=4&&pw>14){L.push(sg);pw-=3;}if(k>=2&&pw>8){L.push('medic');pw--;}for(let i=0;pw>0;i++){const r=i%6,q=r<2?a:r===2?'bow':r===3?(k>=1?cv:a):r===4?(k>=3?el[i%el.length]:'shield'):(k>=2?'bow':a);L.push(q);pw-=UNIT[q].p;}return L;}
 const goal=(g,u)=>{let b=null,m=1e9;for(const q of g.b)if(q.o===0){const d=dist(q,u);if(d<m){m=d;b=q;}}if(!b)for(const q of g.u)if(q.o===0){const d=dist(q,u);if(d<m){m=d;b=q;}}return b;};
 const march=(g,u)=>{const b=goal(g,u);if(b)u.or={t:'go',x:b.x+(Math.random()-.5)*7,z:b.z+(Math.random()-.5)*7,am:1};};
-export function wave(g,s,k,pw,boss){const o=1,M=g.ms,E=g.u.filter(u=>u.o===o).length;if(E>(boss?150:105))return[];const lv=g.o.ms.lv,at=q=>{const c=g.b.find(b=>b.id===M.ft&&b.hp>0);if(c&&(q===2||s===q))return[c.x-c.x/(hy(c.x,c.z)||1)*6,c.z-c.z/(hy(c.x,c.z)||1)*6];const st=g.map.START[q];return[st[0]*.94,st[1]*.94];};const L=troopList(g.pl[o].f,Math.min(80,Math.max(pw*M.df,pw0(g,0)*GR[lv]*(boss?1.25:.8))),k),F=g.field(...g.map.START[0]);if(boss)L.unshift(...[].concat(boss));let U;
+export function wave(g,s,k,pw,boss){const o=1,M=g.ms,E=g.u.filter(u=>u.o===o).length;if(E>(boss?150:105))return[];const lv=g.o.ms.lv,at=q=>{const c=g.b.find(b=>b.id===M.ft&&b.hp>0);if(c&&(q===2||s===q))return[c.x-c.x/(hy(c.x,c.z)||1)*6,c.z-c.z/(hy(c.x,c.z)||1)*6];const st=g.map.START[q];return[st[0]*.94,st[1]*.94];};const L=troopList(g.pl[o].f,Math.min(80,Math.max(pw*M.df,pw0(g,0)*GR[lv]*(boss?M.k==='bea'?.7:1.25:.8))),k),F=g.field(...g.map.START[0]);if(boss)L.unshift(...[].concat(boss));let U;
 // 뒤로 갈수록 두 갈래로 나누어 온다
 if(k>=2&&k%3===2&&lv&&!boss&&L.length>7){const h=L.length>>1,a=at(s),b=at(s===2?1:s===1?3:1);U=[...squad(g,o,L.slice(0,h),...a,F),...squad(g,o,L.slice(h),...b,F)];g.emit('goal',1,'적이 두 갈래로 와요');}else U=squad(g,o,L,...at(s),F);U.forEach(u=>march(g,u));g.emit('march',g.pl[o],{o:0});return U;}
 const lead=f=>FAC[f].U.filter(isH);
@@ -126,7 +126,7 @@ function fort(g){const M=g.ms,st=g.map.START[0],F=g.field(...st),lv=g.o.ms.lv,a0
 // 마지막 고비: 목표를 채우면 적장이 온 힘으로 나온다. 꺾으면 이긴다
 function climax(g){const M=g.ms,k=M.k,o=g.o.ms,lv=o.lv;if(!M.pt){M.pt=g.t+14;talk(g,'fin');}if(g.t<M.pt)return;M.ph=1;let u=null;if(k==='den'){const st=g.map.START[2],F=g.field(...g.map.START[0]),n=[3,6,11][lv],m=pw0(g,0)*[.15,.38,.6][lv],L=['banh','banh'];for(let i=0;i<Math.max(n,m);i++)L.push(i%3===2?'bow':i%7===6?'banh':'ban');const U=squad(g,g.neu,L,st[0]*.62,st[1]*.62,F,q=>{q.mb=1;});u=U[0];u.mx*=2.6+lv*1.3;u.hp=u.mx;u.am=1.1+lv*.25;U.forEach(q=>march(g,q));}
 else{const H=lead(g.pl[1].f);if(k==='raid'||k==='conv'){const A=g.u.filter(q=>q.o===0&&q.k!=='cart'),c=A[A.length>>1]||{x:0,z:0},F=g.field(c.x,c.z),L=[H[o.i%3],...troopList(g.pl[1].f,Math.max(9*M.df,pw0(g,0)*[.34,.52,.72][lv]),4)];let P=null;for(let i=0;i<60&&!P;i++){const a=Math.random()*6.28,r=34+Math.random()*10,X=c.x+DM.cos(a)*r,Z=c.z+DM.sin(a)*r;if(Math.abs(X)<HF-6&&Math.abs(Z)<HF-6&&!g.blk[cell(Z)*N+cell(X)]&&F[cell(Z)*N+cell(X)]<70)P=[X,Z];}P=P||open(g,...g.map.START[2],F);const U=squad(g,1,L,...P,F);u=U[0];U.forEach(q=>march(g,q));}
-else{const U=wave(g,2,5,14+o.i*2,H[(o.i+1)%3]);u=U.find(q=>isH(q.k));}}
+else{const U=wave(g,2,5,(k==='bea'?9:14)+o.i*2,H[(o.i+1)%3]);U.forEach(q=>q.cw=1);u=U.find(q=>isH(q.k));}}
 if(!u){win(g);return;}if(k!=='den'){u.mx*=1.5+lv*.35;u.hp=u.mx;}u.bs=1;M.id=u.id;}
 // 싸움 사이사이의 일: 기병 습격, 진지, 갇힌 사람들
 function twist(g,o){const M=g.ms,t=g.t,k=M.k,nob=g.pl[0].nob,s=M.sd;if(s&&!s.ok){M.sm=[s.x,s.z];if(!g.u.some(u=>u.hp>0&&s.L.includes(u.id))&&g.u.some(u=>u.o===0&&hy(u.x-s.x,u.z-s.z)<8)){s.ok=1;M.sm=null;M.star=1;const F=g.field(...g.map.START[0]),e=FAC[o.f].U.filter(q=>/^(sp|el)\d/.test(q));squad(g,0,['worker','worker','worker','worker'],s.x,s.z,F,u=>g.auto(u,0));squad(g,0,[e[0],e[1],FAC[o.f].S[0],'medic'],s.x+2,s.z+4,F);g.pl[0].g+=150;talk(g,'vil');}}
@@ -135,7 +135,7 @@ if(nob||k==='den'||k==='kill')return;const scr=g.pl[1].scr;
 if(o.i>=1&&t>M.rd&&!M.ph){M.rd=t+[170,125,95][o.lv];const F=g.field(...g.map.START[0]),W=g.u.filter(u=>u.o===0&&u.k==='worker'),w=W[W.length*Math.random()|0];if(w){const cv=FAC[g.pl[1].f].U.find(q=>UNIT[q].at==='stable'),st=g.map.START[(t|0)%2?1:3];squad(g,1,Array(Math.round((1.6+o.i*.3+t/110)*M.df)).fill(cv),st[0]*.9,st[1]*.9,F,u=>{u.or={t:'go',x:w.x,z:w.z,am:1};});talk(g,'raid');}}
 if(scr&&o.i>=2&&!M.fd&&t>[165,130,105][o.lv]){M.fd=1;fort(g);}if(M.ft&&!g.b.some(b=>b.id===M.ft&&b.hp>0)){M.ft=0;g.pl[0].g+=220;g.pl[0].ir+=140;talk(g,'fortok');}
 if(M.ft){const b=g.b.find(b=>b.id===M.ft);if(b)M.fm=[b.x,b.z];}else M.fm=null;}
-function sweep(g){for(const u of g.u){if(!(u.o===1||u.mb)||u.gd||u.k==='cart'||u.hp<=0)continue;if(isH(u.k)&&u.sk<=0&&g.near(u.x,u.z,12,q=>q.o===0))g.skill(u);const q=hy(u.x-(u.lx??1e3),u.z-(u.lz??1e3))<.4&&!u.act;u.lx=u.x;u.lz=u.z;if(q&&u.tg){u.tg=null;u.or={t:'idle'};}if(u.or.t==='idle'&&!u.tg&&!u.esc)march(g,u);}}
+function sweep(g){for(const u of g.u){if(!(u.o===1&&(g.pl[1].scr||u.cw)||u.mb)||u.gd||u.k==='cart'||u.hp<=0)continue;if(isH(u.k)&&u.sk<=0&&g.near(u.x,u.z,12,q=>q.o===0))g.skill(u);const q=hy(u.x-(u.lx??1e3),u.z-(u.lz??1e3))<.4&&!u.act;u.lx=u.x;u.lz=u.z;if(q&&u.tg){u.tg=null;u.or={t:'idle'};}if(u.or.t==='idle'&&!u.tg&&!u.esc)march(g,u);}}
 const win=g=>{g.over={win:1};},lose=(g,why)=>{g.ms.why=why;g.over={win:0};};
 export function msStep(g,dt){const M=g.ms;M.tt-=dt;if(M.tt>0||g.over)return;M.tt=.5;if(!M.hi){M.hi=1;talk(g,'in');}M.mk=[];core(g);if(!g.over)twist(g,g.o.ms);if(!g.over){if(M.sm)M.mk.push([...M.sm,1]);if(M.fm)M.mk.push([...M.fm,2]);}}
 function core(g){const M=g.ms,o=g.o.ms,ob=ROAD[o.f][o.i].ob,k=M.k,t=g.t;if((M.j=(M.j+1)%4)===0&&(g.pl[1].scr||M.ph))sweep(g);if(M.pt&&!M.ph){M.mk=[];climax(g);return;}if(M.ph){const u=g.u.find(u=>u.id===M.id&&u.hp>0);M.n=M.N;M.mk=u?[[u.x,u.z]]:[];if(!u)win(g);return;}const foes=g.pl.filter(p=>p.i&&!p.neu);
