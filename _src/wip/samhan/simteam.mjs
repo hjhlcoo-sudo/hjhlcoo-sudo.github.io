@@ -1,0 +1,6 @@
+// 둘씩 편 먹은 판(컴퓨터 넷). node simteam.mjs [판] [전장]: 어느 편이 이기는지, 얼마나 걸리는지, 같은 편끼리 때리지 않는지, 동맹이 도우러 오는지 본다
+import{Game}from'./game.js';import{FAC,PF}from'./data.js';
+const n=+process.argv[2]||10,W={},P={};let T0=0,side=[0,0],bad=0,help=0,dr=0;for(let q=0;q<n;q++){const m=process.argv[3]?+process.argv[3]:q%5,f=[0,1,2,3].map(i=>PF[(q*3+i*(1+q%2)+(i>1&&q%3?1:0))%7]);if(new Set(f).size<4)f.splice(0,4,...PF.slice(q%4,q%4+4));
+const g=new Game({seed:q*77+5,map:m,players:f.map((f,i)=>({f,ai:1,lv:1,team:i>1?1:0,start:m===4?PF.indexOf(f):i}))}),D=g.dmg;g.dmg=function(s,e,a,k){if(s.o!==undefined&&s.o!==e.o&&g.pl[s.o].team===g.pl[e.o].team)bad++;return D.call(g,s,e,a,k);};
+const t=performance.now();while(!g.over&&g.t<2400){g.step(.05);for(const e of g.ev)if(e[0]==='ally'&&e[2]===3)help++;g.ev.length=0;}T0+=g.t;const w=g.over?g.pl[g.over.w].team:-1;if(w<0)dr++;else side[w]++;f.forEach((x,i)=>{P[x]=(P[x]||0)+1;if((i>1?1:0)===w)W[x]=(W[x]||0)+1;});console.log('전장',m,f.map(x=>FAC[x].n).join('·'),(g.t/60).toFixed(1)+'분',w<0?'무승부':w+'편',((performance.now()-t)/g.sc).toFixed(1)+'ms');}
+console.log('편',side.join(':'),'무승부',dr,'평균',(T0/n/60).toFixed(1)+'분','동맹 도움',help,'같은 편 때림',bad,PF.map(x=>FAC[x].n+' '+(W[x]||0)+'/'+(P[x]||0)).join(' '));process.exit(bad?1:0);
