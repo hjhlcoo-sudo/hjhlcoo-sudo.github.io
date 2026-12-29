@@ -11,7 +11,7 @@ if(!TH.rg){shot('rg',new T.Mesh(V.gg('grain',()=>M.grain()),b),.55,4.1,.62);shot
  fs.forEach(f=>{FAC[f].U.forEach(k=>{if(TH[k+f])return;if(VG[k]){shot(k+f,new T.Mesh(V.gg(k+"v"+f,()=>M[VG[k]](f)),b),k==='treb'?2:1.1,k==='treb'?12:9.6,.4);return;}const t=M.troop(f,KD[k],1,V.mt);t.a1.set([0,0,0,Math.PI*.86]);t.a2.set([.6,.25,0,0]);t.up();t.m.castShadow=false;const h=UNIT[k].c==='cav';if(isH(k))shot(k+f,t.m,2.3,2.05,.05);else shot(k+f,t.m,h?1.62:1.3,h?5.6:3.3,.12);});FAC[f].B.forEach(k=>{if(TH[k+f])return;const m=new T.Mesh(V.gg(k+f,()=>M.building(k,f,FAC[f].c)),b),h=k==='hall'?2.9:k==='tower'?3.4:k==='house'||k==='clinic'?1:k==='star'?2.4:1.6;shot(k+f,m,h,k==='hall'?17:k==='tower'?16:k==='house'||k==='clinic'?8.4:12.4,.42);});});V.fit();$('rg').src=TH.rg;$('ri').src=TH.ri;const h=g&&!demo?g.pl[me].f:opt.f;$('rp').src=th('spear',h)||th('rid',h)||th('sp'+h,h);}
 const th=(k,f)=>TH[k+f]||TH[k]||'';
 // 짧은 알림
-let mt=0;function say(s,c){const e=$('ms');e.textContent=s;e.className='on '+(c||'');clearTimeout(mt);mt=setTimeout(()=>e.className='',2300);}
+let mt=0;function say(s,c){const e=$('ms');e.textContent=s;e.className='on '+(c||'');clearTimeout(mt);mt=setTimeout(()=>e.className='',s.includes('눌러서')?5000:2300);}
 const el=(p,t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;p.append(e);return e;};
 // 선택
 function pickSel(L,b){sel=(L||[]).filter(u=>u.hp>0);bs=b||null;if(aim==='w')setTimeout(()=>aim==='w'&&setAim(''));V.sel=new Set(bs?[bs]:sel);place=null;V.ghost();panel(1);}
