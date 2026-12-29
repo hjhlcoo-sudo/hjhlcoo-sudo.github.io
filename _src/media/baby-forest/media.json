@@ -1,0 +1,14 @@
+{
+ "font": "jua",
+ "music": { "day": 0.2, "night": 0.2 },
+ "vol": { "tap": 0.4, "pop": 0.4, "boing": 0.3, "eat": 0.4, "rub": 0.22, "splash": 0.28, "whoosh": 0.22, "yay": 0.4, "m": 0.42 },
+ "cut": {
+  "tap": [["opengameart/pop-2", 0, 0.16]],
+  "pop": [["opengameart/pop-1", 0, 0.2], ["opengameart/pop-3", 0, 0.2], ["opengameart/pop-4", 0, 0.2]],
+  "boing": [["opengameart/spring-3", 0.004, 0.28], ["opengameart/spring-1", 0.003, 0.4]],
+  "eat": [["opengameart/eat-1", 0, 0.32], ["opengameart/eat-2", 0, 0.32], ["opengameart/eat-3", 0, 0.32]],
+  "rub": [["rpg-audio/cloth1", 0, 0.28], ["rpg-audio/cloth2", 0, 0.28], ["rpg-audio/cloth3", 0, 0.28]],
+  "splash": [["opengameart/bubbles-1", 0, 0.6], ["opengameart/bubbles-3", 0, 0.6]],
+  "whoosh": [["opengameart/whoosh-2", 0, 0.35]]
+ }
+}
