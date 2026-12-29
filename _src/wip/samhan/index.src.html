@@ -66,6 +66,10 @@ h2{text-shadow:0 1px 4px #000,0 0 8px #000a;margin:13px auto 7px;font:400 17px/1
 #cy{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}#cy span{padding:3px 9px;border-radius:7px;background:#6cc3a22b;color:#b9ecd8;font-size:13.5px}
 #cr{position:relative;flex:1 1 auto;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:6px;touch-action:pan-y}.st{flex:none;border-radius:12px;background:#ffffff0f}.st.on{background:#ffffff1c;box-shadow:inset 0 0 0 1px #e3ad55}.sh{width:100%;min-height:54px;display:flex;align-items:center;gap:11px;padding:5px 10px;text-align:left}.sh i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#a8321f;font:400 19px/1 'SM','GD',serif}.ok .sh i{background:#2a7a63}.lk .sh{color:#a8958a}.lk .sh i{background:#ffffff1c}.lk .sh img{filter:brightness(.45)}.sh span{flex:1}.sh b{display:block;font:400 20px/1.2 'SM',serif}.sh em{font-style:normal;font-size:13.5px;color:var(--dim)}.sh img{width:44px;height:44px;object-fit:contain;margin-left:-14px}
 .sb{padding:0 12px 12px}.sb p{margin:0 0 7px;font-size:15px;line-height:1.5}.gl{display:flex;gap:9px}.gl b{flex:none;width:46px;font-weight:400;color:#ffd9a0}.sb .go{width:100%;height:52px;margin-top:4px;font-size:24px}.sk{animation:sk .3s}@keyframes sk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#cv{margin-bottom:9px}#cv button{height:40px}.pr{padding-left:10px;border-left:3px solid #e3ad55;color:#ffe9c9}
+.sr{flex:none!important;display:inline-flex;gap:1px}.sr i{all:unset;font:17px/1 system-ui,sans-serif;color:#ffffff30}.sr .on{color:#ffcf4a;text-shadow:0 0 8px #ffb02a90}.sh .sr i{width:auto;height:auto;background:none!important}
+#el .sy{display:block;text-align:center;border:0;padding:0 0 8px}.sy .sr{gap:8px}.sy .sr i{font-size:38px}.sy p{margin:8px 0;color:var(--ink);font-size:16px;line-height:1.5}.sy>span:last-child{font-size:13.5px;color:var(--dim)}
+#tk{position:fixed;left:50%;transform:translateX(-50%);top:calc(97px + var(--t));width:min(92vw,430px);display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:16px;background:linear-gradient(100deg,#3d231cf5,#231412f0);box-shadow:inset 0 0 0 1px #e3ad5590,0 8px 26px #0007;text-align:left;animation:tk .28s ease-out}#tk img{flex:none;width:58px;height:58px;object-view-box:inset(4% 24% 48% 28%);border-radius:12px;object-fit:cover;background:radial-gradient(#8a5a38,#3a211c)}#tk b{font:400 18px/1.2 'SM',serif;color:#ffd9a0}#tk i{margin-left:7px;font-style:normal;font-size:12.5px;color:var(--dim)}#tk p{margin:2px 0 0;font-size:15.5px;line-height:1.4}@keyframes tk{from{opacity:0;transform:translate(-50%,-10px)}}#tk:not([hidden])~#ms{top:calc(182px + var(--t))}
 #pk{z-index:5}.nt{margin:6px 2px 2px;font-size:13px;color:var(--dim);text-align:center}
 @media(max-width:620px){.pc #kb{display:none}}
 @media(max-width:380px){#hr{gap:5px;left:80px}#hr button{width:58px}#sd #al{padding:0 9px}}
@@ -77,14 +81,14 @@ h2{text-shadow:0 1px 4px #000,0 0 8px #000a;margin:13px auto 7px;font:400 17px/1
 <canvas id="g"></canvas><div id="bx" hidden></div>
 <div id="ui">
 <div id="tb"><div id="tg"><span id="gr"></span></div><div><span id="ir"></span></div><div><span id="po"></span></div><span id="tm"></span><button id="kb">단축키<kbd>F9</kbd></button><button id="mn">메뉴</button></div>
-<button id="tp"></button>
+<button id="tp"></button><button id="tk" hidden><img alt=""><span><b></b><i></i><p></p></span></button>
 <div id="cg" hidden></div><div id="gp"></div><div id="hr"></div><div id="aim" hidden><span></span><button>그만</button></div>
 <div id="sd"><button id="id" hidden>쉬는 백성<i></i></button><button id="od"><span>공적</span><i></i></button><button id="hm">관아<kbd>F3</kbd></button><button id="bz">묶기</button><button id="ga">모이기<kbd>F6</kbd></button><button id="al">총공격<kbd>F5</kbd></button><button id="aw"></button></div>
 <div id="bt"><canvas id="mm"></canvas><div id="pn"></div></div>
 <div id="nm"></div><div id="fl"></div><div id="ms" role="status"></div>
 </div>
 <div id="hm0" class="ov" hidden><h1>삼한쟁패</h1><h2>나라를 골라요</h2><div id="cs"></div><div id="cx"></div><h2>맞설 상대</h2><div id="ce" class="ch"></div><h2>난이도</h2><div id="cl" class="ch"></div><div class="w"><button id="ct" class="go" hidden>이어 하기</button><div class="w2"><button id="cg0" class="go"><b>통일 원정</b><span></span></button><button id="go" class="go">출정</button></div></div></div>
-<div id="cp" class="ov" hidden><div class="cq"><h3 id="cn0"></h3><p id="cn1"></p><div id="cy"></div><div id="cr"></div><button id="cb">뒤로</button></div></div>
+<div id="cp" class="ov" hidden><div class="cq"><h3 id="cn0"></h3><p id="cn1"></p><div id="cv" class="ch"></div><div id="cy"></div><div id="cr"></div><button id="cb">뒤로</button></div></div>
 <div id="mp" class="ov" hidden><div class="bxx"><h3>전장 고르기</h3><div id="mc"></div><button id="mb">뒤로</button></div></div>
 <div id="pk" class="ov" hidden><div class="bxx"><h3 id="pt">군령</h3><p id="ps">셋 가운데 하나를 골라요</p><div id="pc"></div></div></div>
 <div id="mu" class="ov" hidden><div class="bxx"><h3>잠시 멈춤</h3><div id="hp"></div><button id="rs" class="go">이어 하기</button><button id="mk">단축키 보기</button><button id="fs">전체 화면</button><button id="gq">화질: 저절로</button><button id="sp">1배속</button><button id="sn">소리 끄기</button><button id="qt">처음으로</button></div></div>
