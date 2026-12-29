@@ -5,7 +5,7 @@ from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter,Options
 from fontTools.merge import Merger
 D=Path(__file__).resolve().parent;O=Path(sys.argv[1]).resolve();O.mkdir(parents=True,exist_ok=True);PK=Path(os.environ['PK']).resolve()
-src=''.join((D/f).read_text('utf-8') for f in('data.js','geo.js','camp.js','story.js','open.js','battle.js','game.js','fx.js','main.js','index.src.html'));chars=set(src)|set(map(chr,range(32,127)))
+src=''.join((D/f).read_text('utf-8') for f in('data.js','geo.js','camp.js','story.js','net.js','vs.js','open.js','battle.js','game.js','fx.js','main.js','index.src.html'));chars=set(src)|set(map(chr,range(32,127)))
 def font(pkg,nm):
     # 조각난 웹글꼴에서 쓰는 글자만 골라 조각마다 @font-face로 넣는다
     css=''
