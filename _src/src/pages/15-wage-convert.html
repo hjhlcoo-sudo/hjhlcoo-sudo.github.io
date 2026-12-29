@@ -3,7 +3,7 @@ path: /wage-convert/
 icon: 🔁
 tile: 시급·월급·연봉 환산
 tagline: 주휴수당 포함 바로 변환
-title: 시급 월급 연봉 환산 계산기 2026 — 주휴수당 포함 209시간 기준 | 딱계산
+title: 시급 월급 연봉 환산 계산기 2027 — 주휴수당 포함 209시간 기준, 최저시급 10,700원 | 딱계산
 description: 시급, 월급, 연봉 중 하나만 넣으면 나머지를 주휴수당 포함해서 바로 계산합니다. 주 40시간 209시간 기준, 단시간 근무도 가능.
 ---
 <h1>시급·월급·연봉 환산 계산기</h1>
@@ -49,13 +49,13 @@ description: 시급, 월급, 연봉 중 하나만 넣으면 나머지를 주휴�
 <p>주 40시간 일하면 주휴수당 8시간이 더해져서 일주일에 48시간분을 받아요. 한 달은 평균 약 4.345주라서 48 × 4.345 ≈ <b>209시간</b>이 돼요.</p>
 <p><b>월급 = 시급 × 209</b>, <b>시급 = 월급 ÷ 209</b> (주 40시간 기준)</p>
 
-<h2>2026년 최저임금 기준 환산표</h2>
+<h2>최저임금 기준 환산표 (2026·2027년)</h2>
 <table>
-<tr><th>주 근무시간</th><th>월 유급시간</th><th>최저 월급</th></tr>
-<tr><td>40시간</td><td>209시간</td><td>2,156,880원</td></tr>
-<tr><td>30시간</td><td>156시간</td><td>1,609,920원</td></tr>
-<tr><td>20시간</td><td>104시간</td><td>1,073,280원</td></tr>
-<tr><td>15시간</td><td>78시간</td><td>804,960원</td></tr>
+<tr><th>주 근무시간</th><th>월 유급시간</th><th>2026년 최저 월급</th><th>2027년 최저 월급</th></tr>
+<tr><td>40시간</td><td>209시간</td><td>2,156,880원</td><td>2,236,300원</td></tr>
+<tr><td>30시간</td><td>156시간</td><td>1,609,920원</td><td>1,669,200원</td></tr>
+<tr><td>20시간</td><td>104시간</td><td>1,073,280원</td><td>1,112,800원</td></tr>
+<tr><td>15시간</td><td>78시간</td><td>804,960원</td><td>834,600원</td></tr>
 </table>
 
 <h2>자주 묻는 질문</h2>
@@ -68,21 +68,23 @@ description: 시급, 월급, 연봉 중 하나만 넣으면 나머지를 주휴�
 (function(){
   var fromEl=document.getElementById('from');
   var labels={hourly:'시급',monthly:'월급 (세전)',annual:'연봉 (세전)'};
+  var is27=todayStr()>='2027-01-01', MW=is27?10700:10320;
+  if(is27 && amt.value==='10,320'){ amt.value='10,700'; var k=document.getElementById('amt-kr'); if(k) k.textContent=koreanUnit(10700); }
   function run(){
     var h=parseFloat(String(hours.value).replace(/[^0-9.]/g,''))||0;
     if(h<=0) return;
-    var r=Calc.wageConvert({from:fromEl.dataset.value, amount:num(amt), weeklyHours:h});
+    var r=Calc.wageConvert({from:fromEl.dataset.value, amount:num(amt), weeklyHours:h, minWage:MW});
     var set=function(id,v){document.getElementById(id).textContent=v;};
     set('r-h', won(r.hourly)); set('r-m', won(r.monthly)); set('r-a', won(r.annual)); set('r-mh', r.monthHours+'시간');
     var w=document.getElementById('warn');
     if(h<15){ w.textContent='주 15시간 미만이라 주휴수당 없이 계산했어요.'; w.classList.remove('hidden'); }
-    else if(r.belowMin){ w.textContent='시급이 2026년 최저시급(10,320원)보다 적어요.'; w.classList.remove('hidden'); }
+    else if(r.belowMin){ w.textContent='시급이 '+(is27?'2027':'2026')+'년 최저시급('+MW.toLocaleString('ko-KR')+'원)보다 적어요.'; w.classList.remove('hidden'); }
     else w.classList.add('hidden');
   }
   fromEl.addEventListener('change',function(){
     document.getElementById('amtLabel').textContent=labels[fromEl.dataset.value];
-    var r=Calc.wageConvert({from:'hourly',amount:10320,weeklyHours:40});
-    var v={hourly:10320,monthly:r.monthly,annual:r.annual}[fromEl.dataset.value];
+    var r=Calc.wageConvert({from:'hourly',amount:MW,weeklyHours:40});
+    var v={hourly:MW,monthly:r.monthly,annual:r.annual}[fromEl.dataset.value];
     amt.value=v.toLocaleString('ko-KR'); document.getElementById('amt-kr').textContent=koreanUnit(v); run();
   });
   document.getElementById('go').addEventListener('click',run);
