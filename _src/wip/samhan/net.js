@@ -12,6 +12,7 @@ export function apply(g,o,c){if(!Array.isArray(c))return;const G=Game.prototype,
 if(k==='o'&&xz){const t=c[4],e=typeof t==='string'?nd(+t.slice(1)):t?g.u.find(u=>u.id===t)||g.b.find(b=>b.id===t):null;if(t&&!e&&typeof t==='number')return;G.order.call(g,U(c[1]),c[2],c[3],e,!!c[5]);}
 else if(k==='q'&&xz)G.queue.call(g,U(c[1]),c[2],c[3],c[4]?1:0);else if(k==='p'&&xz)G.patrol.call(g,U(c[1]),c[2],c[3]);else if(k==='s')G.stop.call(g,U(c[1]));else if(k==='h')G.hold.call(g,U(c[1]));
 else if(k==='k'){const u=g.u.find(u=>u.id===c[1]&&u.o===o&&u.hp>0);if(u)G.skill.call(g,u);}
+else if(k==='w'&&xz){const b=B(c[1]);if(b)G.pack.call(g,b,c[2],c[3]);}else if(k==='u'){const u=U(c[1])[0];if(u&&u.bk)G.unfold.call(g,u);}
 else if(k==='g'){if(Object.hasOwn(PERK,c[1]))G.perk.call(g,o,c[1]);}
 else if(k==='b'&&xz){if(FAC[f].B.includes(c[1]))G.build.call(g,o,c[1],c[2],c[3],c[4]?U(c[4]).filter(u=>u.k==='worker'):[]);}
 else{const b=B(c[1]);if(!b)return;if(k==='t'){if(b.pr>=1&&FAC[f].U.includes(c[2])&&UNIT[c[2]].at===b.k)G.train.call(g,b,c[2]);}else if(k==='e'){if(b.pr>=1&&Object.hasOwn(TECH,c[2])&&TECH[c[2]].at===b.k)G.tech.call(g,b,c[2]);}else if(k==='c'){if(Number.isInteger(c[2]))G.cancel.call(g,b,c[2]);}else if(k==='r'&&xz)G.setRa.call(g,b,c[2],c[3],nd(c[4]));else if(k==='a')G.setAu.call(g,b,c[2]&&FAC[f].U.includes(c[2])&&UNIT[c[2]].at===b.k?c[2]:null);}}
@@ -20,9 +21,9 @@ export function wire(g,net){const G=Game.prototype,W=(n,f)=>{g[n]=function(...a)
 W('order',(L,x,z,t,pl)=>{L=own(L);if(L.length)P(['o',enc(L),r2(x),r2(z),!t?0:t.am!==undefined&&t.o===undefined?'n'+g.map.NODE.indexOf(t):t.id||0,pl?1:0]);});
 W('queue',(L,x,z,am)=>{L=own(L);if(L.length)P(['q',enc(L),r2(x),r2(z),am?1:0]);});W('patrol',(L,x,z)=>{L=own(L);if(L.length)P(['p',enc(L),r2(x),r2(z)]);});W('stop',L=>{L=own(L);if(L.length)P(['s',enc(L)]);});W('hold',L=>{L=own(L);if(L.length)P(['h',enc(L)]);});
 W('skill',u=>!(u.sk>0)&&!!g.near(u.x,u.z,27,q=>q.o!==me)&&P(['k',u.id]));W('train',(b,k)=>!g.whyU(b.o,k,b)&&P(['t',b.id,k]));W('tech',(b,k)=>!g.whyT(b.o,k)&&P(['e',b.id,k]));W('cancel',(b,i)=>P(['c',b.id,i]));
-W('build',(o,k,x,z,w)=>g.whyB(o,k)||!g.canB(k,...g.snap(k,x,z),o)?null:P(['b',k,r2(x),r2(z),w&&w.length?enc(w):0]));W('perk',(o,k)=>P(['g',k]));W('setRa',(b,x,z,n)=>P(['r',b.id,r2(x),r2(z),n?g.map.NODE.indexOf(n):-1]));W('setAu',(b,k)=>P(['a',b.id,k||0]));
+W('build',(o,k,x,z,w)=>g.whyB(o,k)||!g.canB(k,...g.snap(k,x,z),o)?null:P(['b',k,r2(x),r2(z),w&&w.length?enc(w):0]));W('perk',(o,k)=>P(['g',k]));W('pack',(b,x,z)=>g.whyPack(b)?null:P(['w',b.id,r2(x),r2(z)]));W('unfold',u=>u.o===me&&P(['u',enc([u])]));W('setRa',(b,x,z,n)=>P(['r',b.id,r2(x),r2(z),n?g.map.NODE.indexOf(n):-1]));W('setAu',(b,k)=>P(['a',b.id,k||0]));
 g.step=dt=>{g.sim=1;try{G.step.call(g,dt);}finally{g.sim=0;}};}
-export function unwire(g){for(const n of['order','queue','patrol','stop','hold','skill','train','tech','cancel','build','perk','setRa','setAu','step'])delete g[n];}
+export function unwire(g){for(const n of['order','queue','patrol','stop','hold','skill','train','tech','cancel','build','perk','pack','unfold','setRa','setAu','step'])delete g[n];}
 // 차례 맞추기. send(m)으로 내보내고 recv(m)으로 받는다. 빠지거나 겹쳐 와도 되게, 아직 확인받지 못한 차례를 늘 함께 보낸다
 export class Net{constructor(id,me,D,send){this.id=id;this.me=me;this.D=D;this.send=send;this.pend=[];this.out=new Map();this.in=new Map();this.got=D-1;this.ack=D-1;this.tk=0;this.stall=0;this.last=0;this.c=0;this.H=new Map();this.bad=0;this.quit=0;this.heard=Date.now();for(let i=0;i<D;i++){this.out.set(i,[]);this.in.set(i,[]);}}
 // 한 걸음 나아가도 되면 true
