@@ -23,8 +23,28 @@
 - **제재 확인(2026-12-28)**: 원스토어 공식 검증 가이드라인·FAQ에는 등록 개수 제한이나 비슷한 게임 반복 등록 조항이 없음. 다만 판매 뒤에도 살펴보고 정책 위반이면 판매를 제한할 수 있고, 권리 침해가 확인되면 판매자 계정이 정지될 수 있음. 로그인해야 보이는 판매자 약관은 확인 못 함
 - **등록 속도: 사흘에 1개만 올린다** (2026-12-27 결정. 비슷한 게임을 한꺼번에 올려 도배로 보이는 것을 막으려고). 거절·판매중지·경고가 하나라도 나오면 바로 멈춘다. 다음 등록은 2026-12-30
 - 얼쑤 도깨비 잔치 `dokkaebi-beat` AID 0001016200: 정보는 모두 저장했고 아직 검증요청하지 않음 (다음 등록 차례). **2026-12-28에 게임과 등록용 그림·글이 바뀌었으니 검증요청 전에 icon·feature·shot1~5와 자세한 설명을 새 것으로 바꿀 것**
-- 2026-12-27에 등록한 게임들의 전면·보상형 광고 ID도 2026-12-27에 신청함(발급 처리중)
-- 새 게임 3개의 전면·보상형 광고 ID와 만년강화 전면광고 ID는 2026-12-26에 신청함(발급 처리중). 나오면 `onestore-config.js`에 넣고 원스토어 기본정보의 광고 적용 여부를 '예'로 바꿀 것
+- **광고 ID(2026-12-29 원스토어 화면에서 확인): 14개 게임 모두 전면·보상형이 발급됨.** 게임마다 자기 ID만 쓸 것
+  - 만년강화: 둘 다 켬(광고 적용 여부는 2026-12-24에 이미 '예')
+  - 나머지 게임은 **원스토어 기본정보(web/basic-info)의 광고 적용 여부를 '예'로 바꾼 뒤에** 전면을 켤 것. 바꾸기 전에 켜면 등록 정보와 달라짐. ID를 넣은 변경은 `ads-interstitial-ready` 브랜치에 준비됨(모의 시험 통과, 아직 반영 안 함)
+  - 보상형은 인앱 광고 화면(web/ad-placement)에 콜백 서버 주소(만년강화와 같은 것)와 API Key를 저장한 뒤에 켤 것. 저장 단추가 두 칸을 모두 요구함. API Key는 10~128자, 사용자가 직접 입력
+
+  | 게임 | AID | 전면 ID | 보상형 ID |
+  |---|---|---|---|
+  | 만년강화 `mannyeon` | 0001015753 | x5WQK-JCCL-9PYU-KK62 | xGNG4-H296-7PXL-ZU9Z |
+  | 붕어빵 포장마차 `fish-bread` | 0001016114 | xX72N-BVK8-YHGZ-59P9 | xQ9NZ-FLM5-A4XA-K2D9 |
+  | 색모래 유리병 `sand-jar` | 0001016119 | x89G2-FGWR-UAKB-TE9Y | xCNGF-64JD-8GJT-LKUK |
+  | 실 푸는 고양이 `yarn-cats` | 0001016120 | xV2PK-6YZJ-K7XV-JQXX | xYVXA-82L5-HTYR-23RR |
+  | 달토끼 콩대포 `moon-beans` | 0001016185 | xVE6T-JUPU-HGGC-TNNJ | xN7BZ-MAWL-T7PY-DV99 |
+  | 너구리 목욕탕 `raccoon-bath` | 0001016186 | x4RYC-6ZFU-FHHG-VBP6 | xKB8L-R44H-UTUD-F7DW |
+  | 꼬마 해녀 숨비 `sumbi` | 0001016188 | xDUPJ-CAEN-GZGY-R3WT | xBMWQ-NPY4-5A76-D8ZY |
+  | 쭉쭉 청개구리 `rain-frog` | 0001016190 | xBNP5-RX85-DTM8-T68V | xM5RA-QVYU-YEV6-SA7Y |
+  | 어흥 떡집 `tiger-tteok` | 0001016191 | x6PLH-LW65-DXHP-ED2L | x4KTL-WW9P-RGJB-4KDX |
+  | 삽살이 눈썰매 `sapsal-sled` | 0001016192 | x8DHD-TXQV-ATLX-WFPH | xDZS3-S7SP-UCZN-A57H |
+  | 까치 역장 `magpie-rail` | 0001016193 | xBZ57-UT3K-KYAY-QWH2 | x5T8D-59VW-WTBA-YMKN |
+  | 덥석 꼬리낚시 `chain-fishing` | 0001016196 | xJM5A-BMZX-5YS7-VM43 | xFHV8-MUX6-UWZS-WXJJ |
+  | 핑그르 도토리 `acorn-top` | 0001016199 | xQL6M-4F6X-Y2UA-TMNL | xLS9V-7R45-386U-UA39 |
+  | 얼쑤 도깨비 잔치 `dokkaebi-beat` | 0001016200 | xYG3S-CQ7M-YURT-5ZSH | xHR7X-5WSA-KRSW-W7W8 |
+
 - 나머지 게임은 아직 등록 전
 
 ## 광고 (2026-12-26 변경: 두 가지 모두 붙인다)
