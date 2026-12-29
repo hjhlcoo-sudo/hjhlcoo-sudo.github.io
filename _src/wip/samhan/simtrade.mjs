@@ -1,0 +1,4 @@
+// 떠돌이 상인이 제대로 오가는지: 사람 흉내 하나와 컴퓨터. node simtrade.mjs [판] [전장] [난이도] [1이면 난전]
+import{Game}from'./game.js';import{PF}from'./data.js';const[n=4,map=0,lv=1,all=0]=process.argv.slice(2).map(Number);
+for(let q=0;q<n;q++){const f=all?[0,1,2,3]:[q%3,5+q%3],g=new Game({seed:q*53+11,map,players:f.map((x,i)=>({f:x,ai:i?1:0,lv,start:map===4?PF.indexOf(x):all?i:i*2}))}),L=[];let bad=0,mg=0;const p=g.pl[0];p.lv=1;
+while(!g.over&&g.t<900){g.step(.05);if(p.pick)g.perk(0,p.pick[0]);p.brain.zz=(p.brain.zz||0)-.05;if(p.brain.zz<0){p.brain.zz=2;p.brain.t=0;g.brain(p,.05);}for(const[k,a,b]of g.ev)if(k==='trader'){const D=g.pl.filter(p=>!p.neu&&p.hq).map(p=>Math.hypot(p.hq.x-b.x,p.hq.z-b.z)|0);L.push((g.t/60).toFixed(1)+(a==='come'?'옴(거리 '+D.join('/')+' 물건 '+g.tr.L.join()+')':a==='sold'?'나라'+b.o+' '+b.k:'감'));if(a==='come'&&g.blk[0]===undefined)bad++;}g.ev.length=0;for(const p of g.pl)if(p.g<-1e-6||p.ir<-1e-6)bad++;}console.log('전장',map,(g.t/60).toFixed(1)+'분','오류',bad,L.join(' | '));}
