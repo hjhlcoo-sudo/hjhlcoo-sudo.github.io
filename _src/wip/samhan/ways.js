@@ -4,9 +4,11 @@ import{D as DM}from'./dmath.js';import{UNIT,isH}from'./data.js';import{N,HF,cell
 const human=g=>g.pl.some(q=>!q.ai&&!q.neu),fight=u=>UNIT[u.k].c!=='sup'&&UNIT[u.k].c!=='sg';
 export function ways(g,p,A,h){if(g.ms||!p.lv)return;if(p.f===7)tent(g,p,h);if(p.f===1)carts(g,p,A);if(p.brain.ld)sail(g,p,A);}
 
+// 알림을 눌렀을 때 안개만 보이지 않게, 당하는 쪽에 그곳을 잠깐 보여 준다
+const show=(g,q,o)=>{if(!g.pl[o].ai)g.spy={x:q.x,z:q.z,o,t:g.t+14};};
 // 돌궐: 큰 공격을 나선 뒤 남는 훈련장 하나를 걷어 적의 문 앞에 편다. 새 부대가 거기서 바로 나온다
 function tent(g,p,h){const B=p.brain,t=g.t,o=p.i;if(B.fw&&B.fw.hp<=0){B.fw=null;B.tn=t+100;}
-if(B.ty){const u=B.ty;if(u.hp<=0){const b=u.dd?g.b.find(b=>b.o===o&&b.hp>0&&b.mv&&b.k==='camp'&&dist(b,u)<18):null;B.ty=null;B.tn=t+(b?45:110);if(b&&!B.tb){B.fw=b;const q=B.tv;if(q!==undefined&&!g.pl[q].dead)g.emit('tent',{x:b.x,z:b.z,i:o,f:p.f},q);}return;}
+if(B.ty){const u=B.ty;if(u.hp<=0){const b=u.dd?g.b.find(b=>b.o===o&&b.hp>0&&b.mv&&b.k==='camp'&&dist(b,u)<18):null;B.ty=null;B.tn=t+(b?45:110);if(b&&!B.tb){B.fw=b;const q=B.tv;if(q!==undefined&&!g.pl[q].dead){show(g,b,q);g.emit('tent',{x:b.x,z:b.z,i:o,f:p.f},q);}}return;}
 // 가는 길이나 자리에 적이 버티고 있으면 돌아간다
 if(!B.tb&&guard(g,o,u.x,u.z,15)>7){B.tb=1;u.or={t:'go',x:h.x*.86,z:h.z*.86};}return;}
 const G=B.go,H=human(g);if(B.mode!==2||!G||G.hp<=0||t<(B.tn||0)||t<(H&&p.lv<2?420:270)||dist(G,h)<62)return;if(B.fw&&dist(B.fw,G)<58)return;
@@ -28,7 +30,7 @@ const I=cell(b.x),J=cell(b.z);for(let a=-20;a<=20;a+=3)for(let c=-20;c<=20;c+=3)
 let w=0;for(let s=1;s<12;s++)if(T[cell(q.z+(b.z-q.z)*s/12)*N+cell(q.x+(b.x-q.x)*s/12)]===1)w++;if(w>2)continue;const k=guard(g,p.i,q.x,q.z,18)*3+guard(g,p.i,(q.x+b.x)/2,(q.z+b.z)/2,12)*2+w*5+(dist(q,h)+d)*.25+d*.3;if(k<m){m=k;P=q;}}
 if(!P)return;const L=G.filter(u=>u.g2!==B.wid);L.forEach((u,i)=>{const r=1.9*Math.sqrt(i),a=i*2.4;u.ld=B.wid;u.tg=null;u.or={t:'go',x:P.x+DM.cos(a)*r,z:P.z+DM.sin(a)*r};});B.ld={x:P.x,z:P.z,e:g.t+30+D/3,r:8+1.9*Math.sqrt(L.length)};}
 function sail(g,p,A){const B=p.brain,q=B.ld,b=B.go,L=A.filter(u=>u.ld===B.wid);if(B.mode!==2||!b||!L.length){B.ld=null;return;}let n=0,hurt=0;for(const u of L){if(dist(u,q)<q.r)n++;if(g.t-(u.lh??-9)<1.5)hurt++;}
-if(n<L.length*.75&&hurt<L.length*.2&&g.t<q.e&&b.hp>0)return;B.ld=null;L.forEach(u=>{u.ld=0;u.tg=null;u.or={t:'go',x:b.x+(g.R()-.5)*8,z:b.z+(g.R()-.5)*8,am:1};});if(n>5)g.emit('dock',{x:q.x,z:q.z,i:p.i,f:p.f},b.o);}
+if(n<L.length*.75&&hurt<L.length*.2&&g.t<q.e&&b.hp>0)return;B.ld=null;L.forEach(u=>{u.ld=0;u.tg=null;u.or={t:'go',x:b.x+(g.R()-.5)*8,z:b.z+(g.R()-.5)*8,am:1};});if(n>5){show(g,q,b.o);g.emit('dock',{x:q.x,z:q.z,i:p.i,f:p.f},b.o);}}
 
 // 눈보라(120초마다 88초부터 32초): 곧 불어오면 조금 모자라도 나서고, 조금 일찍 모였으면 기다린다. 필요한 병력에 곱하는 값
 export const snow=(g,p)=>{if(g.ms||!p.lv||g.map.type!==2)return 1;const c=g.t%120;return c>68&&c<100?.82:c>50&&c<=68?1.25:1;};
