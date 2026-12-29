@@ -1,0 +1,138 @@
+order: 37
+path: /parental-leave/
+icon: 👶
+tile: 육아휴직 급여
+tagline: 매달 얼마, 총 얼마 받는지
+title: 육아휴직 급여 계산기 2027 — 월 250·200·160만 원 상한, 6+6 부모육아휴직제·한부모 반영 | 딱계산
+description: 월 통상임금과 휴직 개월 수를 넣으면 육아휴직 급여를 달마다 얼마, 모두 얼마 받는지 계산해요. 1~3개월 250만 원, 4~6개월 200만 원, 7개월부터 160만 원 상한과 6+6 부모육아휴직제(최대 450만 원), 한부모 특례까지 반영.
+---
+<h1>육아휴직 급여 계산기</h1>
+<p class="lead">월급(통상임금)과 쉬는 개월 수를 넣으면 육아휴직 급여를 달마다 얼마씩, 모두 얼마 받는지 계산해요.</p>
+
+<div class="card">
+  <div class="field">
+    <label for="wage">월 통상임금 (세전)</label>
+    <input id="wage" data-money value="3,000,000">
+    <div class="hint" id="wage-kr">300만 원</div>
+  </div>
+  <div class="field">
+    <label>휴직 방식</label>
+    <div class="seg" id="type" data-value="normal">
+      <button data-value="normal" class="on">일반</button>
+      <button data-value="both">부모 모두 (6+6)</button>
+      <button data-value="single">한부모</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="months">내 휴직 기간</label>
+      <select id="months"></select>
+    </div>
+    <div class="field hidden" id="f-spouse">
+      <label for="spouse">배우자 휴직 기간</label>
+      <select id="spouse"></select>
+      <div class="hint">아이가 생후 18개월 안일 때</div>
+    </div>
+  </div>
+  <button class="btn" id="go">계산하기</button>
+
+  <div class="result">
+    <div class="label">육아휴직 급여 총액</div>
+    <div class="big" id="total">-</div>
+    <table class="breakdown">
+      <tr><td>첫 6개월 합계</td><td id="r-first6"></td></tr>
+      <tr><td>한 달 평균</td><td id="r-avg"></td></tr>
+      <tr><td>6+6 특례 적용</td><td id="r-special"></td></tr>
+    </table>
+    <table class="breakdown" id="rows" style="margin-top:12px"></table>
+  </div>
+  <div class="note" id="warn"></div>
+</div>
+
+<div class="ad"><!-- AD_SLOT --></div>
+
+<div class="content">
+<h2>육아휴직 급여, 얼마 받나요?</h2>
+<p>2025년 1월부터 휴직한 개월 수에 따라 상한액이 달라요. 받는 돈은 <b>통상임금 × 지급률</b>인데, 상한보다 많으면 상한만큼, 70만 원보다 적으면 70만 원을 받아요.</p>
+<table>
+<tr><th>휴직 기간</th><th>지급률</th><th>월 상한</th></tr>
+<tr><td>1~3개월째</td><td>통상임금 100%</td><td>250만 원</td></tr>
+<tr><td>4~6개월째</td><td>통상임금 100%</td><td>200만 원</td></tr>
+<tr><td>7개월째부터</td><td>통상임금 80%</td><td>160만 원</td></tr>
+</table>
+<p>월 통상임금이 250만 원을 넘으면 1년을 다 쉬었을 때 받는 최대 금액은 <b>2,310만 원</b>이에요(250만×3 + 200만×3 + 160만×6). 예전처럼 일부를 복직 뒤에 주는 '사후지급금'은 없어져서, 휴직하는 동안 매달 전부 받아요.</p>
+
+<h2>6+6 부모육아휴직제</h2>
+<p>생후 18개월이 안 된 아이를 위해 엄마와 아빠가 <b>둘 다</b> 육아휴직을 쓰면, 첫 6개월 동안 상한이 크게 올라가요. 같이 쉬어도 되고 번갈아 쉬어도 돼요.</p>
+<table>
+<tr><th>휴직 기간</th><th>6+6 월 상한</th><th>일반 월 상한</th></tr>
+<tr><td>1~2개월째</td><td>250만 원</td><td>250만 원</td></tr>
+<tr><td>3개월째</td><td>300만 원</td><td>250만 원</td></tr>
+<tr><td>4개월째</td><td>350만 원</td><td>200만 원</td></tr>
+<tr><td>5개월째</td><td>400만 원</td><td>200만 원</td></tr>
+<tr><td>6개월째</td><td>450만 원</td><td>200만 원</td></tr>
+</table>
+<p>특례는 두 사람이 모두 쉰 개월 수만큼, 최대 6개월까지 각자에게 적용돼요. 예를 들어 엄마가 6개월, 아빠가 3개월 쉬면 두 사람 모두 3개월째까지 특례 상한을 받고 그 뒤는 일반 상한으로 돌아가요. 통상임금이 450만 원 이상인 부모가 각자 6개월씩 쉬면 한 사람당 <b>2,000만 원</b>, 둘이 합쳐 4,000만 원까지 받을 수 있어요.</p>
+
+<h2>한부모라면</h2>
+<p>한부모가족지원법상 한부모 근로자는 1~3개월째 상한이 <b>300만 원</b>이에요. 4개월째부터는 일반 기준과 같아요. 한부모는 육아휴직을 최대 1년 6개월까지 쓸 수 있어요.</p>
+
+<h2>받을 수 있는 조건</h2>
+<ul>
+<li>만 8세 이하 또는 초등학교 2학년 이하 자녀가 있는 근로자</li>
+<li>육아휴직 시작 전까지 고용보험 가입기간(피보험단위기간)이 <b>모두 합쳐 180일 이상</b></li>
+<li>회사에 육아휴직을 신청해서 30일 이상 쉰 경우</li>
+</ul>
+<p>휴직 기간은 원래 1년이에요. 부모가 각각 3개월 이상 쓰거나, 한부모이거나, 중증 장애가 있는 아이의 부모라면 최대 1년 6개월까지 쓸 수 있어요. 늘어난 6개월은 7개월째부터와 같은 기준(80%, 상한 160만 원)이에요.</p>
+
+<h2>계산 예시</h2>
+<table>
+<tr><th>상황</th><th>총액</th></tr>
+<tr><td>통상임금 300만 원, 혼자 12개월</td><td>2,310만 원</td></tr>
+<tr><td>통상임금 200만 원, 혼자 12개월</td><td>2,160만 원</td></tr>
+<tr><td>통상임금 500만 원, 부모 모두 6개월씩</td><td>한 사람당 2,000만 원</td></tr>
+<tr><td>통상임금 400만 원, 한부모 12개월</td><td>2,460만 원</td></tr>
+</table>
+<p>통상임금 200만 원이면 1~6개월째는 200만 원 그대로, 7개월째부터는 80%인 160만 원을 받아요.</p>
+
+<h2>자주 묻는 질문</h2>
+<details><summary>통상임금은 어떻게 알아요?</summary><p>기본급처럼 매달 정해진 날 고정으로 받는 돈이에요. 기본급에 직책수당, 고정 식대처럼 모두에게 똑같이 주는 수당은 들어가고, 야근·특근 수당이나 성과급은 빠져요. 월급명세서에서 고정으로 나오는 항목을 더하면 비슷해요. 정확한 금액은 회사 인사팀이 고용센터에 내는 '육아휴직 확인서'에 적혀요.</p></details>
+<details><summary>언제, 어디서 신청해요?</summary><p>휴직을 시작하고 한 달이 지난 뒤부터, 휴직이 끝나고 12개월 안에 신청해야 해요. 고용24(work24.go.kr)에서 온라인으로 하거나 가까운 고용센터에 가면 돼요. 한 달씩 신청해도 되고 몇 달을 묶어서 신청해도 돼요.</p></details>
+<details><summary>육아휴직 급여에서 세금이 빠지나요?</summary><p>육아휴직 급여는 비과세라서 소득세가 붙지 않아요. 다만 휴직 중에도 건강보험 직장가입자 자격은 유지되고, 국민연금은 신청하면 휴직 기간 동안 납부를 미룰 수 있어요. 회사마다 처리 방법이 달라서 인사팀에 확인해 보세요.</p></details>
+<details><summary>휴직 중에 회사에서 돈을 받으면 어떻게 돼요?</summary><p>회사에서 받은 돈과 육아휴직 급여를 합쳐서 통상임금보다 많으면, 넘는 만큼 급여가 줄어요. 휴직 중에 다른 곳에서 일하면 그 기간 급여를 못 받을 수 있으니, 일하기 전에 고용센터에 물어보세요.</p></details>
+<details><summary>계약직도 받을 수 있나요?</summary><p>네, 고용보험에 180일 이상 가입했다면 계약직도 받을 수 있어요. 다만 계약 기간이 끝나면 휴직도 같이 끝나서, 그 뒤 기간은 받을 수 없어요.</p></details>
+
+<p class="src">기준: 고용보험법 시행령 제95조·제95조의2·제95조의3(2025년 1월 1일 이후 휴직), 고용노동부 육아휴직 급여 안내. 2026년 12월 29일에 확인한 내용이에요. 이 계산기는 매달 꽉 채워 쉰 경우를 가정한 예상치이고, 실제 금액은 고용센터 심사로 정해져요. 내 경우가 애매하면 고용노동부 고객상담센터(국번 없이 1350)에 물어보세요.</p>
+</div>
+<!--script-->
+<script>
+(function(){
+  var typeEl=document.getElementById('type'), mEl=document.getElementById('months'), sEl=document.getElementById('spouse');
+  for(var i=1;i<=18;i++){var o=document.createElement('option');o.value=i;o.textContent=i+'개월';if(i===12)o.selected=true;mEl.appendChild(o);}
+  for(var j=1;j<=18;j++){var p=document.createElement('option');p.value=j;p.textContent=j+'개월';if(j===6)p.selected=true;sEl.appendChild(p);}
+  function run(){
+    var t=typeEl.dataset.value;
+    document.getElementById('f-spouse').classList.toggle('hidden', t!=='both');
+    var r=Calc.parentalLeave({wage:num(wage), months:+mEl.value, type:t, spouseMonths:+sEl.value});
+    var set=function(id,v){document.getElementById(id).textContent=v;};
+    set('total', won(r.total)); set('r-first6', won(r.first6)); set('r-avg', won(r.monthlyAvg));
+    set('r-special', t==='both' ? r.specialMonths+'개월' : '해당 없음');
+    var html='<tr><td><b>개월</b></td><td><b>받는 돈</b></td></tr>';
+    r.rows.forEach(function(x){
+      var tag=x.special?' (6+6)':x.by==='upper'?' (상한)':x.by==='lower'?' (하한)':'';
+      html+='<tr><td>'+x.month+'개월째 · '+Math.round(x.rate*100)+'%'+tag+'</td><td>'+won(x.pay)+'</td></tr>';
+    });
+    document.getElementById('rows').innerHTML=html;
+    var w=[];
+    if(r.overMax) w.push('12개월이 넘는 휴직은 부모가 각각 3개월 이상 쓰거나, 한부모·중증장애아동 부모일 때만 가능해요.');
+    if(t==='both') w.push('6+6 특례는 두 사람이 모두 쉰 개월 수만큼(최대 6개월) 적용돼요. 배우자도 같은 방식으로 따로 받아요.');
+    if(num(wage)>0 && num(wage)<700000) w.push('월 70만 원보다 적으면 하한액 70만 원을 받아요.');
+    w.push('매달 꽉 채워 쉰 경우의 예상치예요. 실제 금액은 고용센터에서 정해져요.');
+    set('warn', w.join(' '));
+  }
+  typeEl.addEventListener('change',run); mEl.addEventListener('change',run); sEl.addEventListener('change',run);
+  wage.addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+  document.getElementById('go').addEventListener('click',run);
+  run();
+})();
+</script>

@@ -1,4 +1,4 @@
-/* 딱계산 — 계산 로직 (2026년 기준). 페이지와 테스트에서 같이 씀. */
+/* 딱계산 — 계산 로직 (2026·2027년 기준). 페이지와 테스트에서 같이 씀. */
 (function (root) {
   'use strict';
 
@@ -12,6 +12,15 @@
     minWage: 10320,           // 2026 최저시급
     minWage2027: 10700        // 2027 최저시급 (고시 확정)
   };
+
+  /* 2027년 1월부터: 국민연금 10%, 장기요양 0.9994%(건강보험료의 13.90%),
+     고용보험 실업급여 2.0% (2026.12.29 국무회의 의결), 건강보험 7.19% 동결 */
+  var RATES_2027 = {
+    pension: 0.05, pensionMin: 410000, pensionMax: 6590000,
+    health: 0.03595, care: 0.139, employ: 0.01,
+    minWage: 10700
+  };
+  function ratesFor(year) { return year === 2027 ? RATES_2027 : RATES_2026; }
 
   function floor10(n) { return Math.floor(n / 10) * 10; }
 
@@ -50,7 +59,7 @@
 
   /* 연봉 실수령액 (연말정산 기준 추정) */
   function salary(opts) {
-    var R = RATES_2026;
+    var R = ratesFor(opts.year);
     var annual = opts.annual;                      // 연봉(세전, 원)
     var nonTaxMonthly = opts.nonTaxMonthly || 0;   // 월 비과세(식대 등)
     var family = Math.max(1, opts.family || 1);    // 부양가족(본인 포함)
@@ -215,16 +224,18 @@
     return {
       monthHours: monthHours, holidayHours: Math.round(holiday * 100) / 100,
       hourly: Math.round(hourly), monthly: Math.round(monthly), annual: Math.round(monthly * 12),
-      belowMin: hourly < RATES_2026.minWage - 0.5
+      belowMin: hourly < (opts.minWage || RATES_2026.minWage) - 0.5
     };
   }
 
-  /* 실업급여 (구직급여, 2026.1.1 이후 퇴사자) */
+  /* 실업급여 (구직급여). year: 퇴사(이직)한 해 — 2026 또는 2027
+     2026: 상한 68,100원 / 2027: 상한 = 8시간 하한액의 103% (2026.12.29 국무회의 의결) */
   var UI_DAYS = { under50: [120, 150, 180, 210, 240], over50: [120, 180, 210, 240, 270] };
   function unemployment(opts) {
     var avgDaily = opts.wage3 / opts.days3;               // 퇴사 전 3개월 임금총액 ÷ 그 기간 일수
-    var upper = 68100;
-    var lower = Math.round(RATES_2026.minWage * 0.8 * Math.min(opts.dailyHours || 8, 8));
+    var mw = ratesFor(opts.year).minWage;
+    var upper = opts.year === 2027 ? Math.floor(mw * 8 * 0.8 * 1.03) : 68100;
+    var lower = Math.round(mw * 0.8 * Math.min(opts.dailyHours || 8, 8));
     var raw = avgDaily * 0.6;
     var daily = Math.min(Math.max(raw, lower), upper);
     var y = opts.insuredYears, col = y < 1 ? 0 : y < 3 ? 1 : y < 5 ? 2 : y < 10 ? 3 : 4;
@@ -392,7 +403,36 @@
     return null;
   }
 
-  var api = { RATES_2026: RATES_2026, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
+  /* 육아휴직 급여 (고용보험법 시행령 제95조·제95조의2·제95조의3, 2025.1.1 이후 휴직)
+     1~3개월 100%(상한 250만) / 4~6개월 100%(상한 200만) / 7개월~ 80%(상한 160만), 하한 월 70만
+     한부모: 1~3개월 상한 300만
+     6+6 부모육아휴직제(생후 18개월 이내 자녀, 부모 모두 휴직): 겹치는 첫 6개월 상한 250·250·300·350·400·450만 */
+  var PL_CAP_66 = [2500000, 2500000, 3000000, 3500000, 4000000, 4500000];
+  function parentalLeave(opts) {
+    var wage = Math.max(0, opts.wage || 0);
+    var months = Math.min(18, Math.max(1, Math.round(opts.months || 12)));
+    var type = opts.type || 'normal';                    // normal | single | both
+    var special = type === 'both' ? Math.min(6, months, Math.max(0, Math.round(opts.spouseMonths || 0))) : 0;
+    var rows = [], total = 0;
+    for (var m = 1; m <= months; m++) {
+      var rate = m <= 6 ? 1 : 0.8, cap, kind = '';
+      if (m <= special) { cap = PL_CAP_66[m - 1]; kind = '6+6'; }
+      else if (m <= 3) cap = type === 'single' ? 3000000 : 2500000;
+      else if (m <= 6) cap = 2000000;
+      else cap = 1600000;
+      var raw = Math.floor(wage * rate);
+      var pay = Math.max(Math.min(raw, cap), 700000);
+      rows.push({ month: m, rate: rate, cap: cap, pay: pay, special: kind,
+        by: raw > cap ? 'upper' : raw < 700000 ? 'lower' : '' });
+      total += pay;
+    }
+    var maxMonths = (type === 'single' || (type === 'both' && (opts.spouseMonths || 0) >= 3)) ? 18 : 12;
+    return { rows: rows, total: total, months: months, specialMonths: special,
+      first6: rows.slice(0, 6).reduce(function (a, r) { return a + r.pay; }, 0),
+      monthlyAvg: Math.round(total / months), maxMonths: maxMonths, overMax: months > maxMonths };
+  }
+
+  var api = { RATES_2026: RATES_2026, RATES_2027: RATES_2027, parentalLeave: parentalLeave, carTax: carTax, salary: salary, weeklyPay: weeklyPay, severance: severance,
     freelancer: freelancer, age: age, earnedIncomeDeduction: earnedIncomeDeduction, basicTax: basicTax,
     annualLeave: annualLeave, wageConvert: wageConvert, unemployment: unemployment, parseDate: parseDate,
     loan: loan, vat: vat, area: area, workHours: workHours, contractCheck: contractCheck,
