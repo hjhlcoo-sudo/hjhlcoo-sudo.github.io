@@ -7,6 +7,7 @@
 | 효과음 997개 `game-sound-effects` | CC0 1.0 (표시 의무 없음) | `npm pack game-sound-effects` |
 | 주아 글꼴 | SIL OFL 1.1 (`fonts/jua-OFL.txt`를 같이 둘 것, 글꼴만 따로 팔면 안 됨) | `npm pack @fontsource/jua` → `fonts/jua.woff2`로 합쳐 둠 |
 | 악기 소리 GeneralUser GS | 만든 음악은 상업적으로 써도 됨. 악기 파일(.sf2)은 저장소와 게임에 넣지 않고 구운 소리만 넣음 | `npm pack generaluser` |
+| (삼한쟁패) 위의 악기 소리와 CC0 효과음을 `_src/wip/samhan/bgm/`에서 따로 구움 | 위와 같음 | `bgm/bake.mjs`, `master.py`, `cut.py` 머리말 |
 | 음악 굽는 도구 spessasynth_core | Apache-2.0 (굽기에만 씀) | `npm pack spessasynth_core` |
 | three.js (입체 그래픽) | MIT (`lib.js`에 이름이 남아 있어야 함) | `npm pack three`, esbuild로 `lib.entry.js`를 묶음 |
 
