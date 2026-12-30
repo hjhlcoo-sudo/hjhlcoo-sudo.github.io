@@ -18,10 +18,11 @@ if(!q.k){if(by>=0){g.pl[by].g+=50;q.no=1;g.emit('tide','clam',{x:q.x,z:q.z,o:by}
 if(mix)continue;if(by<0){q.pr=Math.max(0,q.pr-.06);continue;}if(q.by<0||g.foe(q.by,by)){q.by=by;q.pr=0;}q.pr+=.25/5;if(q.pr>=1){const p=g.pl[q.by];p.g+=140;p.ir+=110;g.merit(q.by,3);q.no=1;g.emit('tide','wreck',{x:q.x,z:q.z,o:q.by});}}
 d.L=d.L.filter(q=>!q.no);
 // 컴퓨터(쉬움은 안 옴): 쉬는 부대 몇을 보내 줍는다. 물이 들어오기 전에 돌아간다
-const c=t%DAY;for(const p of g.pl){if(!p.ai||p.neu||p.dead||p.scr||!p.lv||!p.hq)continue;let S=d.S[p.i];
-if(!S){if(c<(n?8:32)||c>60||p.brain.mode===2)continue;const A=g.u.filter(u=>u.o===p.i&&free(u)).sort((a,b)=>UNIT[b.k].v-UNIT[a.k].v||a.id-b.id);if(A.length<3)continue;d.S[p.i]=S={L:A.slice(0,Math.min(p.lv===2?6:4,A.length>>1||1)),e:0};}
+const c=t%DAY,H=g.pl.some(q=>!q.ai&&!q.neu);for(const p of g.pl){if(!p.ai||p.neu||p.dead||p.scr||!p.lv||!p.hq)continue;let S=d.S[p.i];
+const ez=p.lv<2&&H;// 보통은 사람을 상대로 한 번 걸러 둘만 느지막이 보낸다
+if(!S){if(c<(ez?34:n?8:32)||c>60||p.brain.mode===2||ez&&n%2===0)continue;const A=g.u.filter(u=>u.o===p.i&&free(u)).sort((a,b)=>UNIT[b.k].v-UNIT[a.k].v||a.id-b.id);if(A.length<3)continue;d.S[p.i]=S={L:A.slice(0,Math.min(ez?2:p.lv===2?6:4,A.length>>1||1)),e:0};}
 if(S.e)continue;const A=S.L.filter(u=>u.hp>0);if(!A.length||c>LOW-14||p.brain.mode===2){S.e=1;A.forEach(u=>{if(!u.tg&&p.brain.mode!==2)u.or={t:'go',x:p.hq.x*.8,z:p.hq.z*.8};});continue;}
 for(const u of A){if(u.tg)continue;if(u.or.t==='go'&&d.L.some(q=>DM.hypot(u.or.x-q.x,u.or.z-q.z)<1))continue;let b=null,m=1e9;for(const q of d.L){if(A.some(a=>a!==u&&a.or.t==='go'&&DM.hypot(a.or.x-q.x,a.or.z-q.z)<1)&&!q.k)continue;const s=dist(u,q)-(q.k?14:0)+guard(g,p.i,q.x,q.z,12)*5;if(dist(u,q)<70&&s<m){m=s;b=q;}}
 if(b)u.or={t:'go',x:b.x,z:b.z,am:1};else if(u.or.t==='idle'&&DM.hypot(u.x-p.hq.x,u.z-p.hq.z)>26)u.or={t:'go',x:p.hq.x*.8,z:p.hq.z*.8};}}}
-// 큰 공격은 물이 빠져 있을 때 건너도록 맞춘다. 필요한 병력에 곱하는 값
-export const ebb=(g,p)=>{if(g.map.type!==5||g.ms||!p.lv)return 1;const c=g.t%DAY;return c>62&&c<118?1.3:c>=126||c<34?.85:1;};
+// 큰 공격은 물이 빠져 있을 때 건너도록 맞춘다. 보통은 사람 앞에서 물때를 못 맞춰, 배로 건너는 것을 바닷가에서 막을 틈을 준다. 필요한 병력에 곱하는 값
+export const ebb=(g,p)=>{if(g.map.type!==5||g.ms||!p.lv||p.lv<2&&g.pl.some(q=>!q.ai&&!q.neu))return 1;const c=g.t%DAY;return c>62&&c<118?1.3:c>=126||c<34?.85:1;};
