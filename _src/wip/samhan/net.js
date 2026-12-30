@@ -8,7 +8,7 @@ const enc=L=>{let p=0;return L.map(u=>u.id).sort((a,b)=>a-b).map(v=>{const d=v-p
 // 두 판이 같은지 재는 숫자
 export function sum(g){let h=2166136261;const a=v=>{h=Math.imul(h^(v|0),16777619);};for(const u of g.u){a(u.id);a(u.x*1e4);a(u.z*1e4);a(u.hp*1e3);}for(const b of g.b){a(b.id);a(b.hp*1e3);a(b.pr*1e4);}for(const p of g.pl){a(p.g*100);a(p.ir*100);a(p.mp*10);}a(g.rs);if(g.ti&&g.ti.on){a(g.ti.x*1e4);a(g.ti.z*1e4);}return h>>>0;}
 // 받은 명령을 실행한다. 남이 보낸 것이라 하나하나 확인하고, 제 것이 아닌 부대는 못 움직인다
-export function apply(g,o,c){if(!Array.isArray(c))return;const G=Game.prototype,k=c[0],U=s=>{const S=new Set(dec(s));return g.u.filter(u=>u.o===o&&S.has(u.id));},B=i=>g.b.find(b=>b.id===i&&b.o===o&&b.hp>0),xz=fin(c[2])&&fin(c[3]),nd=i=>Number.isInteger(i)&&g.map.NODE[i]||null,f=g.pl[o].f;
+export function apply(g,o,c){if(!Array.isArray(c))return;if(g.rp)g.rp.C.push(JSON.stringify([g.sc|0,'@',o,c]));const G=Game.prototype,k=c[0],U=s=>{const S=new Set(dec(s));return g.u.filter(u=>u.o===o&&S.has(u.id));},B=i=>g.b.find(b=>b.id===i&&b.o===o&&b.hp>0),xz=fin(c[2])&&fin(c[3]),nd=i=>Number.isInteger(i)&&g.map.NODE[i]||null,f=g.pl[o].f;
 if(k==='o'&&xz){const t=c[4],e=typeof t==='string'?nd(+t.slice(1)):t?g.u.find(u=>u.id===t)||g.b.find(b=>b.id===t):null;if(t&&!e&&typeof t==='number')return;G.order.call(g,U(c[1]),c[2],c[3],e,!!c[5]);}
 else if(k==='q'&&xz)G.queue.call(g,U(c[1]),c[2],c[3],c[4]?1:0);else if(k==='p'&&xz)G.patrol.call(g,U(c[1]),c[2],c[3]);else if(k==='s')G.stop.call(g,U(c[1]));else if(k==='h')G.hold.call(g,U(c[1]));
 else if(k==='k'){const u=g.u.find(u=>u.id===c[1]&&u.o===o&&u.hp>0);if(u)G.skill.call(g,u);}
@@ -55,7 +55,7 @@ if(Array.isArray(m.a)){p.a=m.a;const k=m.a[this.me];if(Number.isInteger(k)&&k>p.
 if(Number.isInteger(m.d)){p.d=m.d;if(m.d>>this.me&1){this.kick=1;return;}this.P.forEach((q,k)=>{if(k===j||!(m.d>>k&1))return;if(!q.off)this.drop(k);const c=m.ct&&m.ct[k],r=m.rl&&m.rl[k];if(q.ct<0&&Number.isInteger(c)&&c>=q.got)q.ct=c;if(Array.isArray(r))take(q,r[0],r[1]);});}this.cut();}
 chk(p){const h=p.h;if(h&&this.H.has(h[0])&&this.H.get(h[0])!==h[1])this.bad=1;}}
 // 빠진 사람의 나라를 컴퓨터가 잇는다. 모든 기기에서 같은 차례에 부른다
-export function takeover(g,i){const p=g.pl[i];p.ai=1;p.lv=1;p.brain={t:.5,wave:0,at:0,mode:0};if(p.pick)Game.prototype.perk.call(g,i,p.pick[0]);}
+export function takeover(g,i){if(g.rp)g.rp.C.push(JSON.stringify([g.sc|0,'T',i]));const p=g.pl[i];p.ai=1;p.lv=1;p.brain={t:.5,wave:0,at:0,mode:0};if(p.pick)Game.prototype.perk.call(g,i,p.pick[0]);}
 // 이어 주는 길 둘: 해보기 페이지의 방(room), 그리고 같은 브라우저의 다른 창(BroadcastChannel). 둘 다 "내 상태"를 내보내고 남의 상태를 받는다
 export async function link(cb){let r=null;try{if(window.claude&&claude.use)r=await Promise.race([claude.use('room'),new Promise(y=>setTimeout(()=>y(null),9e3))]);}catch(e){}
 if(r){let dead=0;const err=e=>{dead=1;cb(e&&e.code);},off=r.onPeers(()=>cb(),err);return{kind:'room',set:p=>r.presence(p).catch(e=>{if(e&&e.code!=='upstream_error')console.warn(e.code,e.message);}),on:()=>!dead&&r.connected(),peers:()=>r.peers().filter(p=>p.kind==='viewer').map(p=>({id:p.peer,me:p.sameTab,p:p.presence||{}})),off};}
