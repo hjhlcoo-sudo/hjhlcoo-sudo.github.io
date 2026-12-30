@@ -1,7 +1,7 @@
 // 멀티대전(넷까지): 모든 기기가 같은 씨앗으로 같은 셈을 하고, 명령만 주고받는다(차례 맞추기). 화면은 없다
 // 한 차례는 네 걸음(0.2초). 내 명령은 D 차례 뒤에 모든 기기에서 똑같이 실행된다. 남의 그 차례 명령이 오기 전에는 멈춰 기다린다
 import{FAC,UNIT,TECH,BLD,PERK}from'./data.js';import{Game}from'./game.js';
-export const TT=4,PV=6;
+export const TT=4,PV=7;
 const fin=v=>typeof v==='number'&&isFinite(v),r2=v=>Math.round(v*100)/100;
 // 번호 묶음: 차례대로 세운 뒤 앞 번호와의 차이만 적는다
 const enc=L=>{let p=0;return L.map(u=>u.id).sort((a,b)=>a-b).map(v=>{const d=v-p;p=v;return d.toString(36);}).join();},dec=s=>{let p=0;return String(s).split(',').slice(0,400).map(v=>p+=parseInt(v,36)||0);};
