@@ -20,7 +20,7 @@ if(!P){B.tn=t+20;return;}const b=C.sort((a,c)=>dist(a,G)-dist(c,G)||a.id-c.id)[0
 function carts(g,p,A){const B=p.brain,G=B.go;if(B.mode!==2||!G||G.hp<=0)return;const my=a=>!B.lim||a.wv===B.wid,C=A.filter(a=>a.k==='fcart'&&my(a)&&!(a.or.t==='hit'&&a.or.e.hp>0));if(!C.length)return;const F=A.filter(a=>fight(a)&&my(a)&&dist(a,G)<dist(a,p.hq||G)+20);if(F.length<3)return;
 const E=g.b.filter(b=>b.hp>0&&g.foe(b.o,p.i)&&!g.pl[b.o].neu),aim=new Map();for(const a of A)if(a.k==='fcart'&&a.or.t==='hit')aim.set(a.or.e,(aim.get(a.or.e)||0)+1);
 let x=0,z=0;for(const u of F){x+=u.x/F.length;z+=u.z/F.length;}
-for(const c of C){let n=0;for(const u of F)if(u.act&&dist(u,c)<20)n++;let b=null,m=-1e9;if(n>=3)for(const e of E){const d=dist(e,c);if(d>30||(aim.get(e)||0)>1)continue;let k=e.k==='tower'?5:e.k==='hall'?2:0;for(const q of E)if(q!==e&&dist(q,e)<7)k+=2;k-=d*.25;if(k>m){m=k;b=e;}}
+for(const c of C){let n=0;for(const u of F)if(u.act&&dist(u,c)<20)n++;let b=null,m=-1e9;if(n>=3)for(const e of E){const d=dist(e,c);if(d>30||(aim.get(e)||0)>1)continue;let k=e.k==='tower'||e.k==='gate'?5:e.k==='hall'?2:0;for(const q of E)if(q!==e&&dist(q,e)<7)k+=2;k-=d*.25;if(k>m){m=k;b=e;}}
 if(b){c.tg=b;c.or={t:'hit',e:b};aim.set(b,(aim.get(b)||0)+1);g.emit('cart',c,b.o);}else if(dist(c,{x,z})>7){c.tg=null;c.or={t:'go',x,z};}}}
 
 // 왜: 뭍으로 줄지어 가지 않고 바다의 한곳에 배를 모았다가 허술한 바닷가로 한꺼번에 내린다. 바다로 가면 true

@@ -2,7 +2,7 @@
 import{D as DM}from'./dmath.js';import{UNIT,LV,isH}from'./data.js';import{N,HF,cell,pos,dist}from'./game.js';
 const war=u=>u.hp>0&&u.k!=='worker'&&UNIT[u.k].c!=='sup',pw=u=>UNIT[u.k].p*(u.hp/u.mx)*(isH(u.k)?2:1);
 // 나라 o의 적이 (x,z) 둘레 r 안에 얼마나 센가. 망루와 화살 쏘는 관아도 셈한다
-export function guard(g,o,x,z,r){let s=0;for(const u of g.u)if(war(u)&&g.foe(u.o,o)&&DM.hypot(u.x-x,u.z-z)<r)s+=pw(u);for(const b of g.b)if(b.hp>0&&b.pr>=1&&g.foe(b.o,o)&&(b.k==='tower'||b.k==='hall'&&g.pl[b.o].f===0)&&DM.hypot(b.x-x,b.z-z)<r)s+=b.k==='hall'?3:5;return s;}
+export function guard(g,o,x,z,r){let s=0;for(const u of g.u)if(war(u)&&g.foe(u.o,o)&&DM.hypot(u.x-x,u.z-z)<r)s+=pw(u);for(const b of g.b)if(b.hp>0&&b.pr>=1&&g.foe(b.o,o)&&(b.k==='tower'||b.k==='gate'||b.k==='hall'&&g.pl[b.o].f===0)&&DM.hypot(b.x-x,b.z-z)<r)s+=b.k==='hall'?3:5;return s;}
 const human=g=>g.pl.some(q=>!q.ai&&!q.neu);
 // 습격대: 빠른 부대 몇이 큰 싸움을 피해 돌아가 백성을 괴롭히고 빠진다. 쉬움은 하지 않고, 보통은 셋을 잠깐만 보낸다
 export function raid(g,p,A,h){const B=p.brain,o=p.i,t=g.t,H=human(g);let R=g.u.filter(u=>u.rd&&u.o===o&&u.hp>0);
