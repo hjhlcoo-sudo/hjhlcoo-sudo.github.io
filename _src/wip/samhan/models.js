@@ -163,6 +163,13 @@ B.forEach((b,bi)=>{const n=kind?6:5;for(let i=0;i<n;i++){const yaw=i/n*Math.PI+R
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('pp',new T.Float32BufferAttribute(K,4));return g;}
 
 // 떠돌이 상인: 짐수레와 큰 해가리개, 나귀, 늘어놓은 물건, 패랭이를 쓴 상인
+// 호랑이: 몸통과 다리(앞뒤로 흔듦)와 꼬리를 따로 만든다. 머리가 -z
+export function tigerGeo(){const O='#d98a35',K='#2e2420',W='#f4ead6',L=[[ball(.62,.6,1.35,0,1.2,.1,14,10),O],[ball(.5,.42,1.15,0,1.0,.1,12,8),W],[ball(.56,.62,.6,0,1.5,-1.0,12,8),O],[ball(.62,.56,.52,0,1.92,-1.5,14,10),O],[ball(.34,.24,.26,0,1.74,-1.93,10,7),W],[ball(.1,.07,.07,0,1.88,-2.17,6,5),'#7a3b34'],[ball(.4,.3,.2,0,1.6,-1.72,10,6),W]];
+for(let i=0;i<7;i++){const z=-.75+i*.3,q=Math.sqrt(1-(z/1.35)**2);L.push([cyl(.635*q,.635*q,.09,0,1.215,z+.1,16,Math.PI/2),K]);}
+[-1,1].forEach(s=>{L.push([ball(.19,.2,.1,s*.42,2.4,-1.4,8,6),O],[ball(.11,.12,.06,s*.42,2.4,-1.49,6,5),K],[ball(.1,.12,.05,s*.24,2.03,-1.96,8,6),'#ffe9a0',0,0,0,8],[ball(.045,.07,.04,s*.24,2.03,-2.01,6,5),K]);[0,1].forEach(i=>L.push([box(.24,.045,.05,s*.52,1.86-i*.16,-1.72,0,s*.5,s*.25),K]));});
+[0,1,2].forEach(i=>L.push([box(.36-i*.1,.05,.06,0,2.28+i*.1,-1.86+i*.13,-.6),K]));return weld(L);}
+export function tigerLeg(){const L=[[cyl(.2,.15,1,0,-.45,0,9),'#d98a35'],[ball(.2,.12,.26,0,-.95,-.07,9,6),'#f4ead6'],[cyl(.19,.185,.07,0,-.3,0,9),'#2e2420'],[cyl(.18,.17,.07,0,-.55,0,9),'#2e2420']];return weld(L);}
+export function tigerTail(){const L=[];for(let i=0;i<8;i++)L.push([ball(.1,.1,.14,0,.02+i*i*.017,.13+i*.18,7,5),i%2||i>6?'#2e2420':'#d98a35']);return weld(L);}
 export function traderGeo(){const L=[[cyl(3,3.1,.06,0,.03,.2,22),'#b89f78'],[box(1.7,.16,2.8,-1.2,.72,-.5),WOOD],[box(.1,.4,2.8,-2.02,.95,-.5),'#7d5434'],[box(.1,.4,2.8,-.38,.95,-.5),'#7d5434']];[[-2.1,-1.1],[-.3,-1.1],[-2.1,.3],[-.3,.3]].forEach(q=>L.push(wheel(q[0],q[1],.5),hub(q[0],q[1],.5)));
 [['#c65a3a',-1.6,-1.3],['#3f8f98',-.85,-1.2],['#d8b468',-1.55,-.5],['#7a5a9c',-.85,-.4],['#e6dcc4',-1.2,.35]].forEach(([c,x,z])=>L.push([ball(.42,.36,.42,x,1.1,z,9,7),c]));
 L.push([cyl(.07,.08,3.6,.9,1.8,-1.1,7),WOOD],[cone(1.6,.7,.9,3.5,-1.1,12),'#c8432f'],[cyl(1.6,1.6,.1,.9,3.13,-1.1,12),'#f0cd72'],[ball(.14,.14,.14,.9,3.9,-1.1,8,6),'#ffd05a',0,0,0,2]);

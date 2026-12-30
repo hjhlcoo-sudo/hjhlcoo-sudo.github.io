@@ -1,12 +1,12 @@
 // 멀티대전(넷까지): 모든 기기가 같은 씨앗으로 같은 셈을 하고, 명령만 주고받는다(차례 맞추기). 화면은 없다
 // 한 차례는 네 걸음(0.2초). 내 명령은 D 차례 뒤에 모든 기기에서 똑같이 실행된다. 남의 그 차례 명령이 오기 전에는 멈춰 기다린다
 import{FAC,UNIT,TECH,BLD,PERK}from'./data.js';import{Game}from'./game.js';
-export const TT=4,PV=4;
+export const TT=4,PV=5;
 const fin=v=>typeof v==='number'&&isFinite(v),r2=v=>Math.round(v*100)/100;
 // 번호 묶음: 차례대로 세운 뒤 앞 번호와의 차이만 적는다
 const enc=L=>{let p=0;return L.map(u=>u.id).sort((a,b)=>a-b).map(v=>{const d=v-p;p=v;return d.toString(36);}).join();},dec=s=>{let p=0;return String(s).split(',').slice(0,400).map(v=>p+=parseInt(v,36)||0);};
 // 두 판이 같은지 재는 숫자
-export function sum(g){let h=2166136261;const a=v=>{h=Math.imul(h^(v|0),16777619);};for(const u of g.u){a(u.id);a(u.x*1e4);a(u.z*1e4);a(u.hp*1e3);}for(const b of g.b){a(b.id);a(b.hp*1e3);a(b.pr*1e4);}for(const p of g.pl){a(p.g*100);a(p.ir*100);a(p.mp*10);}a(g.rs);return h>>>0;}
+export function sum(g){let h=2166136261;const a=v=>{h=Math.imul(h^(v|0),16777619);};for(const u of g.u){a(u.id);a(u.x*1e4);a(u.z*1e4);a(u.hp*1e3);}for(const b of g.b){a(b.id);a(b.hp*1e3);a(b.pr*1e4);}for(const p of g.pl){a(p.g*100);a(p.ir*100);a(p.mp*10);}a(g.rs);if(g.ti&&g.ti.on){a(g.ti.x*1e4);a(g.ti.z*1e4);}return h>>>0;}
 // 받은 명령을 실행한다. 남이 보낸 것이라 하나하나 확인하고, 제 것이 아닌 부대는 못 움직인다
 export function apply(g,o,c){if(!Array.isArray(c))return;const G=Game.prototype,k=c[0],U=s=>{const S=new Set(dec(s));return g.u.filter(u=>u.o===o&&S.has(u.id));},B=i=>g.b.find(b=>b.id===i&&b.o===o&&b.hp>0),xz=fin(c[2])&&fin(c[3]),nd=i=>Number.isInteger(i)&&g.map.NODE[i]||null,f=g.pl[o].f;
 if(k==='o'&&xz){const t=c[4],e=typeof t==='string'?nd(+t.slice(1)):t?g.u.find(u=>u.id===t)||g.b.find(b=>b.id===t):null;if(t&&!e&&typeof t==='number')return;G.order.call(g,U(c[1]),c[2],c[3],e,!!c[5]);}
