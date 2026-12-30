@@ -1,5 +1,5 @@
 // 천하 통일 원정: 나라마다 여덟 싸움. 판마다 이기는 법이 다르다. 셈만 있고 화면은 없다
-import{D as DM}from'./dmath.js';import{FAC,UNIT,BLD,PF,isH}from'./data.js';import{cell,pos,N,HF,dist}from'./game.js';
+import{D as DM}from'./dmath.js';import{FAC,UNIT,BLD,PF,SL,isH}from'./data.js';import{cell,pos,N,HF,dist}from'./game.js';
 // 목표 갈래: den 소굴 치기, bea 봉수대 지키기, hold 버티기, flood 물길, tow 망루, raid 기지 없이 기습, boss 적장, conv 군량 호위, cut 군량 빼앗기, kill 모두 물리치기
 export const KIND={
 den:{n:'소탕',g:o=>`산적 소굴 ${o.n}곳을 쳐요`,h:'첫 부대로 바로 떠나도 돼요. 보물로 군대를 불려요'},
@@ -81,7 +81,7 @@ cap:{n:'도성의 기틀',d:'처음부터 도성이라 정예를 바로 길러�
 ...Object.fromEntries([['spear','창술 단련','창병과 낭도의 체력과 공격이 25% 올라요','camp'],['bow','불화살','활과 쇠뇌의 공격이 22% 올라요','bow'],['cav','준마','말 탄 부대가 15% 빠르고 세져요','stable'],['heal','종군 의원','쉬는 부대가 조금씩 회복해요','medic'],['quick','속성 훈련','모든 부대가 20% 빨리 나와요','camp'],['wall','굳센 성벽','건물이 받는 피해가 30% 줄어요','tower'],['farm','풍년','곡식을 20% 더 거둬요','house']].map(([k,n,d,i])=>['p_'+k,{n,d,i,mx:2}]))};
 export function offer(b,st,R=Math.random){const c={};b.forEach(k=>c[k]=(c[k]||0)+1);const L=Object.keys(BOON).filter(k=>(c[k]||0)<BOON[k].mx&&(k!=='cap'||st>=3)),O=[];while(O.length<3&&L.length)O.push(L.splice(R()*L.length|0,1)[0]);return O;}
 // 한 판을 여는 값
-export function stageOpt(f,i,lv,b,seed){const s=ROAD[f][i],w=s.m===4,F=[f,...s.e],one=['bea','raid','boss','flood','hold','tow','cut','conv'].includes(s.ob.k);return{seed,map:s.m,players:F.map((q,j)=>({f:q,ai:j>0,lv,start:w?PF.indexOf(q):j?(one?2:j):0})),ms:{f,i,lv,b:[...b]}};}
+export function stageOpt(f,i,lv,b,seed){const s=ROAD[f][i],w=s.m===4,F=[f,...s.e],one=['bea','raid','boss','flood','hold','tow','cut','conv'].includes(s.ob.k);return{seed,map:s.m,players:F.map((q,j)=>({f:q,ai:j>0,lv,start:w?SL.indexOf(q):j?(one?2:j):0})),ms:{f,i,lv,b:[...b]}};}
 const hy=DM.hypot,DF=[.7,1.32,2.05],DN=[.56,1,1.4],GR=[.22,.42,.6];
 // 덤 목표: 별 하나를 더 받는다. vil 갇힌 사람들 구하기, less 잃은 부대 줄이기, bea 거점 모으기
 export const SIDE={vil:{n:()=>'갇힌 마을 사람들을 구해요'},less:{n:q=>`잃은 부대를 ${q} 이하로 막아요`},bea:{n:q=>`이름난 거점 ${q}곳을 한꺼번에 쥐어요`}};
