@@ -24,5 +24,5 @@ for f in sorted((D/'bgm').glob('*.ogg')):(O/'bgm'/(f.stem+'.js')).write_text('(w
 h=(D/'index.src.html').read_text('utf-8').replace('/*FONT*/',font('song-myung','SM')+font('gowun-dodum','GD')).replace('/*STYLE*/',css);(O/'index.html').write_text(h,'utf-8')
 import hashlib
 # 다시 보기는 같은 셈으로만 맞으므로, 셈 파일이 바뀌면 번호가 달라지게 한다
-sv=hashlib.sha1(b''.join((D/f).read_bytes() for f in('data.js','geo.js','dmath.js','game.js','camp.js','net.js','open.js','battle.js','ai.js','ways.js','trader.js','tiger.js','gate.js','tide.js','replay.js'))).hexdigest()[:10]
+sv=hashlib.sha1(b''.join((D/f).read_bytes() for f in('data.js','geo.js','dmath.js','game.js','camp.js','net.js','open.js','battle.js','ai.js','ways.js','ways2.js','trader.js','tiger.js','gate.js','tide.js','replay.js'))).hexdigest()[:10]
 subprocess.run([str(PK/'node_modules/.bin/esbuild'),'main.js','--bundle','--minify','--define:SIMV="'+sv+'"','--format=iife','--loader:.webp=dataurl','--loader:.jpg=dataurl','--outfile='+str(O/'lib.js'),'--log-level=warning'],check=True,cwd=D,env={**os.environ,'NODE_PATH':str(PK/'node_modules')});print({p.name:p.stat().st_size//1024 for p in O.glob('*.*')})
