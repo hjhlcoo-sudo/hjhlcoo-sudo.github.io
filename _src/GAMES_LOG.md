@@ -218,7 +218,7 @@
     - 시험: `node testtiger.cjs <묶은폴더> <화면폴더>`(두 크기와 PC), `node simtiger.mjs [판] [전장] [난이도] [1]` 새로 만듦. `simnet 480` 어긋남 0(호랑이와 함께한 시간 포함), `simnet4 100` 어긋남 0. testtiger·test·testtrader·testsave·testvs·testvs4·testcamp·testteam·testraid·testpc 통과, 콘솔 오류 없음. testways·testopen·testfight·testlost·testmove·testmusic은 안 돌림
     - `sim.mjs 36`은 셈이 안 바뀌어 지난번과 같음(고 4/11 백 4/10 신 8/10 당 3/10 왜 5/10 가 7/10 돌 5/11. 신라 80%는 70%를 넘지만 적은 판이고, 지난번 168판에서는 46%). 이번에 큰 균형 판은 다시 안 잼
     - **testpc의 "Shift로 갈 곳 예약" 실패는 시험 쪽 문제로 보임**: 느린 시험 기기에서 누르는 사이 부대가 첫 자리에 닿아 예약이 하나 줄었음. 누르는 동안 셈을 멈추게 고친 뒤 끝까지 돈 네 번 모두 통과. 첫 화면 단추를 누르다 30초를 넘겨 멈춘 것이 세 번 있어 기다림을 2분으로 늘렸고, 그 뒤 두 번 모두 통과
-    - 확인 못 함: 사람이 했을 때 호랑이를 두고 다투는 재미, 상인과 이어져 바쁘기만 한지, 진짜 지형(전장 4)에서 `simtiger.mjs`로 본 움직임, 진짜 휴대폰
+    - 확인 못 함: 사람이 했을 때 호랑이를 두고 다투는 재미, 상인과 이어져 바쁘기만 한지, 진짜 휴대폰(진짜 지형은 `simtiger.mjs`로 한 판만 봤고 오류 없음)
   - 아침 모음 알림은 2026-12-30 08시 KST쯤 보냄(컴퓨터의 꾀, 나라답게 싸우기, 상인, 백제 균형, 그림 소스 push 부탁). 형진님의 답을 기다리는 중이니 같은 부탁을 되풀이해 알리지 말 것
   - 해보기 페이지: https://claude.ai/artifact/KJ4xbyUZrm8PzeFggHbmVP (index.html, lib.js 두 파일, 사용자만 봄)
   - 확인 못 함: 진짜 휴대폰에서의 끊김과 손맛, 소리 느낌, 사람이 했을 때의 난이도
