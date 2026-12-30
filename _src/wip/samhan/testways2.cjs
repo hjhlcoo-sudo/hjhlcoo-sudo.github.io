@@ -11,6 +11,6 @@ if(F===0&&s&&s.ph===2&&!ch){ch=1;for(let j=0;j<5;j++){const u=g.addU('cav',0,s.x
 ok(T+'꾀가 나옴',r[0].includes(K)&&r[1]<75,r);const s={0:'매복이 일어났어요',2:'낭도가 양옆으로',3:'투석기가 자리를'}[F];ok(T+'알림',await p.waitForFunction(s=>MS.some(t=>t.includes(s)),s,{timeout:40000}).then(()=>1,()=>0));
 const B=await p.evaluate(()=>{const r=document.getElementById('ms').getBoundingClientRect();return[r.left,r.right];});ok(T+'알림이 화면 안',B[0]>=0&&B[1]<=w,B);await p.evaluate(()=>{__v.look(0,0,1);document.getElementById('ms').click();});await p.waitForTimeout(1500);const c=await p.evaluate(K=>{const e=EV.find(e=>e[0]===K);return Math.hypot(__v.c.x-e[1],__v.c.z-e[2]);},K);ok(T+'눌러서 보기',c<9,c);await p.screenshot({path:O+'/y'+w+F+'.png'});
 ok(T+'저장할 수 있음',await p.evaluate(()=>{try{const G={};for(const k in __g)if(!['FF','hash','ev','emit'].includes(k))G[k]=__g[k];const q=structuredClone(G),s=q.pl[1].brain.st;return!s||q.b.includes(s.b);}catch(e){return false;}}));
-// 꾀가 끝나면 갇히지 않고 건물을 친다
-ok(T+'이어서 쳐들어옴',await p.evaluate(()=>{const g=__g,H=g.b.find(b=>b.o===0&&b.k==='hall');for(let i=0;i<1500;i++){g.step(.05);if(!g.pl[1].brain.st&&g.u.filter(u=>u.o===1&&u.k!=='worker'&&Math.hypot(u.x-H.x,u.z-H.z)<24).length>4)return true;}return false;}));await x.close();}
+// 꾀가 끝나면 갇히지 않고 관아 둘레에서 다섯 넘게 싸운다(가는 길에 우리 부대나 바깥 건물과 싸우느라 관아 바로 앞까지는 안 올 때가 있다)
+ok(T+'이어서 쳐들어옴',await p.evaluate(()=>{const g=__g,H=g.b.find(b=>b.o===0&&b.k==='hall');for(let i=0;i<1500;i++){g.step(.05);if(!g.pl[1].brain.st&&g.u.filter(u=>u.o===1&&u.k!=='worker'&&(u.act||u.tg)&&Math.hypot(u.x-H.x,u.z-H.z)<62).length>4)return true;}return false;}));await x.close();}
 ok('콘솔 오류 없음',!er.length,er.slice(0,4));await b.close();process.exit(bad?1:0);})();

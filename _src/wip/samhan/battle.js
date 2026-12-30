@@ -1,8 +1,8 @@
 // 사람이 하는 판에서 한 번의 싸움이 언제 시작하고 끝났는지 본다. 크게 이기면 만세와 공적, 무너지면 한마디. 컴퓨터끼리의 균형 시험에는 나오지 않는다
-import{UNIT}from'./data.js';import{dist}from'./game.js';import{losing}from'./fall.js';
+import{UNIT}from'./data.js';import{dist}from'./game.js';import{losing,ripe}from'./fall.js';
 const war=u=>u.hp>0&&u.k!=='worker'&&u.k!=='cart'&&u.k!=='yurt';
 export function fightStep(g){for(const p of g.pl)if(!p.ai)one(g,p);}
-function one(g,p){if(p.dead||g.over)return;const t=g.t,F=g.u.filter(u=>u.o===p.i&&war(u)&&(u.act&&u.tg&&UNIT[u.k].c!=='sup'||t-(u.lh??-9)<1.5));let b=p.bf;
+function one(g,p){if(p.dead||g.over)return;if(p.rv&&ripe(g,p))g.emit('ripe',{x:p.hq.x,z:p.hq.z,o:p.i});const t=g.t,F=g.u.filter(u=>u.o===p.i&&war(u)&&(u.act&&u.tg&&UNIT[u.k].c!=='sup'||t-(u.lh??-9)<1.5));let b=p.bf;
 if(!b){if(F.length<4||t<(p.bfw||0))return;let c=null,m=3;for(const u of F){let n=0;for(const q of F)if(dist(u,q)<22)n++;if(n>m){m=n;c=u;}}if(c)p.bf={x:c.x,z:c.z,k:p.st.kill,l:p.st.lost,t,e:t,foe:0};return;}
 const L=F.filter(u=>dist(u,b)<30),E=g.u.filter(u=>war(u)&&g.foe(u.o,p.i)&&dist(u,b)<28);if(E.some(u=>u.o!==g.neu))b.foe=1;
 if(b.foe&&!b.ask&&t-b.t>1.5&&losing(g,p,b)){b.ask=1;g.emit('losing',{x:b.x,z:b.z,o:p.i});}
