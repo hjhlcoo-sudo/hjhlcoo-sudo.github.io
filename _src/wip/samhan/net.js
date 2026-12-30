@@ -1,7 +1,7 @@
 // 멀티대전(넷까지): 모든 기기가 같은 씨앗으로 같은 셈을 하고, 명령만 주고받는다(차례 맞추기). 화면은 없다
 // 한 차례는 네 걸음(0.2초). 내 명령은 D 차례 뒤에 모든 기기에서 똑같이 실행된다. 남의 그 차례 명령이 오기 전에는 멈춰 기다린다
-import{FAC,UNIT,TECH,BLD,PERK}from'./data.js';import{Game}from'./game.js';
-export const TT=4,PV=9;
+import{FAC,UNIT,TECH,BLD,PERK}from'./data.js';import{Game}from'./game.js';import{haven,canFall}from'./fall.js';
+export const TT=4,PV=10;
 const fin=v=>typeof v==='number'&&isFinite(v),r2=v=>Math.round(v*100)/100;
 // 번호 묶음: 차례대로 세운 뒤 앞 번호와의 차이만 적는다
 const enc=L=>{let p=0;return L.map(u=>u.id).sort((a,b)=>a-b).map(v=>{const d=v-p;p=v;return d.toString(36);}).join();},dec=s=>{let p=0;return String(s).split(',').slice(0,400).map(v=>p+=parseInt(v,36)||0);};
@@ -10,7 +10,7 @@ export function sum(g){let h=2166136261;const a=v=>{h=Math.imul(h^(v|0),16777619
 // 받은 명령을 실행한다. 남이 보낸 것이라 하나하나 확인하고, 제 것이 아닌 부대는 못 움직인다
 export function apply(g,o,c){if(!Array.isArray(c))return;if(g.rp)g.rp.C.push(JSON.stringify([g.sc|0,'@',o,c]));const G=Game.prototype,k=c[0],U=s=>{const S=new Set(dec(s));return g.u.filter(u=>u.o===o&&S.has(u.id));},B=i=>g.b.find(b=>b.id===i&&b.o===o&&b.hp>0),xz=fin(c[2])&&fin(c[3]),nd=i=>Number.isInteger(i)&&g.map.NODE[i]||null,f=g.pl[o].f;
 if(k==='o'&&xz){const t=c[4],e=typeof t==='string'?nd(+t.slice(1)):t?g.u.find(u=>u.id===t)||g.b.find(b=>b.id===t):null;if(t&&!e&&typeof t==='number')return;G.order.call(g,U(c[1]),c[2],c[3],e,!!c[5]);}
-else if(k==='q'&&xz)G.queue.call(g,U(c[1]),c[2],c[3],c[4]?1:0);else if(k==='p'&&xz)G.patrol.call(g,U(c[1]),c[2],c[3]);else if(k==='s')G.stop.call(g,U(c[1]));else if(k==='h')G.hold.call(g,U(c[1]));
+else if(k==='q'&&xz)G.queue.call(g,U(c[1]),c[2],c[3],c[4]?1:0);else if(k==='p'&&xz)G.patrol.call(g,U(c[1]),c[2],c[3]);else if(k==='s')G.stop.call(g,U(c[1]));else if(k==='h')G.hold.call(g,U(c[1]));else if(k==='f')G.fall.call(g,U(c[1]));
 else if(k==='k'){const u=g.u.find(u=>u.id===c[1]&&u.o===o&&u.hp>0);if(u)G.skill.call(g,u);}
 else if(k==='w'&&xz){const b=B(c[1]);if(b)G.pack.call(g,b,c[2],c[3]);}else if(k==='u'){const u=U(c[1])[0];if(u&&u.bk)G.unfold.call(g,u);}
 else if(k==='m')G.trade.call(g,o,c[1]);else if(k==='z'&&xz)G.helpMe.call(g,o,c[2],c[3]);else if(k==='g'){if(Object.hasOwn(PERK,c[1]))G.perk.call(g,o,c[1]);}
@@ -19,11 +19,11 @@ else{const b=B(c[1]);if(!b)return;if(k==='t'){if(b.pr>=1&&FAC[f].U.includes(c[2]
 // 화면에서 부른 명령은 바로 하지 않고 보낸다. 셈 안에서 부른 것은 그대로 한다
 export function wire(g,net){const G=Game.prototype,W=(n,f)=>{g[n]=function(...a){return g.sim?G[n].apply(g,a):f(...a);};},me=net.me,own=L=>L.filter(u=>u.un&&u.o===me&&u.hp>0),P=c=>{net.pend.push(c);return true;};
 W('order',(L,x,z,t,pl)=>{L=own(L);if(L.length)P(['o',enc(L),r2(x),r2(z),!t?0:t.am!==undefined&&t.o===undefined?'n'+g.map.NODE.indexOf(t):t.id||0,pl?1:0]);});
-W('queue',(L,x,z,am)=>{L=own(L);if(L.length)P(['q',enc(L),r2(x),r2(z),am?1:0]);});W('patrol',(L,x,z)=>{L=own(L);if(L.length)P(['p',enc(L),r2(x),r2(z)]);});W('stop',L=>{L=own(L);if(L.length)P(['s',enc(L)]);});W('hold',L=>{L=own(L);if(L.length)P(['h',enc(L)]);});
+W('queue',(L,x,z,am)=>{L=own(L);if(L.length)P(['q',enc(L),r2(x),r2(z),am?1:0]);});W('patrol',(L,x,z)=>{L=own(L);if(L.length)P(['p',enc(L),r2(x),r2(z)]);});W('stop',L=>{L=own(L);if(L.length)P(['s',enc(L)]);});W('hold',L=>{L=own(L);if(L.length)P(['h',enc(L)]);});W('fall',L=>{L=own(L);if(!L.length||!haven(g,me,L[0]))return 0;P(['f',enc(L)]);return canFall(g,me)?2:1;});
 W('skill',u=>!(u.sk>0)&&!!g.near(u.x,u.z,27,q=>g.foe(q.o,me))&&P(['k',u.id]));W('train',(b,k)=>!g.whyU(b.o,k,b)&&P(['t',b.id,k]));W('tech',(b,k)=>!g.whyT(b.o,k)&&P(['e',b.id,k]));W('cancel',(b,i)=>P(['c',b.id,i]));
 W('build',(o,k,x,z,w)=>g.whyB(o,k)||!g.canB(k,...g.snap(k,x,z),o)?null:P(['b',k,r2(x),r2(z),w&&w.length?enc(w):0]));W('helpMe',(o,x,z)=>P(['z',0,r2(x),r2(z)]));W('perk',(o,k)=>P(['g',k]));W('trade',(o,k)=>P(['m',k]));W('pack',(b,x,z)=>g.whyPack(b)?null:P(['w',b.id,r2(x),r2(z)]));W('unfold',u=>u.o===me&&P(['u',enc([u])]));W('setRa',(b,x,z,n)=>P(['r',b.id,r2(x),r2(z),n?g.map.NODE.indexOf(n):-1]));W('setAu',(b,k)=>P(['a',b.id,k||0]));
 g.step=dt=>{g.sim=1;try{G.step.call(g,dt);}finally{g.sim=0;}};}
-export function unwire(g){for(const n of['order','queue','patrol','stop','hold','skill','train','tech','cancel','build','perk','trade','helpMe','pack','unfold','setRa','setAu','step'])delete g[n];}
+export function unwire(g){for(const n of['order','queue','patrol','stop','hold','fall','skill','train','tech','cancel','build','perk','trade','helpMe','pack','unfold','setRa','setAu','step'])delete g[n];}
 // 차례 맞추기. send(m)으로 내보내고 recv(m,자리)로 받는다. 빠지거나 겹쳐 와도 되게, 아직 모두가 확인하지 않은 차례를 늘 함께 보낸다
 // seats: 자리마다 사람이면 1, 컴퓨터면 0. 넷까지.
 // 누가 빠지면(off): 남은 사람들이 저마다 "그 사람 명령을 어디까지 받았나(a)"를 견줘 가장 멀리 받은 차례(ct)까지만 똑같이 실행하고, 그다음 차례에 컴퓨터가 이어받는다. 덜 받은 사람에게는 받은 사람이 대신 보내 준다(rl)

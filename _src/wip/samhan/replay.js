@@ -11,7 +11,7 @@ step(dt){this.rq=1;try{super.step(dt);}finally{this.rq=0;}}
 bonus(o,a){this.pl[o].g+=a;}
 helpers(o){const h=this.b.find(b=>b.o===o&&b.k==='hall')||this.b.find(b=>b.o===o);if(h){const n=Math.sqrt(h.x*h.x+h.z*h.z)||1;['spear','spear','spear','spear','bow','bow','bow'].forEach((k,i)=>this.addU(k,o,h.x-h.x/n*9+(i%3)*2.5,h.z-h.z/n*9+(i/3|0)*2.5));}this.pl[o].g+=300;this.pl[o].ir+=150;}
 again(){this.FF=new Map();this.hash=new Map();}}
-const CMD=['order','queue','patrol','stop','hold','skill','train','tech','cancel','build','perk','trade','helpMe','pack','unfold','setRa','setAu','bonus','helpers','again'];
+const CMD=['order','queue','patrol','stop','hold','fall','skill','train','tech','cancel','build','perk','trade','helpMe','pack','unfold','setRa','setAu','bonus','helpers','again'];
 for(const n of CMD){const f=Rec.prototype[n];Object.defineProperty(Rec.prototype,n,{writable:true,configurable:true,value:function(...a){if(this.rq)return f.apply(this,a);if(this.rp)this.rp.C.push(JSON.stringify([this.sc|0,n,...a.map(id)]));this.rq=1;try{return f.apply(this,a);}finally{this.rq=0;}}});}// (저장할 때 for-in에 안 걸리게 감춰 둔다)
 // 새 기록. o는 판을 여는 값 그대로, u0은 판을 만들기 바로 전의 번호표
 export const log=(o,u0,me)=>({v:VER,o:structuredClone(o),u0,me,C:[],H:[],S:[],K:[]});
