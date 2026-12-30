@@ -11,7 +11,7 @@ C.push({x,z,s:(D[1][0]-D[0][0])*1.5+(D[0][0]+D[1][0])*.5,k:Math.min(D[0][1],D[1]
 for(const n=P.length>2?3:2;L.length<n;){let b=null,m=1e9;for(const c of C){if(c.no||L.some(q=>dist(q,c)<34))continue;const s=c.s+(P.length>2&&L.some(q=>q.k===c.k)?30:0);if(s<m){m=s;b=c;}}if(!b)break;b.no=1;if(open(g,'gate',b.x,b.z,BLD.gate.w))L.push(b);}
 return L.map(q=>({x:q.x,z:q.z,k:q.k,b:null,by:-1,pr:0,rd:0,S:null}));}
 export const site=(g,x,z)=>!!g.gt&&g.gt.L.some(q=>!q.b&&DM.hypot(q.x-x,q.z-z)<6);
-export function gateStep(g){if(g.ms||!g.pl.some(p=>!p.ai&&!p.neu))return;const t=g.t;if(!g.gt){if(g.pl.some(p=>real(p)&&!p.hq)&&t<5)return;g.gt={L:sites(g),h:0};}const G=g.gt;if(!G.h&&t>62&&G.L.length){G.h=1;g.emit('gate','hint',null);}
+export function gateStep(g){if(g.ms||!g.pl.some(p=>!p.ai&&!p.neu))return;const t=g.t;if(!g.gt){if(g.pl.some(p=>real(p)&&!p.hq)&&t<5)return;g.gt={L:sites(g),h:0};}const G=g.gt;if(!G.h&&t>62){G.h=1;if(t<95&&G.L.length)g.emit('gate','hint',null);}
 for(const q of G.L){if(q.b){if(q.b.hp>0)continue;g.emit('gate','down',{x:q.x,z:q.z,o:q.b.o});q.b=null;q.by=-1;q.pr=0;q.rd=t+14;}if(t<q.rd)continue;
 let by=-1,mix=0,m=1e9;for(const u of g.u){if(!war(u)||g.pl[u.o].neu)continue;const d=dist(u,q);if(d>GR)continue;if(by>=0&&g.foe(by,u.o))mix=1;if(d<m){m=d;by=u.o;}}
 if(!mix){if(by<0)q.pr=Math.max(0,q.pr-.25/HOLD);else{if(q.by<0||g.foe(q.by,by)){q.by=by;q.pr=0;}q.pr+=.25/HOLD;}}
