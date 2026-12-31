@@ -9,7 +9,7 @@ g.u.forEach(u=>{if(u.o===1&&u.k!=='worker')u.hp=u.mx=4e3;});H.hp=H.mx=2e5;window
 for(let i=0;i<5200&&!EV.some(e=>e[0]===K);i++){const s=P.brain.st;
 // 쫓아가는 사람 흉내: 달아나는 궁기병을 따라 매복 앞으로 간다
 if(F===0&&s&&s.ph===2&&!ch){ch=1;for(let j=0;j<5;j++){const u=g.addU('cav',0,s.x*.8+j,s.z*.8);u.hp=u.mx=4e3;g.order([u],s.x,s.z,null);}}g.step(.05);}const e=EV.find(e=>e[0]===K);return[EV.map(e=>e[0]),e?Math.hypot(e[1]-H.x,e[2]-H.z)|0:0,g.t|0,P.brain.mode,!!P.brain.st];},[F,K]);
-ok(T+'꾀가 나옴',r[0].includes(K)&&r[1]<75,r);const s={0:'매복이 일어났어요',2:'부대가 양옆으로',3:'투석기가 다가와요'}[F];ok(T+'알림',await p.waitForFunction(s=>MS.some(t=>t.includes(s)),s,{timeout:40000}).then(()=>1,()=>0));
+ok(T+'꾀가 나옴',r[0].includes(K)&&r[1]<75,r);const s={0:'매복이 일어났어요',2:'가 양옆으로',3:'투석기가 다가와요'}[F];ok(T+'알림',await p.waitForFunction(s=>MS.some(t=>t.includes(s)),s,{timeout:40000}).then(()=>1,()=>0));
 const B=await p.evaluate(()=>{const r=document.getElementById('ms').getBoundingClientRect();return[r.left,r.right];});ok(T+'알림이 화면 안',B[0]>=0&&B[1]<=w,B);await p.evaluate(()=>{__v.look(0,0,1);document.getElementById('ms').click();});await p.waitForTimeout(1500);const c=await p.evaluate(K=>{const e=EV.find(e=>e[0]===K);return Math.hypot(__v.c.x-e[1],__v.c.z-e[2]);},K);ok(T+'눌러서 보기',c<9,c);await p.screenshot({path:O+'/y'+w+F+'.png'});
 ok(T+'저장할 수 있음',await p.evaluate(()=>{try{const G={};for(const k in __g)if(!['FF','hash','ev','emit'].includes(k))G[k]=__g[k];const q=structuredClone(G),s=q.pl[1].brain.st;return!s||q.b.includes(s.b);}catch(e){return false;}}));
 // 꾀가 끝나면 갇히지 않고 관아 둘레에서 다섯 넘게 싸운다(가는 길에 우리 부대나 바깥 건물과 싸우느라 관아 바로 앞까지는 안 올 때가 있다)

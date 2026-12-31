@@ -15,5 +15,5 @@ r('L2(this,t,N.filter(B=>!B.rd),x,A),this.emit("march"','L2(this,t,N.filter(B=>!
 r('if(!(i.ld&&B.ld===i.wid||','if(!(i.st&&B.ws===i.wid||i.ld&&B.ld===i.wid||');
 r(',P0=13,',',P0=14,');
 // 알림
-r('e==="cart"&&s===it&&Ms("ct",15e3)&&',E('(e==="wing"||e==="siege"||e==="amb2")&&s===it&&(Pt(yt[i.f].n+{wing:" 부대가 양옆으로 돌아와요! 눌러서 보기",siege:" 투석기가 다가와요! 눌러서 보기",amb2:" 매복이 일어났어요! 물러나요"}[e],"bad"),ot("horn",.5,e==="amb2"?1.2:.8),ot("drum",.5,.9,.25),Ke={x:i.x,z:i.z,t:C.t},$a=C.t,ut.mark(i.x,i.z,[1,.45,.3])),e==="lure"&&s===it&&Pt("궁기병이 달아나요. 쫓아가면 매복이 있을지 몰라요"),e==="cart"&&s===it&&Ms("ct",15e3)&&'));
+r('e==="cart"&&s===it&&Ms("ct",15e3)&&',E('(e==="wing"||e==="siege"||e==="amb2")&&s===it&&(Pt(yt[i.f].n+{wing:"가 양옆으로 와요! 눌러서 보기",siege:" 투석기가 다가와요! 눌러서 보기",amb2:" 매복이 일어났어요! 물러나요"}[e],"bad"),ot("horn",.5,e==="amb2"?1.2:.8),ot("drum",.5,.9,.25),Ke={x:i.x,z:i.z,t:C.t},$a=C.t,ut.mark(i.x,i.z,[1,.45,.3])),e==="lure"&&s===it&&Pt("궁기병이 달아나요. 쫓아가면 매복이 있을지 몰라요"),e==="cart"&&s===it&&Ms("ct",15e3)&&'));
 fs.mkdirSync(B,{recursive:true});fs.writeFileSync(B+'/lib.js',s);if(A!==B)fs.copyFileSync(A+'/index.html',B+'/index.html');console.log('됨',(s.length/1024|0)+'KB');
