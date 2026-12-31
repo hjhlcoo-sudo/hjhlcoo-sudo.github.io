@@ -6,6 +6,7 @@ export const VER=typeof SIMV==='undefined'?'0':SIMV;
 const id=v=>v&&typeof v==='object'?Array.isArray(v)?v.map(u=>u.id):v.am!==undefined&&v.o===undefined?{n:v.id}:{e:v.id}:v===undefined?null:v;
 // 사람이 내리는 명령을 적는 판. 셈 안에서 저절로 부르는 것과, 명령이 다시 부르는 명령은 적지 않는다
 export class Rec extends Game{
+constructor(o){super(o);}
 step(dt){this.rq=1;try{super.step(dt);}finally{this.rq=0;}}
 // 할 일을 마친 상, 되돌아갔을 때의 구원병, 이어 하기(길 셈을 비움)도 셈을 바꾸므로 명령처럼 적는다
 bonus(o,a){this.pl[o].g+=a;}
